@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0d12">
+<meta name="theme-color" content="#050407">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,132 +12,196 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0d12;--panel:#17161d;--panel2:#211f29;--ink:#f4f1ea;--mute:#a19ca9;--acc:#ff6b4a;--acc2:#ffc24a;--line:#2b2934}
+:root{--base:#050407;--bg:#121117;--panel:#1c1a22;--panel2:#26232e;--ink:#f4f1ea;--mute:#a19ca9;--acc:#ff6b4a;--acc2:#ffc24a;--line:#2b2934;--top:64px;--sideW:300px;--nowW:380px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:8px}
 .hide{display:none!important}
-/* Configuração / login */
-.gate{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 80% 0%,#3a1d2a 0%,transparent 60%),radial-gradient(100% 70% at 0% 100%,#3b2a12 0%,transparent 55%),var(--bg)}
-.card{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px}
-.logo{font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em;margin:0 0 6px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate{min-height:100%;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(120% 80% at 80% 0%,#3a1d2a 0%,transparent 60%),radial-gradient(100% 70% at 0% 100%,#3b2a12 0%,transparent 55%),var(--base)}
+.card{width:min(460px,100%);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px}
+.logo,.brand{font-weight:800;line-height:1;letter-spacing:-.02em;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{font-size:44px;margin:0 0 6px}
 .card p{color:var(--mute);margin:0 0 18px}
 label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
-.field{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
-.uri{display:flex;gap:8px}.uri code{flex:1;padding:12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font-size:13px;overflow-wrap:anywhere}
+.field{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--base);font-size:16px}
+.uri{display:flex;gap:8px}.uri code{flex:1;padding:12px;border-radius:12px;background:var(--base);border:1px dashed var(--line);font-size:13px;overflow-wrap:anywhere}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--acc);color:#1a0d08;font-weight:700}
 .btn.ghost{background:var(--panel2);color:var(--ink);font-weight:500}
 .btn.full{width:100%;margin-top:20px}
 .err{color:#ff8a7a;font-size:14px;margin-top:10px}
 ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.steps a{color:var(--acc2)}
-/* App */
-.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:1fr auto;height:100dvh}
-.side{grid-row:1;background:#0a090d;padding:22px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
-.side .logo{font-size:30px;padding:0 10px 14px}
-.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--mute);font-weight:500;text-align:left;min-height:44px}
-.nav svg{width:22px;height:22px;flex:none}
-.nav.on,.nav:hover{background:var(--panel);color:var(--ink)}
-.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;color:var(--mute);font-size:14px}
-.main{grid-row:1;overflow-y:auto;padding:26px clamp(16px,3vw,40px) 40px}
-h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
-h2{font-size:20px;margin:28px 0 12px}
+/* Estrutura */
+.app{display:grid;grid-template-columns:var(--sideW) minmax(0,1fr);grid-template-rows:var(--top) minmax(0,1fr) auto;gap:8px;height:100dvh;padding:0 8px}
+.app.nowon{grid-template-columns:var(--sideW) minmax(0,1fr) var(--nowW)}
+.top{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(0,560px) 1fr;align-items:center;gap:12px}
+.brand{font-size:30px;padding-left:12px;justify-self:start}
+.center{display:flex;gap:8px;align-items:center}
+.homeb{width:48px;height:48px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none;color:var(--mute)}
+.homeb.on,.homeb:hover{color:var(--ink)}
+.homeb svg{width:24px;height:24px}
+.sbox{flex:1;display:flex;align-items:center;gap:10px;height:48px;border-radius:999px;background:var(--panel);padding:0 8px 0 16px;border:1px solid transparent;color:var(--mute)}
+.sbox:focus-within{border-color:var(--ink);background:var(--panel2)}
+.sbox input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--ink)}
+.sbox input::placeholder{color:var(--mute)}
+.sbox svg{flex:none}
+.qx{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.prof{justify-self:end;position:relative;padding-right:4px}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--panel2);border:5px solid var(--panel);overflow:hidden;font-weight:700;display:grid;place-items:center;color:var(--ink)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.menu{position:absolute;right:4px;top:56px;min-width:250px;background:var(--panel2);border-radius:10px;padding:6px;box-shadow:0 16px 40px #000c;z-index:30}
+.menu b{display:block;padding:10px 12px;font-size:14px;color:var(--mute);font-weight:500;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu button{display:block;width:100%;text-align:left;padding:12px;border-radius:6px;font-size:15px;min-height:44px}
+.menu button:hover{background:var(--panel)}
+.side{grid-row:2;background:var(--bg);border-radius:10px;display:flex;flex-direction:column;min-height:0;padding:12px 8px}
+.libh{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 10px}
+.libh b{font-size:17px}
+.lib{overflow-y:auto;flex:1}
+.li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:8px;width:100%;text-align:left}
+.li:hover{background:var(--panel)}.li.on{background:var(--panel2)}.li.on b{color:var(--acc)}
+.li img,.li .ph{width:48px;height:48px;border-radius:6px;object-fit:cover}
+.li b,.li .lt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li b{font-weight:500}.li .lt span{font-size:13px;color:var(--mute)}
+.ph{display:block;background:var(--panel2)}
+.cover{display:grid!important;place-items:center;color:#fff;background:linear-gradient(135deg,#3b3446,#1d1a24)}
+.cover.lk{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a0d08}
+.cover.yts{background:linear-gradient(135deg,#ff3b30,#7a1020)}
+.main{grid-row:2;background:var(--bg);border-radius:10px;overflow-y:auto;padding:24px clamp(16px,2.5vw,32px) 40px;min-height:0}
+.now{grid-row:2;grid-column:3;background:var(--bg);border-radius:10px;padding:16px 12px 8px;display:none;min-height:0;flex-direction:column}
+.app.nowon .now{display:flex}
+.now.vid{padding-top:228px}
+.now h3{font-size:22px;margin:0 4px 2px;line-height:1.2}
+.now .sub{color:var(--mute);padding:0 4px}
+.nowart{width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;margin-bottom:14px}
+.nowact{display:flex;gap:2px;margin:8px 0 6px}
+.now h4{font-size:15px;margin:8px 4px 4px}
+.nowq{flex:1;overflow-y:auto;min-height:0}
+.nowq .row{grid-template-columns:44px minmax(0,1fr) auto;padding:6px 4px}.nowq .row .n,.nowq .row .d{display:none}
+.bar{grid-column:1/-1;grid-row:3;padding:6px 8px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;align-items:center;gap:16px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:21px;margin:28px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.tile{background:var(--panel);border-radius:16px;padding:12px;text-align:left;transition:background .15s}
+.tile{background:var(--panel);border-radius:12px;padding:12px;text-align:left;transition:background .15s}
 .tile:hover{background:var(--panel2)}
-.tile img,.tile .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:var(--panel2)}
+.tile img,.tile .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
 .tile b{display:block;margin-top:10px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.short{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-bottom:8px}
+.sc{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px;background:var(--panel);border-radius:6px;overflow:hidden;text-align:left;font-weight:700;min-height:56px;padding-right:10px}
+.sc:hover{background:var(--panel2)}
+.sc img,.sc .ph{width:56px;height:56px;object-fit:cover}
+.sc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:28px 44px 1fr auto auto;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;text-align:left;width:100%}
+.row{display:grid;grid-template-columns:28px 44px minmax(0,1fr) auto 52px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;text-align:left;width:100%}
 .row:hover{background:var(--panel)}
 .row .n{color:var(--mute);font-size:14px;text-align:right}
-.row img,.row .ph{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--panel2)}
+.row img,.row .ph{width:44px;height:44px;border-radius:6px;object-fit:cover}
 .row .t{overflow:hidden}.row .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .t span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .d{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.row .t>span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .d{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
 .row.playing b{color:var(--acc)}
-.heart{width:36px;height:36px;display:grid;place-items:center;color:var(--mute)}.heart.on{color:var(--acc)}
-.search{position:sticky;top:-26px;background:var(--bg);padding:8px 0 12px;z-index:2}
-.search input{width:100%;padding:14px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:16px}
-.hero{display:flex;gap:22px;align-items:flex-end;margin-bottom:20px}
-.hero img,.hero .ph{width:clamp(120px,18vw,190px);aspect-ratio:1;border-radius:14px;object-fit:cover;box-shadow:0 20px 50px #0008;background:var(--panel2)}
-.hero p{color:var(--mute);margin:0 0 12px}
-.empty{color:var(--mute);padding:30px 0}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.chip{padding:8px 14px;border-radius:999px;background:var(--panel);font-size:14px;min-height:38px}
-.chip.on{background:var(--ink);color:var(--bg)}
-/* Barra do player */
-.bar{grid-column:1/-1;background:#0a090d;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;align-items:center;gap:16px}
-.np{display:flex;align-items:center;gap:12px;overflow:hidden}
-.np img,.np .ph{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--panel2)}
-.np .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np .t span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctl{display:flex;flex-direction:column;align-items:center;gap:6px}
-.btns{display:flex;align-items:center;gap:10px}
+.ra{display:flex;align-items:center}
+.heart{width:38px;height:38px;display:grid;place-items:center;color:var(--mute);border-radius:50%}
+.heart:hover{color:var(--ink)}.heart.on{color:var(--acc)}
+.badge{display:inline-block;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#ff3b30;color:#fff;font-weight:700;margin-right:6px;vertical-align:1px}
+.hero{display:flex;gap:24px;align-items:flex-end;margin-bottom:24px}
+.hero .hc{width:clamp(130px,18vw,200px);aspect-ratio:1;border-radius:10px;object-fit:cover;box-shadow:0 20px 50px #0009;flex:none}
+.hero .hc svg{width:40%;height:40%}
+.hero small{font-size:13px;font-weight:500}
+.hero h1{font-size:clamp(32px,5.5vw,72px);margin:4px 0 10px}
+.hero p{color:var(--mute);margin:0}
+.acts{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.bigplay{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#1a0d08;display:grid;place-items:center;transition:transform .15s}
+.bigplay:hover{transform:scale(1.05)}
+.bigplay svg{width:26px;height:26px}
 .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
 .ic:hover{color:var(--ink)}.ic.on{color:var(--acc)}
 .ic svg{width:22px;height:22px}
-.play{width:48px;height:48px;background:var(--ink);color:var(--bg)}.play:hover{color:var(--bg);transform:scale(1.05)}
+.acts .ic svg{width:28px;height:28px}
+.empty{color:var(--mute);padding:24px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:8px 14px;border-radius:999px;background:var(--panel);font-size:14px;min-height:38px}
+.chip.on{background:var(--ink);color:var(--base)}
+.np{display:flex;align-items:center;gap:12px;overflow:hidden}
+.np img,.np .ph{width:56px;height:56px;border-radius:6px;object-fit:cover;flex:none;cursor:pointer}
+.np .t{cursor:pointer;overflow:hidden}
+.np .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .t span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span.badge,.np .t span.badge{display:inline-block}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px}
+.btns{display:flex;align-items:center;gap:10px}
+.play{width:46px;height:46px;background:var(--ink);color:var(--base)}.play:hover{color:var(--base);transform:scale(1.05)}
 .prog{display:flex;align-items:center;gap:10px;width:100%;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .right{display:flex;justify-content:flex-end;align-items:center;gap:6px}
-.vol{width:110px;flex:none}
-.devs{position:absolute;bottom:90px;right:16px;width:min(320px,calc(100vw - 32px));background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 20px 50px #000a;z-index:10}
+.vol{width:120px;flex:none}
+.devs{position:fixed;bottom:100px;right:16px;width:min(320px,calc(100vw - 32px));background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 20px 50px #000a;z-index:20}
 .devs b{display:block;padding:6px 10px 8px;font-size:14px}
 .dev{display:flex;justify-content:space-between;width:100%;padding:12px 10px;border-radius:10px;text-align:left;min-height:44px}
 .dev:hover{background:var(--panel)}.dev.on{color:var(--acc)}.dev small{color:var(--mute)}
-.badge{display:inline-block;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#ff3b30;color:#fff;font-weight:700;margin-right:6px;vertical-align:1px}
-.yt{position:fixed;right:16px;bottom:calc(var(--below,90px) + 8px);width:356px;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
+/* Player do YouTube */
+.yt{position:fixed;right:16px;bottom:calc(var(--below,90px) + 8px);width:356px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
 .yt.off{opacity:0;transform:translateY(20px);pointer-events:none;visibility:hidden}
 .yth{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;background:var(--panel2);font-size:13px}
-.yth span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yth span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .yth .ic{width:38px;height:38px}
 .ytv{aspect-ratio:16/9}.ytv iframe,.ytv>div{width:100%;height:100%;display:block;border:0}
-.keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
-.keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
-.keyrow{display:flex;gap:8px}.keyrow .field{flex:1}
-.row .t span.badge,.np .t span.badge{display:inline-block}
-.yt.big{left:240px;right:0;top:0;bottom:var(--below,90px);width:auto;border-radius:0;display:flex;flex-direction:column;background:var(--bg);box-shadow:none;z-index:8}
+.ytq{display:none}
+.yt.big{left:calc(var(--sideW) + 16px);right:8px;top:var(--top);bottom:calc(var(--below,90px));width:auto;border-radius:10px;display:flex;flex-direction:column;background:var(--bg);box-shadow:none;z-index:12}
 .yt.big .yth{padding:10px 12px 10px 24px;font-size:18px;font-weight:700;background:var(--bg)}
 .yt.big #ytBig svg{transform:rotate(180deg)}
 .yt.big .ytv{flex:1;min-height:0;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;padding:8px 24px;background:var(--bg)}
-.yt.big .ytv iframe{width:100%;height:auto;max-height:100%;aspect-ratio:16/9;max-width:max(240px,calc((100dvh - var(--below,90px) - 260px) * 16 / 9));border-radius:12px}
-.ytq{display:none}
+.yt.big .ytv iframe{width:100%;height:auto;max-height:100%;aspect-ratio:16/9;max-width:max(240px,calc((100dvh - var(--below,90px) - 300px) * 16 / 9));border-radius:12px}
 .yt.big .ytq{display:block;max-height:190px;overflow-y:auto;padding:4px 16px 16px}
 .ytq h3{font-size:14px;color:var(--mute);margin:6px 8px;font-weight:500}
-#ytt{cursor:pointer}.np img,.np .ph{cursor:pointer}.row img{cursor:zoom-in}
-@media(max-width:760px){.yt.big{left:0;right:0}.yt.big .yth{padding-left:16px;font-size:16px}.yt.big .ytv{padding:8px 0}.yt.big .ytv iframe{border-radius:0;max-width:100%}.yt.big .ytq{max-height:none;flex:1}}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:calc(100vw - 32px);text-align:center}
-/* Celular */
+@media(min-width:1100px){
+.app.nowon .yt:not(.big){top:calc(var(--top) + 12px);right:20px;bottom:auto;width:356px;box-shadow:none;border-radius:8px}
+.app.nowon .yt:not(.big) .yth{display:none}
+}
+.keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
+.keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
+.keyrow{display:flex;gap:8px}.keyrow .field{flex:1}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:40;padding:16px}
+.mbox{width:min(440px,100%);background:var(--panel2);border-radius:14px;padding:20px;max-height:80vh;overflow:auto;box-shadow:0 30px 80px #000}
+.mbox h3{margin:0 0 14px;font-size:20px}
+.mbox p{color:var(--mute);margin:0 0 14px}
+.mbox .keybox{background:var(--panel)}
+.mrow{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.opt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px;border-radius:8px;text-align:left;min-height:52px}
+.opt:hover{background:var(--panel)}
+.opt img,.opt .ph{width:44px;height:44px;border-radius:6px;object-fit:cover}
+.opt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt span{color:var(--mute);font-size:13px}
+.opt.danger b{color:#ff8a7a}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--base);padding:10px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:calc(100vw - 32px);text-align:center}
 .tabs{display:none}
+@media(max-width:1099px){.app.nowon{grid-template-columns:var(--sideW) minmax(0,1fr)}.now{display:none!important}:root{--sideW:260px}}
 @media(max-width:760px){
-.app{grid-template-columns:1fr;grid-template-rows:1fr auto auto}
+.app{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto auto;padding:0;gap:0}
+.top{grid-template-columns:minmax(0,1fr) auto;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:8px}
+.brand,.homeb{display:none}
 .side{display:none}
-.main{padding:18px 16px 24px}.search{top:-18px}
-.bar{grid-template-columns:1fr auto auto;padding:8px 12px;gap:8px}
+.main{border-radius:0;padding:18px 16px 24px}
+.bar{grid-template-columns:1fr auto auto;padding:8px 12px;gap:8px;background:var(--base)}
 .ctl .prog,.right .vol,.ctl .sm{display:none}
 .np img,.np .ph{width:44px;height:44px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#0a090d;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line)}
-.tabs .nav{flex-direction:column;gap:2px;font-size:12px;justify-content:center;border-radius:0;padding:8px}
-.tabs .nav.on{background:none;color:var(--acc)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--base);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line)}
+.tabs .nav{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px;color:var(--mute)}
+.tabs .nav svg{width:22px;height:22px}
+.tabs .nav.on{color:var(--acc)}
 .mprog{grid-column:1/-1;height:3px;background:var(--line);border-radius:3px;overflow:hidden;order:-1}
 .mprog i{display:block;height:100%;background:var(--acc);width:0}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.row{grid-template-columns:44px 1fr auto;gap:10px;padding:8px 4px}.row .n,.row .d{display:none}
+.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc{grid-template-columns:48px minmax(0,1fr);min-height:48px;font-size:14px}.sc img,.sc .ph{width:48px;height:48px}
+.row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:6px 4px}.row .n,.row .d{display:none}
 .hero{flex-direction:column;align-items:flex-start}
-.devs{bottom:140px}
 .yt{left:12px;right:12px;width:auto;bottom:calc(var(--below,130px) + 8px)}
+.yt.big{left:0;right:0;top:0;border-radius:0}.yt.big .yth{padding-left:16px;font-size:16px}.yt.big .ytv{padding:8px 0}.yt.big .ytv iframe{border-radius:0;max-width:100%}.yt.big .ytq{max-height:none;flex:1}
+.devs{bottom:150px}
 }
 @media(min-width:761px){.mprog{display:none}}
-@media(min-width:1100px){
-.app{grid-template-columns:380px 1fr}
-.yt:not(.big){left:12px;right:auto;width:356px;bottom:calc(var(--below,90px) + 12px);box-shadow:none;border:1px solid var(--line)}
-.yt.big{left:380px}
-.app.ytdock .side{padding-bottom:280px}
-}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -146,7 +210,6 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 <div class="card">
 <h1 class="logo">Onda</h1>
 <p>Seu player pessoal, tocando o catálogo do Spotify com a sua conta Premium.</p>
-<div id="setupBox">
 <label for="cid">Client ID do seu app no Spotify</label>
 <input class="field" id="cid" placeholder="ex.: 3f9a1c..." autocomplete="off" spellcheck="false">
 <label>Redirect URI (cole exatamente isto no painel do Spotify)</label>
@@ -156,22 +219,26 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 <li>Em “Redirect URIs”, cole o endereço acima. Marque “Web API” e “Web Playback SDK”.</li>
 <li>Copie o Client ID para o campo acima e toque em Entrar.</li>
 </ol>
-</div>
 <button class="btn full" id="loginBtn" type="button">Entrar com Spotify</button>
 <button class="btn ghost full" id="ytOnlyBtn" type="button" style="margin-top:10px">Usar só o YouTube por enquanto</button>
 <div class="err" id="gateErr"></div>
 </div>
 </section>
 <div class="app hide" id="app">
-<nav class="side" id="side">
-<div class="logo">Onda</div>
-<button class="nav" data-v="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Início</button>
-<button class="nav" data-v="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar</button>
-<button class="nav" data-v="library"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h3v18H4zM9 3h3v18H9zm5.2.6 2.9-.8 4.7 17.4-2.9.8z"/></svg>Biblioteca</button>
-<div class="me" id="me"></div>
-<button class="nav" id="logout" type="button" style="font-size:14px">Sair</button>
-</nav>
+<header class="top">
+<div class="brand">Onda</div>
+<div class="center">
+<button class="homeb" id="homeBtn" aria-label="Início"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg></button>
+<div class="sbox"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="O que você quer ouvir?" autocomplete="off" aria-label="Buscar"><button class="qx hide" id="qClear" aria-label="Limpar busca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+<div class="prof"><button class="avatar" id="avBtn" aria-label="Perfil">♪</button><div class="menu hide" id="avMenu"></div></div>
+</header>
+<aside class="side" id="side">
+<div class="libh"><b>Sua biblioteca</b><button class="ic" id="newPl" aria-label="Criar playlist" title="Criar playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div class="lib" id="lib"></div>
+</aside>
 <main class="main" id="main"></main>
+<aside class="now" id="now"></aside>
 <footer class="bar" id="bar">
 <div class="mprog"><i id="mbar"></i></div>
 <div class="np" id="np"><div class="ph"></div><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div></div>
@@ -205,6 +272,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 <div class="ytq" id="ytq"></div>
 </div>
 </div>
+<div class="modal hide" id="modal"></div>
 <script>
 {
 const SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-top-read user-read-recently-played';
@@ -216,8 +284,17 @@ set(k,v){ try { v==null ? localStorage.removeItem('onda_'+k) : localStorage.setI
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = ms => { const s = Math.floor((ms||0)/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60); return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s%60).padStart(2,'0'); };
-const img = (images, cls='') => { const u = images && images.length ? (images[images.length>1?1:0] || images[0]).url : ''; return u ? `<img src="${esc(u)}" alt="" loading="lazy" class="${cls}">` : `<div class="ph ${cls}"></div>`; };
+const fmtLong = ms => { const m = Math.round((ms||0)/60000), h = Math.floor(m/60); return h ? `${h} h ${m%60} min` : `${m} min`; };
+const img = (images, cls='') => { const u = images && images.length ? (images[images.length>1?1:0] || images[0]).url : ''; return u ? `<img src="${esc(u)}" alt="" loading="lazy" class="${cls}">` : `<span class="ph ${cls}"></span>`; };
 const artists = a => (a||[]).map(x => x.name).join(', ');
+const NOTE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>';
+const PLAYI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSEI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const SHUFI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+const XI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const EXP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 let toastT;
 function toast(msg){ let t = document.querySelector('.toast'); if(!t){ t = document.createElement('div'); t.className='toast'; document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(()=>t.remove(), 3200); }
 /* ---------- Login PKCE (sem servidor) ---------- */
@@ -252,7 +329,7 @@ if(Date.now() > Number(store.get('exp')||0)) return refresh();
 return store.get('access');
 }
 function logout(){ ['access','refresh','exp','verifier'].forEach(k=>store.set(k,null)); location.replace(REDIRECT); }
-/* ---------- API ---------- */
+/* ---------- API do Spotify ---------- */
 async function api(path, opt={}, retry=true){
 const t = await token();
 const r = await fetch(path.startsWith('http') ? path : 'https://api.spotify.com/v1' + path, {
@@ -273,7 +350,7 @@ throw new Error(msg);
 return j;
 }
 /* ---------- Estado ---------- */
-const S = { view:'home', me:null, deviceId:null, sdkDevice:null, player:null, pb:null, liked:new Set(), searchType:'track', lastQ:'' };
+const S = { view:'home', cur:'', me:null, ytOnly:false, deviceId:null, sdkDevice:null, player:null, pb:null, liked:new Set(), checked:new Set(), searchType:'track', lastQ:'', src:'spotify', ytQueue:[], ytI:0, ytPlaying:false, ytIndex:new Map(), ytShuffle:false, ytRepeat:'off', spPls:[] };
 /* ---------- Web Playback SDK (computador) ---------- */
 function initSDK(){
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -289,7 +366,7 @@ S.player = player;
 };
 const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.body.appendChild(s);
 }
-/* ---------- Tocar ---------- */
+/* ---------- Tocar (Spotify) ---------- */
 async function play(body){
 leaveYT();
 try{
@@ -306,7 +383,7 @@ setTimeout(poll, 500);
 }
 const ctl = async (path, method='POST') => { if(S.ytOnly) return toast('Escolha um vídeo do YouTube para tocar'); try{ await api('/me/player/' + path, { method }); setTimeout(poll, 350); }catch(e){ toast(e.message); } };
 /* ---------- Barra do player ---------- */
-let tick = null, base = 0, baseAt = 0;
+let base = 0, baseAt = 0;
 async function poll(){
 try{
 const pb = await api('/me/player?additional_types=episode');
@@ -315,28 +392,31 @@ if(pb?.device?.id) S.deviceId = pb.device.id;
 renderBar();
 }catch(e){ /* silencioso */ }
 }
+const heart = on => on ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
 function renderBar(){
 if(S.src === 'youtube'){
 const v = S.ytQueue[S.ytI]; if(!v) return;
 const on = isYtSaved(v.id);
-$('np').innerHTML = `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<div class="ph"></div>'}<div class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`;
-$('ppi').innerHTML = S.ytPlaying ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
-$('shuf').classList.remove('on'); $('rep').classList.remove('on');
+$('np').innerHTML = `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`;
+$('ppi').innerHTML = S.ytPlaying ? PAUSEI.replace(/<\/?svg[^>]*>/g,'') : PLAYI.replace(/<\/?svg[^>]*>/g,'');
+$('shuf').classList.toggle('on', S.ytShuffle); $('rep').classList.toggle('on', S.ytRepeat !== 'off');
+$('rep').title = { off:'Repetir: desligado', all:'Repetir: fila toda', one:'Repetir: esta música' }[S.ytRepeat];
 document.querySelectorAll('.row[data-uri]').forEach(r => r.classList.toggle('playing', r.dataset.uri === 'yt:' + v.id));
-updateProg(); return;
+updateProg(); renderNow(); return;
 }
 const pb = S.pb, it = pb?.item;
 $('np').innerHTML = it
 ? `${img(it.album?.images || it.images)}<div class="t"><b>${esc(it.name)}</b><span>${esc(artists(it.artists) || it.show?.name)}</span></div><button class="heart ${S.liked.has(it.id)?'on':''}" data-like="${esc(it.id)}" aria-label="Curtir">${heart(S.liked.has(it.id))}</button>`
-: `<div class="ph"></div><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div>`;
-$('ppi').innerHTML = pb?.is_playing ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+: `<span class="ph"></span><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div>`;
+$('ppi').innerHTML = (pb?.is_playing ? PAUSEI : PLAYI).replace(/<\/?svg[^>]*>/g,'');
 $('shuf').classList.toggle('on', !!pb?.shuffle_state);
 $('rep').classList.toggle('on', !!(pb?.repeat_state && pb.repeat_state !== 'off'));
 if(pb?.device?.volume_percent != null && document.activeElement !== $('vol')) $('vol').value = pb.device.volume_percent;
 base = pb?.progress_ms || 0; baseAt = Date.now();
 updateProg();
 document.querySelectorAll('.row[data-uri]').forEach(r => r.classList.toggle('playing', r.dataset.uri === it?.uri));
-if(it && !S.liked.has(it.id) && !S.checked?.has(it.id)) checkLiked([it.id]);
+if(it && !S.liked.has(it.id) && !S.checked.has(it.id)) checkLiked([it.id]);
+renderNow();
 }
 function updateProg(){
 let pb = S.pb, dur = pb?.item?.duration_ms || 0;
@@ -350,10 +430,8 @@ if(document.activeElement !== $('seek')) $('seek').value = dur ? Math.round(pos 
 $('mbar').style.width = (dur ? pos / dur * 100 : 0) + '%';
 if(dur && pos >= dur - 400 && pb?.is_playing) setTimeout(poll, 800);
 }
-const heart = on => on ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
-S.checked = new Set();
 async function checkLiked(ids){
-ids = ids.filter(Boolean).slice(0,40); if(!ids.length) return;
+ids = ids.filter(Boolean).slice(0,40); if(!ids.length || S.ytOnly) return;
 try{ const r = await api('/me/library/contains?uris=' + ids.map(i=>'spotify:track:'+i).join(',')); ids.forEach((id,i)=>{ S.checked.add(id); r[i] ? S.liked.add(id) : S.liked.delete(id); }); paintHearts(); }catch{}
 }
 function paintHearts(){ document.querySelectorAll('[data-like]').forEach(b => { const on = S.liked.has(b.dataset.like); b.classList.toggle('on', on); b.innerHTML = heart(on); }); }
@@ -361,15 +439,14 @@ async function toggleLike(id){
 const on = S.liked.has(id);
 try{ await api('/me/library?uris=spotify:track:' + id, { method: on ? 'DELETE' : 'PUT' }); on ? S.liked.delete(id) : S.liked.add(id); paintHearts(); toast(on ? 'Removida das curtidas' : 'Adicionada às curtidas'); }catch(e){ toast(e.message); }
 }
-/* ---------- YouTube ---------- */
-S.src = 'spotify'; S.ytQueue = []; S.ytI = 0; S.ytPlaying = false; S.ytIndex = new Map();
+/* ---------- YouTube: busca ---------- */
 const ytCache = new Map();
 const decode = s => new DOMParser().parseFromString(String(s ?? ''), 'text/html').documentElement.textContent;
 const isoMs = d => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || '') || []; return ((+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0)) * 1000; };
 function ytErr(j){
 const reason = j?.error?.errors?.[0]?.reason || '';
 if(/quota/i.test(reason)) return 'Limite diário de buscas do YouTube atingido. Ele renova todo dia por volta das 4h/5h (horário de Brasília).';
-if(/keyInvalid|badRequest/i.test(reason) || /API key not valid/i.test(j?.error?.message||'')) return 'Chave do YouTube inválida. Confira em Biblioteca → Chave do YouTube.';
+if(/keyInvalid|badRequest/i.test(reason) || /API key not valid/i.test(j?.error?.message||'')) return 'Chave do YouTube inválida. Confira no seu perfil → Chave do YouTube.';
 if(/accessNotConfigured|SERVICE_DISABLED/i.test(reason + JSON.stringify(j?.error?.details||''))) return 'Ative a “YouTube Data API v3” no Google Cloud para essa chave.';
 if(/referer|forbidden/i.test(reason)) return 'A chave está restrita a outro site. Adicione o endereço do Onda nas restrições da chave.';
 return j?.error?.message || 'Erro na busca do YouTube';
@@ -390,6 +467,7 @@ items.forEach(i => i.ms = dur.get(i.id) || 0);
 }
 ytCache.set(q, items); return items;
 }
+/* ---------- Salvos e playlists (ficam neste aparelho) ---------- */
 const ytSaved = () => { try { return JSON.parse(store.get('ytsaved') || '[]'); } catch { return []; } };
 const isYtSaved = id => ytSaved().some(x => x.id === id);
 function toggleYtSave(id){
@@ -397,26 +475,37 @@ let list = ytSaved(); const on = list.some(x => x.id === id);
 if(on) list = list.filter(x => x.id !== id); else { const it = S.ytIndex.get(id); if(it) list.unshift(it); }
 store.set('ytsaved', JSON.stringify(list.slice(0,500)));
 document.querySelectorAll('[data-ytsave]').forEach(b => { if(b.dataset.ytsave === id){ b.classList.toggle('on', !on); b.innerHTML = heart(!on); } });
-toast(on ? 'Removido dos salvos do YouTube' : 'Salvo em Biblioteca → Salvos do YouTube');
+toast(on ? 'Removido dos salvos do YouTube' : 'Salvo em Salvos do YouTube');
+renderLib();
 }
-function ytRows(items){
-if(!items.length) return '<div class="empty">Nada encontrado no YouTube.</div>';
-items.forEach(i => S.ytIndex.set(i.id, i));
-return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); return `
-<div class="row" data-uri="yt:${esc(v.id)}" data-yi="${i}" role="button" tabindex="0">
-<span class="n">${i+1}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<div class="ph"></div>'}
-<span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span>
-<button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>
-<span class="d">${v.ms ? fmt(v.ms) : ''}</span>
-</div>`; }).join('') + '</div>';
+const pls = () => { try { return JSON.parse(store.get('pls') || '[]'); } catch { return []; } };
+function savePls(l){ store.set('pls', JSON.stringify(l)); renderLib(); }
+function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().toString(36), name, items: first ? [first] : [] }; l.push(p); savePls(l); return p; }
+function addToPl(pid, it){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name); p.items.push(it); savePls(l); toast('Adicionado a ' + p.name); }
+function rmFromPl(pid, vid){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; p.items = p.items.filter(x => x.id !== vid); savePls(l); toast('Removido de ' + p.name); }
+const cov = (p, cls='') => p.items[0]?.thumb ? `<img src="${esc(p.items[0].thumb)}" alt="" class="${cls}">` : `<span class="ph cover ${cls}">${NOTE}</span>`;
+const totalMs = items => items.reduce((a,x) => a + (x.ms||0), 0);
+/* ---------- Janelas (modal) ---------- */
+function modal(html){ const m = $('modal'); m.innerHTML = '<div class="mbox" role="dialog">' + html + '</div>'; m.classList.remove('hide'); return m.firstChild; }
+function closeModal(){ $('modal').classList.add('hide'); $('modal').innerHTML = ''; }
+function askName(title, value, cb){
+modal(`<h3>${esc(title)}</h3><input class="field" id="mname" value="${esc(value)}" maxlength="60" aria-label="Nome"><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+const i = $('mname'); i.focus(); i.select();
+const ok = () => { const v = i.value.trim(); if(!v) return; closeModal(); cb(v); };
+$('mok').onclick = ok; i.onkeydown = e => { if(e.key === 'Enter') ok(); }; $('mcancel').onclick = closeModal;
 }
-function bindYtRows(box, items){
-box.querySelectorAll('.row[data-yi]').forEach(r => {
-const go = () => ytPlay(items, Number(r.dataset.yi));
-r.addEventListener('click', e => { if(!e.target.closest('[data-ytsave]')){ go(); if(e.target.closest('img')) ytView(true); } });
-r.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
-});
-renderBar();
+function addMenu(vid){
+const it = S.ytIndex.get(vid); if(!it) return;
+const l = pls();
+const b = modal(`<h3>Adicionar à playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span>${p.items.length}</span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { addToPl(x.dataset.pl, it); closeModal(); });
+b.querySelector('[data-new]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (l.length + 1), n => { newPl(n, it); toast('Playlist “' + n + '” criada'); });
+}
+function keyModal(){
+modal('<h3>Chave do YouTube</h3>' + keyForm() + '<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>');
+$('mcancel').onclick = closeModal;
+bindKeyForm(() => { closeModal(); if(S.view === 'home') viewHome(); });
 }
 function keyForm(){
 return `<div class="keybox"><p>Para buscar no YouTube, cole sua chave grátis da YouTube Data API. Ela fica guardada só neste aparelho.</p>
@@ -428,6 +517,27 @@ return `<div class="keybox"><p>Para buscar no YouTube, cole sua chave grátis da
 function bindKeyForm(after){
 $('ytkeySave')?.addEventListener('click', () => { const v = $('ytkey').value.trim(); store.set('ytkey', v || null); ytCache.clear(); toast(v ? 'Chave do YouTube salva' : 'Chave removida'); after && after(); });
 }
+/* ---------- Linhas de vídeos do YouTube ---------- */
+function ytRows(items, opt={}){
+if(!items.length) return '<div class="empty">Nada por aqui ainda.</div>';
+items.forEach(i => S.ytIndex.set(i.id, i));
+return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); return `
+<div class="row" data-uri="yt:${esc(v.id)}" data-yi="${i}" role="button" tabindex="0">
+<span class="n">${i+1}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" title="Abrir o clipe">` : '<span class="ph"></span>'}
+<span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span>
+<span class="ra"><button class="heart" data-ytadd="${esc(v.id)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${opt.pl ? `<button class="heart" data-ytrm="${esc(v.id)}" aria-label="Remover da playlist" title="Remover da playlist">${XI}</button>` : ''}</span>
+<span class="d">${v.ms ? fmt(v.ms) : ''}</span>
+</div>`; }).join('') + '</div>';
+}
+function bindYtRows(box, items, onPick){
+box.querySelectorAll('.row[data-yi]').forEach(r => {
+const go = big => { const i = Number(r.dataset.yi); onPick ? onPick(i) : ytPlay(items, i); if(big) ytView(true); };
+r.addEventListener('click', e => { if(!e.target.closest('button')) go(!!e.target.closest('img')); });
+r.addEventListener('keydown', e => { if(e.key === 'Enter') go(false); });
+});
+renderBar();
+}
+/* ---------- Player do YouTube ---------- */
 let ytp = null, ytReady = false, ytPending = null;
 function initYT(){
 if(document.getElementById('ytapi')) return;
@@ -435,16 +545,17 @@ window.onYouTubeIframeAPIReady = () => {
 ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars:{ playsinline:1, rel:0 },
 events:{
 onReady: () => { ytReady = true; if(ytPending){ const p = ytPending; ytPending = null; ytLoad(p); } },
-onStateChange: e => { S.ytPlaying = e.data === 1; if(e.data === 0) ytNext(); renderBar(); },
-onError: () => { toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(ytNext, 800); }
+onStateChange: e => { S.ytPlaying = e.data === 1; if(e.data === 0) ytNext(true); renderBar(); },
+onError: () => { toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => ytNext(false), 800); }
 } });
 };
 const s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
 }
 function ytPlay(items, i){
+if(!items.length) return;
 if(S.src !== 'youtube' && S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; }
 S.src = 'youtube'; S.ytQueue = items.slice(); S.ytI = i;
-$('yt').classList.remove('off'); $('app').classList.add('ytdock');
+$('yt').classList.remove('off');
 ytLoad(items[i]);
 }
 function ytLoad(it){
@@ -456,37 +567,78 @@ ytp.loadVideoById(it.id);
 try{ ytp.setVolume(Number($('vol').value)); }catch{}
 renderBar();
 }
+function ytNext(auto){
+if(auto && S.ytRepeat === 'one') return ytLoad(S.ytQueue[S.ytI]);
+const n = S.ytQueue.length; if(!n) return;
+if(S.ytShuffle && n > 1){ let j; do { j = Math.floor(Math.random() * n); } while(j === S.ytI); S.ytI = j; }
+else if(S.ytI < n - 1) S.ytI++;
+else if(S.ytRepeat === 'all') S.ytI = 0;
+else return toast('Fim da fila');
+ytLoad(S.ytQueue[S.ytI]);
+}
+function ytPrev(){ if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
+function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); $('yt').classList.remove('big'); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
 function renderQueue(){
-const q = $('ytq'); const base = S.ytI + 1; const nxt = S.ytQueue.slice(base, base + 20);
+const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 20);
 q.innerHTML = nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : '';
-q.querySelectorAll('.row[data-yi]').forEach(r => r.addEventListener('click', e => { if(!e.target.closest('[data-ytsave]')){ S.ytI = base + Number(r.dataset.yi); ytLoad(S.ytQueue[S.ytI]); } }));
+bindYtRows(q, nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
 }
 function ytView(big){ $('yt').classList.toggle('big', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); if(big) renderQueue(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
-function ytNext(){ if(S.ytI < S.ytQueue.length - 1){ S.ytI++; ytLoad(S.ytQueue[S.ytI]); } else toast('Fim da fila do YouTube'); }
-function ytPrev(){ if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
-function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); $('yt').classList.remove('big'); $('app').classList.remove('ytdock'); S.src = 'spotify'; S.ytPlaying = false; } }
+/* ---------- Painel "Tocando agora" (direita) ---------- */
+function renderNow(){
+const app = $('app'), n = $('now');
+let key = '';
+if(S.src === 'youtube' && S.ytQueue[S.ytI]){
+const v = S.ytQueue[S.ytI], on = isYtSaved(v.id), b = S.ytI + 1, nxt = S.ytQueue.slice(b, b + 40);
+key = 'y:' + v.id + ':' + S.ytI + ':' + S.ytQueue.length + ':' + on;
+app.classList.add('nowon'); n.classList.add('vid');
+if(n.dataset.k !== key){
+n.dataset.k = key;
+n.innerHTML = `<h3>${esc(v.title)}</h3><div class="sub">${esc(v.channel)}</div><div class="nowact"><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button><button class="heart" data-ytadd="${esc(v.id)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button><button class="heart" id="nowBig" aria-label="Clipe em tela grande" title="Clipe em tela grande">${EXP}</button><button class="heart" id="nowClose" aria-label="Fechar vídeo" title="Fechar vídeo">${XI}</button></div>` + (nxt.length ? '<h4>A seguir</h4><div class="nowq" id="nowq">' + ytRows(nxt) + '</div>' : '<p class="empty" style="padding:8px 4px">Fim da fila.</p>');
+$('nowBig').onclick = () => ytView(true);
+$('nowClose').onclick = () => $('ytClose').click();
+if($('nowq')) bindYtRows($('nowq'), nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
+}
+} else if(S.src === 'spotify' && S.pb?.item){
+const it = S.pb.item, art = (it.album?.images || it.images || [])[0];
+key = 's:' + it.id;
+app.classList.add('nowon'); n.classList.remove('vid');
+if(n.dataset.k !== key) n.innerHTML = `${art ? `<img class="nowart" src="${esc(art.url)}" alt="">` : ''}<h3>${esc(it.name)}</h3><div class="sub">${esc(artists(it.artists) || it.show?.name)}</div>`;
+} else { app.classList.remove('nowon'); n.innerHTML = ''; }
+n.dataset.k = key;
+setBelow();
+}
+/* ---------- Biblioteca (barra da esquerda) ---------- */
+function libItems(){
+const a = [];
+if(!S.ytOnly) a.push({ k:'liked', name:'Músicas curtidas', sub:'Playlist · Spotify', cov:`<span class="ph cover lk">${heart(true)}</span>` });
+a.push({ k:'ytsaved', name:'Salvos do YouTube', sub:`Playlist · ${ytSaved().length} vídeos`, cov:`<span class="ph cover yts">${PLAYI.replace('<svg ','<svg width="22" height="22" ')}</span>` });
+pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} vídeos`, cov:cov(p) }));
+S.spPls.forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
+return a;
+}
+const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></span></button>`).join('');
+function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
+function renderLib(){ $('lib').innerHTML = libHTML(); bindOpen($('lib')); if(S.view === 'library') viewLibrary(); }
+function createPl(){ askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); }); }
 /* ---------- Telas ---------- */
 const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
-function trackRows(tracks, ctx){
+function trackRows(tracks){
 if(!tracks.length) return '<div class="empty">Nada por aqui ainda.</div>';
 return '<div class="list">' + tracks.map((t,i) => `
 <div class="row" data-uri="${esc(t.uri)}" data-i="${i}" role="button" tabindex="0">
 <span class="n">${i+1}</span>${img(t.album?.images)}
 <span class="t"><b>${esc(t.name)}</b><span>${esc(artists(t.artists))}</span></span>
-<button class="heart" data-like="${esc(t.id)}" aria-label="Curtir">${heart(false)}</button>
+<span class="ra"><button class="heart" data-like="${esc(t.id)}" aria-label="Curtir">${heart(false)}</button></span>
 <span class="d">${fmt(t.duration_ms)}</span>
 </div>`).join('') + '</div>';
 }
-function bindRows(tracks, ctxUri){
-main.querySelectorAll('.row[data-uri]').forEach(r => {
-const go = () => {
-const i = Number(r.dataset.i);
-if(ctxUri) play({ context_uri: ctxUri, offset: { uri: tracks[i].uri } });
-else play({ uris: tracks.slice(i, i+50).map(t=>t.uri) });
-};
-r.addEventListener('click', e => { if(!e.target.closest('[data-like]')) go(); });
+function bindRows(box, tracks, ctxUri){
+box.querySelectorAll('.row[data-i]').forEach(r => {
+const go = () => { const i = Number(r.dataset.i); if(ctxUri) play({ context_uri: ctxUri, offset: { uri: tracks[i].uri } }); else play({ uris: tracks.slice(i, i+50).map(t=>t.uri) }); };
+r.addEventListener('click', e => { if(!e.target.closest('button')) go(); });
 r.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
 });
 checkLiked(tracks.map(t=>t.id));
@@ -499,57 +651,60 @@ ${img(x.images || x.album?.images)}<b>${esc(x.name)}</b>
 <span>${esc(kind==='playlist' ? (x.owner?.display_name || '') : kind==='artist' ? 'Artista' : artists(x.artists))}</span>
 </button>`).join('') + '</div>';
 }
-function bindTiles(){ main.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open, b.dataset.id))); }
+const hero = (kind, title, sub, coverHTML) => `<div class="hero">${coverHTML}<div><small>${esc(kind)}</small><h1>${esc(title)}</h1><p>${sub}</p></div></div>`;
+const acts = more => `<div class="acts"><button class="bigplay" id="aPlay" aria-label="Tocar" title="Tocar">${PLAYI}</button><button class="ic" id="aShuf" aria-label="Tocar em ordem aleatória" title="Tocar em ordem aleatória">${SHUFI}</button>${more ? `<button class="ic" id="aMore" aria-label="Mais opções" title="Mais opções">${DOTS}</button>` : ''}</div>`;
+function ytActs(items){
+$('aPlay').onclick = () => { if(!items.length) return toast('Playlist vazia'); S.ytShuffle = false; ytPlay(items, 0); };
+$('aShuf').onclick = () => { if(!items.length) return toast('Playlist vazia'); S.ytShuffle = true; ytPlay(items, Math.floor(Math.random() * items.length)); toast('Tocando em ordem aleatória'); };
+}
+function spActs(body){
+$('aPlay').onclick = () => play(body);
+$('aShuf').onclick = async () => { await play(body); setTimeout(() => ctl('shuffle?state=true', 'PUT'), 700); toast('Tocando em ordem aleatória'); };
+}
+function greet(){ const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
 async function viewHome(){
-if(S.ytOnly) return ytHome();
-loading();
-const hour = new Date().getHours();
-const hi = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
-try{
-const [top, recent, pls] = await Promise.all([
-api('/me/top/tracks?limit=20&time_range=short_term').catch(()=>({items:[]})),
-api('/me/player/recently-played?limit=30').catch(()=>({items:[]})),
-api('/me/playlists?limit=12').catch(()=>({items:[]}))
+const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
+const name = S.me?.display_name ? ', ' + esc(S.me.display_name.split(' ')[0]) : '';
+const saved = ytSaved().slice(0, 10);
+main.innerHTML = `<h1>${greet()}${name}!</h1>${sc}` + (store.get('ytkey') ? '' : '<h2>Primeiro passo</h2>' + keyForm()) + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Seus salvos do YouTube</h2><div id="svL"></div>';
+bindOpen(main); bindKeyForm(viewHome);
+const sv = $('svL');
+sv.innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Busque músicas lá em cima e toque no coração para salvar aqui.</div>';
+if(saved.length) bindYtRows(sv, saved);
+if(S.ytOnly) return;
+const [top, recent] = await Promise.all([
+api('/me/top/tracks?limit=10&time_range=short_term').catch(()=>({items:[]})),
+api('/me/player/recently-played?limit=30').catch(()=>({items:[]}))
 ]);
+if(S.view !== 'home' || !$('topL')) return;
 const seen = new Set(); const rec = recent.items.map(x=>x.track).filter(t => t && !seen.has(t.id) && seen.add(t.id)).slice(0,10);
-main.innerHTML = `<h1>${hi}${S.me?.display_name ? ', ' + esc(S.me.display_name.split(' ')[0]) : ''}</h1>
-${pls.items.length ? '<h2>Suas playlists</h2>' + tiles(pls.items.filter(Boolean).slice(0,6), 'playlist') : ''}
-<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"></div>
-<h2>Tocadas recentemente</h2><div id="recL"></div>`;
-bindTiles();
-$('topL').innerHTML = trackRows(top.items.slice(0,10));
-$('recL').innerHTML = trackRows(rec).replace(/data-i="/g,'data-j="');
-$('topL').querySelectorAll('.row').forEach(r => r.addEventListener('click', e => { if(!e.target.closest('[data-like]')) play({ uris: top.items.slice(Number(r.dataset.i)).slice(0,50).map(t=>t.uri) }); }));
-$('recL').querySelectorAll('.row').forEach(r => r.addEventListener('click', e => { if(!e.target.closest('[data-like]')) play({ uris: rec.slice(Number(r.dataset.j)).map(t=>t.uri) }); }));
-checkLiked([...top.items, ...rec].map(t=>t.id)); renderBar();
-}catch(e){ main.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+$('topL').innerHTML = trackRows(top.items); bindRows($('topL'), top.items);
+$('recL').innerHTML = trackRows(rec); bindRows($('recL'), rec);
 }
 function viewSearch(){
-main.innerHTML = `<div class="search"><input id="q" type="search" placeholder="${S.ytOnly ? 'Músicas, remixes, versões ao vivo…' : 'Músicas, artistas, álbuns ou playlists'}" value="${esc(S.lastQ)}" autocomplete="off"></div>
-<div class="chips">${(S.ytOnly ? [['youtube','YouTube']] : [['track','Músicas'],['youtube','YouTube'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists']]).map(([k,l])=>`<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>
-<div id="res"><div class="empty">Digite para buscar.</div></div>`;
-const q = $('q'); let t;
-q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => doSearch(q.value), S.searchType === 'youtube' ? 900 : 350); });
-q.addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(t); q.blur(); doSearch(q.value); } });
+const types = S.ytOnly ? [['youtube','YouTube']] : [['track','Músicas'],['youtube','YouTube'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists']];
+if(S.ytOnly) S.searchType = 'youtube';
+main.innerHTML = `<div class="chips">${types.map(([k,l]) => `<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="res"><div class="empty">Digite na busca lá em cima o que você quer ouvir.</div></div>`;
 main.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { S.searchType = c.dataset.t; viewSearch(); }));
-q.focus(); if(S.lastQ) doSearch(S.lastQ);
+if(S.lastQ) doSearch(S.lastQ);
 }
 async function doSearch(v){
 S.lastQ = v; const res = $('res'); if(!res) return;
-if(!v.trim()){ res.innerHTML = '<div class="empty">Digite para buscar.</div>'; return; }
+if(!v.trim()){ res.innerHTML = '<div class="empty">Digite na busca lá em cima o que você quer ouvir.</div>'; return; }
 if(S.searchType === 'youtube'){
 if(!store.get('ytkey')){ res.innerHTML = keyForm(); bindKeyForm(() => doSearch(S.lastQ)); return; }
 res.innerHTML = '<div class="empty">Buscando no YouTube…</div>';
-try{ const items = await ytSearch(v.trim()); if(S.lastQ !== v || S.searchType !== 'youtube') return; res.innerHTML = ytRows(items); bindYtRows(res, items); }
+try{ const items = await ytSearch(v.trim()); if(S.lastQ !== v || S.searchType !== 'youtube' || !$('res')) return; res.innerHTML = ytRows(items); bindYtRows(res, items); }
 catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 return;
 }
 try{
 const r = await api('/search?limit=10&type=' + S.searchType + '&q=' + encodeURIComponent(v));
+if(S.lastQ !== v || !$('res')) return;
 if(S.searchType === 'track'){
 const tr = r.tracks.items.filter(Boolean);
 res.innerHTML = trackRows(tr) + '<h2><span class="badge">YT</span>Também no YouTube</h2><div id="ytres"></div>';
-bindRows(tr);
+bindRows(res, tr);
 const box = $('ytres');
 if(!store.get('ytkey')){ box.innerHTML = keyForm(); bindKeyForm(() => doSearch(S.lastQ)); }
 else if(v.trim().length >= 3){
@@ -561,79 +716,69 @@ try{ const items = (await ytSearch(v.trim())).slice(0,8); if(S.lastQ !== v || !d
 catch(e){ box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }, 900);
 }
-}
-else { const key = S.searchType + 's'; res.innerHTML = tiles(r[key].items.filter(Boolean), S.searchType); bindTiles(); }
+} else { const key = S.searchType + 's'; res.innerHTML = tiles(r[key].items.filter(Boolean), S.searchType); bindOpen(res); }
 }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
-async function viewLibrary(){
-if(S.ytOnly) return ytLibrary();
-loading();
-try{
-let pls = [], next = '/me/playlists?limit=50';
-while(next && pls.length < 200){ const r = await api(next); pls = pls.concat(r.items.filter(Boolean)); next = r.next; }
-main.innerHTML = `<h1>Sua biblioteca</h1><div class="grid">
-<button class="tile" data-open="liked" data-id="liked"><div class="ph" style="background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#1a0d08">${heart(true)}</div><b>Músicas curtidas</b><span>Sua coleção</span></button>
-<button class="tile" data-open="ytsaved" data-id="ytsaved"><div class="ph" style="background:linear-gradient(135deg,#ff3b30,#7a1020);display:grid;place-items:center;color:#fff"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M9 7v10l8-5z"/></svg></div><b>Salvos do YouTube</b><span>${ytSaved().length} vídeos</span></button>
-</div><h2>Playlists</h2>${tiles(pls,'playlist')}
-<h2>Chave do YouTube</h2><div id="kbox">${store.get('ytkey') ? '<p class="empty" style="padding:0 0 10px">Configurada neste aparelho.</p><button class="btn ghost" id="kedit" type="button">Trocar chave</button>' : keyForm()}</div>`;
-bindTiles();
-const showKey = () => { $('kbox').innerHTML = keyForm(); bindKeyForm(viewLibrary); };
-$('kedit')?.addEventListener('click', showKey);
-bindKeyForm(viewLibrary);
-}catch(e){ main.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+function viewLibrary(){
+main.innerHTML = `<div class="libh" style="padding:0 0 12px"><h1 style="margin:0">Sua biblioteca</h1><button class="btn ghost" id="libNew">+ Nova playlist</button></div><div class="list">${libHTML()}</div>`;
+bindOpen(main); $('libNew').onclick = createPl;
 }
 async function open(kind, id){
+S.view = 'open'; S.cur = kind + ':' + (id || '');
+document.querySelectorAll('#lib .li').forEach(b => b.classList.toggle('on', b.dataset.open + ':' + b.dataset.id === S.cur));
+document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.remove('on')); $('homeBtn').classList.remove('on');
+if($('yt').classList.contains('big')) ytView(false);
 loading(); main.scrollTop = 0;
 try{
 if(kind === 'ytsaved'){
 const items = ytSaved();
-main.innerHTML = hero('Salvos do YouTube', `${items.length} vídeos · guardados neste aparelho`, null) + ytRows(items);
-bindYtRows(main, items); heroPlay(() => items.length && ytPlay(items, 0));
+main.innerHTML = hero('Playlist', 'Salvos do YouTube', `${items.length} vídeos · ${fmtLong(totalMs(items))} · neste aparelho`, `<span class="ph cover yts hc">${PLAYI}</span>`) + acts(false) + ytRows(items);
+ytActs(items); bindYtRows(main, items); return;
+}
+if(kind === 'pl'){
+const p = pls().find(x => x.id === id); if(!p){ main.innerHTML = '<div class="empty">Essa playlist não existe mais.</div>'; return; }
+main.innerHTML = hero('Playlist', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true) + (p.items.length ? ytRows(p.items, { pl:true }) : '<div class="empty">Playlist vazia. Busque músicas lá em cima e toque no <b>+</b> para adicionar aqui.</div>');
+ytActs(p.items); bindYtRows(main, p.items);
+$('aMore').onclick = () => {
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+b.querySelector('[data-a="ren"]').onclick = () => askName('Renomear playlist', p.name, n => { const l = pls(); const x = l.find(y => y.id === p.id); if(x){ x.name = n; savePls(l); open('pl', p.id); } });
+b.querySelector('[data-a="del"]').onclick = () => {
+modal(`<h3>Excluir “${esc(p.name)}”?</h3><p>A playlist e a lista de vídeos dela somem deste aparelho. Não dá para desfazer.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Excluir</button></div>`);
+$('mcancel').onclick = closeModal;
+$('mok').onclick = () => { savePls(pls().filter(y => y.id !== p.id)); closeModal(); toast('Playlist excluída'); go('home'); };
+};
+};
 return;
 }
 if(kind === 'liked'){
 const r = await api('/me/tracks?limit=50'); const tr = r.items.map(x=>x.track).filter(Boolean);
-main.innerHTML = hero('Músicas curtidas', `${r.total} músicas`, null) + trackRows(tr);
-bindRows(tr); tr.forEach(t=>{S.liked.add(t.id);S.checked.add(t.id);}); paintHearts(); heroPlay(() => play({ uris: tr.map(t=>t.uri) }));
+main.innerHTML = hero('Playlist', 'Músicas curtidas', `${r.total} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + trackRows(tr);
+bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); spActs({ uris: tr.map(t=>t.uri) });
 } else if(kind === 'playlist'){
 const p = await api('/playlists/' + id);
 const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
-main.innerHTML = hero(p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, p.images) + trackRows(tr);
-bindRows(tr, p.uri); heroPlay(() => play({ context_uri: p.uri }));
+main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(false) + trackRows(tr);
+bindRows(main, tr, p.uri); spActs({ context_uri: p.uri });
 } else if(kind === 'album'){
 const a = await api('/albums/' + id);
 const tr = a.tracks.items.map(t => ({ ...t, album: { images: a.images } }));
-main.innerHTML = hero(a.name, `${esc(artists(a.artists))} · ${esc((a.release_date||'').slice(0,4))}`, a.images) + trackRows(tr);
-bindRows(tr, a.uri); heroPlay(() => play({ context_uri: a.uri }));
+main.innerHTML = hero('Álbum', a.name, `${esc(artists(a.artists))} · ${esc((a.release_date||'').slice(0,4))}`, img(a.images, 'hc')) + acts(false) + trackRows(tr);
+bindRows(main, tr, a.uri); spActs({ context_uri: a.uri });
 } else if(kind === 'artist'){
 const [a, top, albs] = await Promise.all([ api('/artists/' + id), api('/artists/' + id + '/top-tracks?market=from_token').catch(()=>({tracks:[]})), api('/artists/' + id + '/albums?include_groups=album,single&limit=20') ]);
-main.innerHTML = hero(a.name, 'Artista', a.images) + (top.tracks.length ? '<h2>Populares</h2>' + trackRows(top.tracks) : '') + '<h2>Discografia</h2>' + tiles(albs.items, 'album');
-bindRows(top.tracks); bindTiles(); heroPlay(() => play({ context_uri: a.uri }));
+main.innerHTML = hero('Artista', a.name, '', img(a.images, 'hc')) + acts(false) + (top.tracks.length ? '<h2>Populares</h2>' + trackRows(top.tracks) : '') + '<h2>Discografia</h2>' + tiles(albs.items, 'album');
+bindRows(main, top.tracks); bindOpen(main); spActs({ context_uri: a.uri });
 }
 }catch(e){ main.innerHTML = `<div class="empty">${esc(e.message)}<br><br>Obs.: playlists criadas pelo próprio Spotify podem estar bloqueadas para apps novos.</div>`; }
 }
-const hero = (title, sub, images) => `<div class="hero">${img(images)}<div><h1>${esc(title)}</h1><p>${sub}</p><button class="btn" id="heroPlay">▶ Tocar</button></div></div>`;
-const heroPlay = fn => $('heroPlay')?.addEventListener('click', fn);
-function ytHome(){
-const hour = new Date().getHours();
-const hi = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
-const saved = ytSaved().slice(0,20);
-main.innerHTML = `<h1>${hi}!</h1>` + (store.get('ytkey') ? '' : '<h2>Primeiro passo</h2><div id="kbox">' + keyForm() + '</div>') + '<h2>Seus salvos do YouTube</h2><div id="svL"></div><p class="empty">Use Buscar para achar músicas, remixes e versões raras. Toque no coração para salvar aqui.</p>';
-bindKeyForm(ytHome);
-$('svL').innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Você ainda não salvou nenhum vídeo.</div>';
-if(saved.length) bindYtRows($('svL'), saved);
-}
-function ytLibrary(){
-const items = ytSaved();
-main.innerHTML = hero('Salvos do YouTube', `${items.length} vídeos · guardados neste aparelho`, null) + (items.length ? ytRows(items) : '<div class="empty">Você ainda não salvou nenhum vídeo.</div>') + '<h2>Chave do YouTube</h2><div id="kbox">' + (store.get('ytkey') ? '<p class="empty" style="padding:0 0 10px">Configurada neste aparelho.</p><button class="btn ghost" id="kedit" type="button">Trocar chave</button>' : keyForm()) + '</div><h2>Spotify</h2><p class="empty" style="padding:0 0 10px">Quando assinar o Premium, conecte sua conta para juntar tudo aqui.</p><button class="btn ghost" id="toSpot" type="button">Conectar Spotify</button>';
-bindYtRows(main, items); heroPlay(() => items.length && ytPlay(items, 0));
-$('kedit')?.addEventListener('click', () => { $('kbox').innerHTML = keyForm(); bindKeyForm(ytLibrary); });
-bindKeyForm(ytLibrary);
-$('toSpot').addEventListener('click', () => { store.set('ytonly', null); location.replace(REDIRECT); });
-}
 function go(v){
-S.view = v; if($('yt').classList.contains('big')) ytView(false);
+S.view = v; S.cur = '';
+document.querySelectorAll('#lib .li').forEach(b => b.classList.remove('on'));
 document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
+$('homeBtn').classList.toggle('on', v === 'home');
+if($('yt').classList.contains('big')) ytView(false);
+main.scrollTop = 0;
 ({ home: viewHome, search: viewSearch, library: viewLibrary })[v]();
 }
 /* ---------- Dispositivos ---------- */
@@ -649,26 +794,55 @@ try{ await api('/me/player', { method:'PUT', body:{ device_ids:[b.dataset.dev], 
 }));
 }catch(e){ box.innerHTML = `<b>${esc(e.message)}</b>`; }
 }
-/* ---------- Início ---------- */
+/* ---------- Perfil ---------- */
+function renderAvatar(){
+const im = S.me?.images?.[0]?.url;
+$('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="">` : esc((S.me?.display_name || '♪').trim().charAt(0).toUpperCase());
+}
+function avMenu(){
+const m = $('avMenu');
+if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
+m.innerHTML = `<b>${esc(S.me?.display_name || 'Você')}${S.ytOnly ? ' · só YouTube' : ''}</b>` + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + '<button data-m="key">Chave do YouTube</button><button data-m="new">Criar playlist</button>' + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>');
+m.classList.remove('hide');
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
+}
+/* ---------- Início do app ---------- */
 async function start(ytOnly){
 try{
-if(ytOnly){ S.ytOnly = true; S.searchType = 'youtube'; } else { store.set('ytonly', null); S.me = await api('/me');
-$('me').textContent = S.me.display_name || '';
-if(S.me.product && S.me.product !== 'premium') toast('Sua conta não é Premium: tocar e controlar músicas não vai funcionar.');
-} }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
+if(ytOnly){ S.ytOnly = true; S.searchType = 'youtube'; }
+else { store.set('ytonly', null); S.me = await api('/me'); }
+}catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
-if(ytOnly){ $('me').classList.add('hide'); $('logout').classList.add('hide'); }
-document.querySelectorAll('.nav[data-v]').forEach(n => n.addEventListener('click', () => go(n.dataset.v)));
-$('logout').addEventListener('click', () => ytOnly ? (store.set('ytonly', null), location.replace(REDIRECT)) : logout());
+renderAvatar(); renderLib();
+if(!ytOnly) api('/me/playlists?limit=50').then(r => { S.spPls = (r.items || []).filter(Boolean); renderLib(); }).catch(()=>{});
+document.querySelectorAll('.nav[data-v]').forEach(n => n.addEventListener('click', () => { go(n.dataset.v); if(n.dataset.v === 'search') $('q').focus(); }));
+$('homeBtn').addEventListener('click', () => go('home'));
+$('avBtn').addEventListener('click', avMenu);
+$('newPl').addEventListener('click', createPl);
+let qt;
+$('q').addEventListener('input', e => {
+const v = e.target.value; $('qClear').classList.toggle('hide', !v);
+if(S.view !== 'search') go('search');
+clearTimeout(qt); qt = setTimeout(() => doSearch(v), S.searchType === 'youtube' ? 900 : 350);
+});
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qt); if(S.view !== 'search') go('search'); doSearch(e.target.value); } });
+$('q').addEventListener('focus', () => { if(S.view !== 'search' && $('q').value) go('search'); });
+$('qClear').addEventListener('click', () => { $('q').value = ''; $('qClear').classList.add('hide'); doSearch(''); $('q').focus(); });
 const yt = () => S.src === 'youtube';
 $('pp').addEventListener('click', () => {
 if(yt()){ if(!ytReady) return; S.ytPlaying ? ytp.pauseVideo() : ytp.playVideo(); return; }
 S.player && S.deviceId === S.sdkDevice ? (S.player.togglePlay(), setTimeout(poll,300)) : ctl(S.pb?.is_playing ? 'pause' : 'play', 'PUT');
 });
-$('next').addEventListener('click', () => yt() ? ytNext() : ctl('next'));
+$('next').addEventListener('click', () => yt() ? ytNext(false) : ctl('next'));
 $('prev').addEventListener('click', () => yt() ? ytPrev() : ctl('previous'));
-$('shuf').addEventListener('click', () => yt() ? toast('Aleatório funciona só nas músicas do Spotify') : ctl('shuffle?state=' + !S.pb?.shuffle_state, 'PUT'));
-$('rep').addEventListener('click', () => { if(yt()) return toast('Repetir funciona só nas músicas do Spotify'); const nx = { off:'context', context:'track', track:'off' }[S.pb?.repeat_state || 'off']; ctl('repeat?state=' + nx, 'PUT'); });
+$('shuf').addEventListener('click', () => {
+if(yt()){ S.ytShuffle = !S.ytShuffle; toast(S.ytShuffle ? 'Aleatório ligado' : 'Aleatório desligado'); renderBar(); return; }
+ctl('shuffle?state=' + !S.pb?.shuffle_state, 'PUT');
+});
+$('rep').addEventListener('click', () => {
+if(yt()){ S.ytRepeat = { off:'all', all:'one', one:'off' }[S.ytRepeat]; toast({ off:'Repetir desligado', all:'Repetindo a fila', one:'Repetindo esta música' }[S.ytRepeat]); renderBar(); return; }
+const nx = { off:'context', context:'track', track:'off' }[S.pb?.repeat_state || 'off']; ctl('repeat?state=' + nx, 'PUT');
+});
 $('seek').addEventListener('change', e => {
 if(yt()){ if(ytReady) ytp.seekTo(e.target.value / 1000 * ytp.getDuration(), true); return; }
 const dur = S.pb?.item?.duration_ms || 0; ctl('seek?position_ms=' + Math.round(e.target.value / 1000 * dur), 'PUT');
@@ -678,22 +852,28 @@ if(yt()){ try{ ytp.setVolume(Number(e.target.value)); }catch{} return; }
 clearTimeout(vt); vt = setTimeout(() => ctl('volume?volume_percent=' + e.target.value, 'PUT'), 250);
 });
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
-$('ytClose').addEventListener('click', () => { try{ ytp?.stopVideo(); }catch{} leaveYT(); poll(); });
+$('ytClose').addEventListener('click', () => { try{ ytp?.stopVideo(); }catch{} leaveYT(); if(!S.ytOnly) poll(); else renderBar(); });
+$('ytBig').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
+$('ytt').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
+$('np').addEventListener('click', e => { if(S.src === 'youtube' && !e.target.closest('button')) ytView(!$('yt').classList.contains('big')); });
+$('modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
 document.addEventListener('click', e => {
+if(!e.target.closest('.prof')) $('avMenu').classList.add('hide');
 const b = e.target.closest('[data-like]'); if(b){ e.stopPropagation(); toggleLike(b.dataset.like); return; }
-const y = e.target.closest('[data-ytsave]'); if(y){ e.stopPropagation(); toggleYtSave(y.dataset.ytsave); }
+const y = e.target.closest('[data-ytsave]'); if(y){ e.stopPropagation(); toggleYtSave(y.dataset.ytsave); return; }
+const a = e.target.closest('[data-ytadd]'); if(a){ e.stopPropagation(); addMenu(a.dataset.ytadd); return; }
+const rm = e.target.closest('[data-ytrm]'); if(rm){ e.stopPropagation(); const pid = S.cur.split(':')[1]; rmFromPl(pid, rm.dataset.ytrm); open('pl', pid); }
 }, true);
+document.addEventListener('keydown', e => {
+if(e.key === 'Escape'){ if(!$('modal').classList.contains('hide')) closeModal(); else if($('yt').classList.contains('big')) ytView(false); $('avMenu').classList.add('hide'); }
+if(e.code === 'Space' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && $('modal').classList.contains('hide')){ e.preventDefault(); $('pp').click(); }
+});
 initYT();
 setBelow(); addEventListener('resize', setBelow);
-$('np').addEventListener('click', e => { if(S.src === 'youtube' && !e.target.closest('[data-ytsave]')) ytView(!$('yt').classList.contains('big')); });
-$('ytt').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
-$('ytBig').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('yt').classList.contains('big')) ytView(false); });
-document.addEventListener('keydown', e => { if(e.code === 'Space' && !/INPUT/.test(document.activeElement.tagName)){ e.preventDefault(); $('pp').click(); } });
 if(!ytOnly) initSDK();
 go('home');
-if(!ytOnly){ poll(); setInterval(poll, 5000); } tick = setInterval(updateProg, 500);
-if(!ytOnly) document.addEventListener('visibilitychange', () => { if(!document.hidden) poll(); });
+if(!ytOnly){ poll(); setInterval(poll, 5000); document.addEventListener('visibilitychange', () => { if(!document.hidden) poll(); }); }
+setInterval(updateProg, 500);
 }
 function showGate(err){
 $('app').classList.add('hide'); $('gate').classList.remove('hide');
