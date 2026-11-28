@@ -46,6 +46,7 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .sbox:focus-within{border-color:var(--ink);background:var(--panel2)}
 .sbox input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--ink)}
 .sbox input::placeholder{color:var(--mute)}
+.sbox input::-webkit-search-cancel-button,.sbox input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .sbox svg{flex:none}
 .qx{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .prof{justify-self:end;position:relative;padding-right:4px}
@@ -823,11 +824,12 @@ $('newPl').addEventListener('click', createPl);
 let qt;
 $('q').addEventListener('input', e => {
 const v = e.target.value; $('qClear').classList.toggle('hide', !v);
+if($('yt').classList.contains('big')) ytView(false);
 if(S.view !== 'search') go('search');
 clearTimeout(qt); qt = setTimeout(() => doSearch(v), S.searchType === 'youtube' ? 900 : 350);
 });
 $('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qt); if(S.view !== 'search') go('search'); doSearch(e.target.value); } });
-$('q').addEventListener('focus', () => { if(S.view !== 'search' && $('q').value) go('search'); });
+$('q').addEventListener('focus', () => { if($('yt').classList.contains('big')) ytView(false); if(S.view !== 'search' && $('q').value) go('search'); });
 $('qClear').addEventListener('click', () => { $('q').value = ''; $('qClear').classList.add('hide'); doSearch(''); $('q').focus(); });
 const yt = () => S.src === 'youtube';
 $('pp').addEventListener('click', () => {
