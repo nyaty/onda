@@ -657,7 +657,7 @@ $('me').textContent = S.me.display_name || '';
 if(S.me.product && S.me.product !== 'premium') toast('Sua conta não é Premium: tocar e controlar músicas não vai funcionar.');
 } }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
-if(ytOnly){ $('me').textContent = 'Modo YouTube'; $('logout').textContent = 'Conectar Spotify'; }
+if(ytOnly){ $('me').classList.add('hide'); $('logout').classList.add('hide'); }
 document.querySelectorAll('.nav[data-v]').forEach(n => n.addEventListener('click', () => go(n.dataset.v)));
 $('logout').addEventListener('click', () => ytOnly ? (store.set('ytonly', null), location.replace(REDIRECT)) : logout());
 const yt = () => S.src === 'youtube';
