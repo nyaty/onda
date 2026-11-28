@@ -141,6 +141,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 </ol>
 </div>
 <button class="btn full" id="loginBtn" type="button">Entrar com Spotify</button>
+<button class="btn ghost full" id="ytOnlyBtn" type="button" style="margin-top:10px">Usar só o YouTube por enquanto</button>
 <div class="err" id="gateErr"></div>
 </div>
 </section>
@@ -284,7 +285,7 @@ await api('/me/player/play?device_id=' + encodeURIComponent(S.deviceId || dev), 
 setTimeout(poll, 500);
 }catch(e){ toast(e.message); }
 }
-const ctl = async (path, method='POST') => { try{ await api('/me/player/' + path, { method }); setTimeout(poll, 350); }catch(e){ toast(e.message); } };
+const ctl = async (path, method='POST') => { if(S.ytOnly) return toast('Escolha um vídeo do YouTube para tocar'); try{ await api('/me/player/' + path, { method }); setTimeout(poll, 350); }catch(e){ toast(e.message); } };
 /* ---------- Barra do player ---------- */
 let tick = null, base = 0, baseAt = 0;
 async function poll(){
@@ -333,13 +334,13 @@ if(dur && pos >= dur - 400 && pb?.is_playing) setTimeout(poll, 800);
 const heart = on => on ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
 S.checked = new Set();
 async function checkLiked(ids){
-ids = ids.filter(Boolean).slice(0,50); if(!ids.length) return;
-try{ const r = await api('/me/tracks/contains?ids=' + ids.join(',')); ids.forEach((id,i)=>{ S.checked.add(id); r[i] ? S.liked.add(id) : S.liked.delete(id); }); paintHearts(); }catch{}
+ids = ids.filter(Boolean).slice(0,40); if(!ids.length) return;
+try{ const r = await api('/me/library/contains?uris=' + ids.map(i=>'spotify:track:'+i).join(',')); ids.forEach((id,i)=>{ S.checked.add(id); r[i] ? S.liked.add(id) : S.liked.delete(id); }); paintHearts(); }catch{}
 }
 function paintHearts(){ document.querySelectorAll('[data-like]').forEach(b => { const on = S.liked.has(b.dataset.like); b.classList.toggle('on', on); b.innerHTML = heart(on); }); }
 async function toggleLike(id){
 const on = S.liked.has(id);
-try{ await api('/me/tracks?ids=' + id, { method: on ? 'DELETE' : 'PUT' }); on ? S.liked.delete(id) : S.liked.add(id); paintHearts(); toast(on ? 'Removida das curtidas' : 'Adicionada às curtidas'); }catch(e){ toast(e.message); }
+try{ await api('/me/library?uris=spotify:track:' + id, { method: on ? 'DELETE' : 'PUT' }); on ? S.liked.delete(id) : S.liked.add(id); paintHearts(); toast(on ? 'Removida das curtidas' : 'Adicionada às curtidas'); }catch(e){ toast(e.message); }
 }
 /* ---------- YouTube ---------- */
 S.src = 'spotify'; S.ytQueue = []; S.ytI = 0; S.ytPlaying = false; S.ytIndex = new Map();
@@ -473,6 +474,7 @@ ${img(x.images || x.album?.images)}<b>${esc(x.name)}</b>
 }
 function bindTiles(){ main.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open, b.dataset.id))); }
 async function viewHome(){
+if(S.ytOnly) return ytHome();
 loading();
 const hour = new Date().getHours();
 const hi = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -496,8 +498,8 @@ checkLiked([...top.items, ...rec].map(t=>t.id)); renderBar();
 }catch(e){ main.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function viewSearch(){
-main.innerHTML = `<div class="search"><input id="q" type="search" placeholder="Músicas, artistas, álbuns ou playlists" value="${esc(S.lastQ)}" autocomplete="off"></div>
-<div class="chips">${[['track','Músicas'],['youtube','YouTube'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists']].map(([k,l])=>`<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>
+main.innerHTML = `<div class="search"><input id="q" type="search" placeholder="${S.ytOnly ? 'Músicas, remixes, versões ao vivo…' : 'Músicas, artistas, álbuns ou playlists'}" value="${esc(S.lastQ)}" autocomplete="off"></div>
+<div class="chips">${(S.ytOnly ? [['youtube','YouTube']] : [['track','Músicas'],['youtube','YouTube'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists']]).map(([k,l])=>`<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>
 <div id="res"><div class="empty">Digite para buscar.</div></div>`;
 const q = $('q'); let t;
 q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => doSearch(q.value), S.searchType === 'youtube' ? 900 : 350); });
@@ -516,7 +518,7 @@ catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 return;
 }
 try{
-const r = await api('/search?limit=20&type=' + S.searchType + '&q=' + encodeURIComponent(v));
+const r = await api('/search?limit=10&type=' + S.searchType + '&q=' + encodeURIComponent(v));
 if(S.searchType === 'track'){
 const tr = r.tracks.items.filter(Boolean);
 res.innerHTML = trackRows(tr) + '<h2><span class="badge">YT</span>Também no YouTube</h2><div id="ytres"></div>';
@@ -537,6 +539,7 @@ else { const key = S.searchType + 's'; res.innerHTML = tiles(r[key].items.filter
 }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 async function viewLibrary(){
+if(S.ytOnly) return ytLibrary();
 loading();
 try{
 let pls = [], next = '/me/playlists?limit=50';
@@ -567,8 +570,8 @@ main.innerHTML = hero('Músicas curtidas', `${r.total} músicas`, null) + trackR
 bindRows(tr); tr.forEach(t=>{S.liked.add(t.id);S.checked.add(t.id);}); paintHearts(); heroPlay(() => play({ uris: tr.map(t=>t.uri) }));
 } else if(kind === 'playlist'){
 const p = await api('/playlists/' + id);
-const tr = (p.tracks?.items || []).map(x=>x.track).filter(t => t && t.type === 'track');
-main.innerHTML = hero(p.name, `${esc(p.owner?.display_name || '')} · ${p.tracks?.total ?? tr.length} músicas`, p.images) + trackRows(tr);
+const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
+main.innerHTML = hero(p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, p.images) + trackRows(tr);
 bindRows(tr, p.uri); heroPlay(() => play({ context_uri: p.uri }));
 } else if(kind === 'album'){
 const a = await api('/albums/' + id);
@@ -576,14 +579,31 @@ const tr = a.tracks.items.map(t => ({ ...t, album: { images: a.images } }));
 main.innerHTML = hero(a.name, `${esc(artists(a.artists))} · ${esc((a.release_date||'').slice(0,4))}`, a.images) + trackRows(tr);
 bindRows(tr, a.uri); heroPlay(() => play({ context_uri: a.uri }));
 } else if(kind === 'artist'){
-const [a, top, albs] = await Promise.all([ api('/artists/' + id), api('/artists/' + id + '/top-tracks?market=from_token'), api('/artists/' + id + '/albums?include_groups=album,single&limit=20') ]);
-main.innerHTML = hero(a.name, 'Artista', a.images) + '<h2>Populares</h2>' + trackRows(top.tracks) + '<h2>Discografia</h2>' + tiles(albs.items, 'album');
+const [a, top, albs] = await Promise.all([ api('/artists/' + id), api('/artists/' + id + '/top-tracks?market=from_token').catch(()=>({tracks:[]})), api('/artists/' + id + '/albums?include_groups=album,single&limit=20') ]);
+main.innerHTML = hero(a.name, 'Artista', a.images) + (top.tracks.length ? '<h2>Populares</h2>' + trackRows(top.tracks) : '') + '<h2>Discografia</h2>' + tiles(albs.items, 'album');
 bindRows(top.tracks); bindTiles(); heroPlay(() => play({ context_uri: a.uri }));
 }
 }catch(e){ main.innerHTML = `<div class="empty">${esc(e.message)}<br><br>Obs.: playlists criadas pelo próprio Spotify podem estar bloqueadas para apps novos.</div>`; }
 }
 const hero = (title, sub, images) => `<div class="hero">${img(images)}<div><h1>${esc(title)}</h1><p>${sub}</p><button class="btn" id="heroPlay">▶ Tocar</button></div></div>`;
 const heroPlay = fn => $('heroPlay')?.addEventListener('click', fn);
+function ytHome(){
+const hour = new Date().getHours();
+const hi = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+const saved = ytSaved().slice(0,20);
+main.innerHTML = `<h1>${hi}!</h1>` + (store.get('ytkey') ? '' : '<h2>Primeiro passo</h2><div id="kbox">' + keyForm() + '</div>') + '<h2>Seus salvos do YouTube</h2><div id="svL"></div><p class="empty">Use Buscar para achar músicas, remixes e versões raras. Toque no coração para salvar aqui.</p>';
+bindKeyForm(ytHome);
+$('svL').innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Você ainda não salvou nenhum vídeo.</div>';
+if(saved.length) bindYtRows($('svL'), saved);
+}
+function ytLibrary(){
+const items = ytSaved();
+main.innerHTML = hero('Salvos do YouTube', `${items.length} vídeos · guardados neste aparelho`, null) + (items.length ? ytRows(items) : '<div class="empty">Você ainda não salvou nenhum vídeo.</div>') + '<h2>Chave do YouTube</h2><div id="kbox">' + (store.get('ytkey') ? '<p class="empty" style="padding:0 0 10px">Configurada neste aparelho.</p><button class="btn ghost" id="kedit" type="button">Trocar chave</button>' : keyForm()) + '</div><h2>Spotify</h2><p class="empty" style="padding:0 0 10px">Quando assinar o Premium, conecte sua conta para juntar tudo aqui.</p><button class="btn ghost" id="toSpot" type="button">Conectar Spotify</button>';
+bindYtRows(main, items); heroPlay(() => items.length && ytPlay(items, 0));
+$('kedit')?.addEventListener('click', () => { $('kbox').innerHTML = keyForm(); bindKeyForm(ytLibrary); });
+bindKeyForm(ytLibrary);
+$('toSpot').addEventListener('click', () => { store.set('ytonly', null); location.replace(REDIRECT); });
+}
 function go(v){
 S.view = v;
 document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
@@ -603,15 +623,16 @@ try{ await api('/me/player', { method:'PUT', body:{ device_ids:[b.dataset.dev], 
 }catch(e){ box.innerHTML = `<b>${esc(e.message)}</b>`; }
 }
 /* ---------- Início ---------- */
-async function start(){
+async function start(ytOnly){
 try{
-S.me = await api('/me');
+if(ytOnly){ S.ytOnly = true; S.searchType = 'youtube'; } else { store.set('ytonly', null); S.me = await api('/me');
 $('me').textContent = S.me.display_name || '';
 if(S.me.product && S.me.product !== 'premium') toast('Sua conta não é Premium: tocar e controlar músicas não vai funcionar.');
-}catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
+} }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
+if(ytOnly){ $('me').textContent = 'Modo YouTube'; $('logout').textContent = 'Conectar Spotify'; }
 document.querySelectorAll('.nav[data-v]').forEach(n => n.addEventListener('click', () => go(n.dataset.v)));
-$('logout').addEventListener('click', logout);
+$('logout').addEventListener('click', () => ytOnly ? (store.set('ytonly', null), location.replace(REDIRECT)) : logout());
 const yt = () => S.src === 'youtube';
 $('pp').addEventListener('click', () => {
 if(yt()){ if(!ytReady) return; S.ytPlaying ? ytp.pauseVideo() : ytp.playVideo(); return; }
@@ -629,7 +650,7 @@ let vt; $('vol').addEventListener('input', e => {
 if(yt()){ try{ ytp.setVolume(Number(e.target.value)); }catch{} return; }
 clearTimeout(vt); vt = setTimeout(() => ctl('volume?volume_percent=' + e.target.value, 'PUT'), 250);
 });
-$('devBtn').addEventListener('click', () => yt() ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
+$('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
 $('ytClose').addEventListener('click', () => { try{ ytp?.stopVideo(); }catch{} leaveYT(); poll(); });
 document.addEventListener('click', e => {
 const b = e.target.closest('[data-like]'); if(b){ e.stopPropagation(); toggleLike(b.dataset.like); return; }
@@ -637,10 +658,10 @@ const y = e.target.closest('[data-ytsave]'); if(y){ e.stopPropagation(); toggleY
 }, true);
 initYT();
 document.addEventListener('keydown', e => { if(e.code === 'Space' && !/INPUT/.test(document.activeElement.tagName)){ e.preventDefault(); $('pp').click(); } });
-initSDK();
+if(!ytOnly) initSDK();
 go('home');
-poll(); setInterval(poll, 5000); tick = setInterval(updateProg, 500);
-document.addEventListener('visibilitychange', () => { if(!document.hidden) poll(); });
+if(!ytOnly){ poll(); setInterval(poll, 5000); } tick = setInterval(updateProg, 500);
+if(!ytOnly) document.addEventListener('visibilitychange', () => { if(!document.hidden) poll(); });
 }
 function showGate(err){
 $('app').classList.add('hide'); $('gate').classList.remove('hide');
@@ -649,6 +670,7 @@ $('cid').value = store.get('cid') || '';
 if(err) $('gateErr').textContent = err;
 }
 $('loginBtn').addEventListener('click', login);
+$('ytOnlyBtn').addEventListener('click', () => { store.set('ytonly', '1'); start(true); });
 $('copyUri').addEventListener('click', async () => { try{ await navigator.clipboard.writeText(REDIRECT); toast('Copiado'); }catch{ toast('Selecione e copie manualmente'); } });
 (async () => {
 const qs = new URLSearchParams(location.search);
@@ -659,7 +681,7 @@ await tokenRequest({ grant_type:'authorization_code', code: qs.get('code'), redi
 history.replaceState(null,'',REDIRECT);
 }catch(e){ history.replaceState(null,'',REDIRECT); return showGate(e.message); }
 }
-if(store.get('refresh') || store.get('access')) start(); else showGate();
+if(store.get('refresh') || store.get('access')) start(); else if(store.get('ytonly')) start(true); else showGate();
 })();
 }
 </script>
