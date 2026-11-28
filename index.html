@@ -426,7 +426,7 @@ pb = null;
 try{ dur = ytReady ? (ytp.getDuration() || 0) * 1000 : 0; pos = ytReady ? (ytp.getCurrentTime() || 0) * 1000 : 0; }catch{ dur = pos = 0; }
 }
 $('pos').textContent = fmt(pos); $('dur').textContent = fmt(dur);
-if(document.activeElement !== $('seek')) $('seek').value = dur ? Math.round(pos / dur * 1000) : 0;
+if(!S.seeking) $('seek').value = dur ? Math.round(pos / dur * 1000) : 0;
 $('mbar').style.width = (dur ? pos / dur * 100 : 0) + '%';
 if(dur && pos >= dur - 400 && pb?.is_playing) setTimeout(poll, 800);
 }
@@ -561,6 +561,7 @@ ytLoad(items[i]);
 function ytLoad(it){
 if(!it) return;
 $('ytt').textContent = it.title;
+$('seek').value = 0; $('mbar').style.width = '0%';
 if($('yt').classList.contains('big')) renderQueue();
 if(!ytReady){ ytPending = it; renderBar(); return; }
 ytp.loadVideoById(it.id);
@@ -568,7 +569,7 @@ try{ ytp.setVolume(Number($('vol').value)); }catch{}
 renderBar();
 }
 function ytNext(auto){
-if(auto && S.ytRepeat === 'one') return ytLoad(S.ytQueue[S.ytI]);
+if(auto && S.ytRepeat === 'one'){ if(ytReady){ ytp.seekTo(0, true); ytp.playVideo(); } $('seek').value = 0; $('mbar').style.width = '0%'; return; }
 const n = S.ytQueue.length; if(!n) return;
 if(S.ytShuffle && n > 1){ let j; do { j = Math.floor(Math.random() * n); } while(j === S.ytI); S.ytI = j; }
 else if(S.ytI < n - 1) S.ytI++;
@@ -843,7 +844,10 @@ $('rep').addEventListener('click', () => {
 if(yt()){ S.ytRepeat = { off:'all', all:'one', one:'off' }[S.ytRepeat]; toast({ off:'Repetir desligado', all:'Repetindo a fila', one:'Repetindo esta música' }[S.ytRepeat]); renderBar(); return; }
 const nx = { off:'context', context:'track', track:'off' }[S.pb?.repeat_state || 'off']; ctl('repeat?state=' + nx, 'PUT');
 });
+$('seek').addEventListener('pointerdown', () => { S.seeking = true; });
+$('seek').addEventListener('pointerup', () => { S.seeking = false; });
 $('seek').addEventListener('change', e => {
+S.seeking = false; e.target.blur();
 if(yt()){ if(ytReady) ytp.seekTo(e.target.value / 1000 * ytp.getDuration(), true); return; }
 const dur = S.pb?.item?.duration_ms || 0; ctl('seek?position_ms=' + Math.round(e.target.value / 1000 * dur), 'PUT');
 });
