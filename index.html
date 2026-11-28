@@ -313,7 +313,7 @@ $('np').innerHTML = it
 : `<div class="ph"></div><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div>`;
 $('ppi').innerHTML = pb?.is_playing ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
 $('shuf').classList.toggle('on', !!pb?.shuffle_state);
-$('rep').classList.toggle('on', pb?.repeat_state && pb.repeat_state !== 'off');
+$('rep').classList.toggle('on', !!(pb?.repeat_state && pb.repeat_state !== 'off'));
 if(pb?.device?.volume_percent != null && document.activeElement !== $('vol')) $('vol').value = pb.device.volume_percent;
 base = pb?.progress_ms || 0; baseAt = Date.now();
 updateProg();
