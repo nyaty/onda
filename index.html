@@ -90,7 +90,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .dev{display:flex;justify-content:space-between;width:100%;padding:12px 10px;border-radius:10px;text-align:left;min-height:44px}
 .dev:hover{background:var(--panel)}.dev.on{color:var(--acc)}.dev small{color:var(--mute)}
 .badge{display:inline-block;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#ff3b30;color:#fff;font-weight:700;margin-right:6px;vertical-align:1px}
-.yt{position:fixed;right:16px;bottom:96px;width:340px;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
+.yt{position:fixed;right:16px;bottom:calc(var(--below,90px) + 8px);width:340px;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
 .yt.off{opacity:0;transform:translateY(20px);pointer-events:none;visibility:hidden}
 .yth{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;background:var(--panel2);font-size:13px}
 .yth span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -100,6 +100,16 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
 .keyrow{display:flex;gap:8px}.keyrow .field{flex:1}
 .row .t span.badge,.np .t span.badge{display:inline-block}
+.yt.big{left:240px;right:0;top:0;bottom:var(--below,90px);width:auto;border-radius:0;display:flex;flex-direction:column;background:var(--bg);box-shadow:none;z-index:8}
+.yt.big .yth{padding:10px 12px 10px 24px;font-size:18px;font-weight:700;background:var(--bg)}
+.yt.big #ytBig svg{transform:rotate(180deg)}
+.yt.big .ytv{flex:1;min-height:0;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;padding:8px 24px;background:var(--bg)}
+.yt.big .ytv iframe{width:100%;height:auto;max-height:100%;aspect-ratio:16/9;max-width:max(240px,calc((100dvh - var(--below,90px) - 260px) * 16 / 9));border-radius:12px}
+.ytq{display:none}
+.yt.big .ytq{display:block;max-height:190px;overflow-y:auto;padding:4px 16px 16px}
+.ytq h3{font-size:14px;color:var(--mute);margin:6px 8px;font-weight:500}
+#ytt{cursor:pointer}.np img,.np .ph{cursor:pointer}.row img{cursor:zoom-in}
+@media(max-width:760px){.yt.big{left:0;right:0}.yt.big .yth{padding-left:16px;font-size:16px}.yt.big .ytv{padding:8px 0}.yt.big .ytv iframe{border-radius:0;max-width:100%}.yt.big .ytq{max-height:none;flex:1}}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:calc(100vw - 32px);text-align:center}
 /* Celular */
 .tabs{display:none}
@@ -107,7 +117,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .app{grid-template-columns:1fr;grid-template-rows:1fr auto auto}
 .side{display:none}
 .main{padding:18px 16px 24px}.search{top:-18px}
-.bar{grid-template-columns:1fr auto;padding:8px 12px;gap:8px}
+.bar{grid-template-columns:1fr auto auto;padding:8px 12px;gap:8px}
 .ctl .prog,.right .vol,.ctl .sm{display:none}
 .np img,.np .ph{width:44px;height:44px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#0a090d;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line)}
@@ -119,7 +129,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .row{grid-template-columns:44px 1fr auto;gap:10px;padding:8px 4px}.row .n,.row .d{display:none}
 .hero{flex-direction:column;align-items:flex-start}
 .devs{bottom:140px}
-.yt{left:12px;right:12px;width:auto;bottom:calc(132px + env(safe-area-inset-bottom))}
+.yt{left:12px;right:12px;width:auto;bottom:calc(var(--below,130px) + 8px)}
 }
 @media(min-width:761px){.mprog{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -181,10 +191,12 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 </nav>
 <div class="devs hide" id="devs"></div>
 <div class="yt off" id="yt">
-<div class="yth"><span id="ytt">YouTube</span>
+<div class="yth"><span id="ytt" role="button" tabindex="0" title="Abrir o clipe">YouTube</span>
+<button class="ic" id="ytBig" aria-label="Expandir clipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
 <button class="ic" id="ytClose" aria-label="Fechar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="ytv"><div id="ytp"></div></div>
+<div class="ytq" id="ytq"></div>
 </div>
 </div>
 <script>
@@ -395,7 +407,7 @@ return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); r
 function bindYtRows(box, items){
 box.querySelectorAll('.row[data-yi]').forEach(r => {
 const go = () => ytPlay(items, Number(r.dataset.yi));
-r.addEventListener('click', e => { if(!e.target.closest('[data-ytsave]')) go(); });
+r.addEventListener('click', e => { if(!e.target.closest('[data-ytsave]')){ go(); if(e.target.closest('img')) ytView(true); } });
 r.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
 });
 renderBar();
@@ -432,14 +444,22 @@ ytLoad(items[i]);
 function ytLoad(it){
 if(!it) return;
 $('ytt').textContent = it.title;
+if($('yt').classList.contains('big')) renderQueue();
 if(!ytReady){ ytPending = it; renderBar(); return; }
 ytp.loadVideoById(it.id);
 try{ ytp.setVolume(Number($('vol').value)); }catch{}
 renderBar();
 }
+function renderQueue(){
+const q = $('ytq'); const base = S.ytI + 1; const nxt = S.ytQueue.slice(base, base + 20);
+q.innerHTML = nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : '';
+q.querySelectorAll('.row[data-yi]').forEach(r => r.addEventListener('click', e => { if(!e.target.closest('[data-ytsave]')){ S.ytI = base + Number(r.dataset.yi); ytLoad(S.ytQueue[S.ytI]); } }));
+}
+function ytView(big){ $('yt').classList.toggle('big', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); if(big) renderQueue(); }
+function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 function ytNext(){ if(S.ytI < S.ytQueue.length - 1){ S.ytI++; ytLoad(S.ytQueue[S.ytI]); } else toast('Fim da fila do YouTube'); }
 function ytPrev(){ if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
-function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); S.src = 'spotify'; S.ytPlaying = false; } }
+function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); $('yt').classList.remove('big'); S.src = 'spotify'; S.ytPlaying = false; } }
 /* ---------- Telas ---------- */
 const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
@@ -606,7 +626,7 @@ bindKeyForm(ytLibrary);
 $('toSpot').addEventListener('click', () => { store.set('ytonly', null); location.replace(REDIRECT); });
 }
 function go(v){
-S.view = v;
+S.view = v; if($('yt').classList.contains('big')) ytView(false);
 document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
 ({ home: viewHome, search: viewSearch, library: viewLibrary })[v]();
 }
@@ -658,6 +678,11 @@ const b = e.target.closest('[data-like]'); if(b){ e.stopPropagation(); toggleLik
 const y = e.target.closest('[data-ytsave]'); if(y){ e.stopPropagation(); toggleYtSave(y.dataset.ytsave); }
 }, true);
 initYT();
+setBelow(); addEventListener('resize', setBelow);
+$('np').addEventListener('click', e => { if(S.src === 'youtube' && !e.target.closest('[data-ytsave]')) ytView(!$('yt').classList.contains('big')); });
+$('ytt').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
+$('ytBig').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('yt').classList.contains('big')) ytView(false); });
 document.addEventListener('keydown', e => { if(e.code === 'Space' && !/INPUT/.test(document.activeElement.tagName)){ e.preventDefault(); $('pp').click(); } });
 if(!ytOnly) initSDK();
 go('home');
