@@ -90,7 +90,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .dev{display:flex;justify-content:space-between;width:100%;padding:12px 10px;border-radius:10px;text-align:left;min-height:44px}
 .dev:hover{background:var(--panel)}.dev.on{color:var(--acc)}.dev small{color:var(--mute)}
 .badge{display:inline-block;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#ff3b30;color:#fff;font-weight:700;margin-right:6px;vertical-align:1px}
-.yt{position:fixed;right:16px;bottom:calc(var(--below,90px) + 8px);width:340px;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
+.yt{position:fixed;right:16px;bottom:calc(var(--below,90px) + 8px);width:356px;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
 .yt.off{opacity:0;transform:translateY(20px);pointer-events:none;visibility:hidden}
 .yth{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;background:var(--panel2);font-size:13px}
 .yth span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -132,6 +132,12 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .yt{left:12px;right:12px;width:auto;bottom:calc(var(--below,130px) + 8px)}
 }
 @media(min-width:761px){.mprog{display:none}}
+@media(min-width:1100px){
+.app{grid-template-columns:380px 1fr}
+.yt:not(.big){left:12px;right:auto;width:356px;bottom:calc(var(--below,90px) + 12px);box-shadow:none;border:1px solid var(--line)}
+.yt.big{left:380px}
+.app.ytdock .side{padding-bottom:280px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,7 +215,7 @@ get(k){ try { return localStorage.getItem('onda_'+k); } catch { return null; } }
 set(k,v){ try { v==null ? localStorage.removeItem('onda_'+k) : localStorage.setItem('onda_'+k,v); } catch {} }
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = ms => { const s = Math.floor((ms||0)/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const fmt = ms => { const s = Math.floor((ms||0)/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60); return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s%60).padStart(2,'0'); };
 const img = (images, cls='') => { const u = images && images.length ? (images[images.length>1?1:0] || images[0]).url : ''; return u ? `<img src="${esc(u)}" alt="" loading="lazy" class="${cls}">` : `<div class="ph ${cls}"></div>`; };
 const artists = a => (a||[]).map(x => x.name).join(', ');
 let toastT;
@@ -438,7 +444,7 @@ const s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www
 function ytPlay(items, i){
 if(S.src !== 'youtube' && S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; }
 S.src = 'youtube'; S.ytQueue = items.slice(); S.ytI = i;
-$('yt').classList.remove('off');
+$('yt').classList.remove('off'); $('app').classList.add('ytdock');
 ytLoad(items[i]);
 }
 function ytLoad(it){
@@ -459,7 +465,7 @@ function ytView(big){ $('yt').classList.toggle('big', big); $('ytBig').setAttrib
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 function ytNext(){ if(S.ytI < S.ytQueue.length - 1){ S.ytI++; ytLoad(S.ytQueue[S.ytI]); } else toast('Fim da fila do YouTube'); }
 function ytPrev(){ if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
-function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); $('yt').classList.remove('big'); S.src = 'spotify'; S.ytPlaying = false; } }
+function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); $('yt').classList.remove('big'); $('app').classList.remove('ytdock'); S.src = 'spotify'; S.ytPlaying = false; } }
 /* ---------- Telas ---------- */
 const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
