@@ -69,6 +69,7 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .cover{display:grid!important;place-items:center;color:#fff;background:linear-gradient(135deg,#3b3446,#1d1a24)}
 .cover.lk{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a0d08}
 .cover.yts{background:linear-gradient(135deg,#ff3b30,#7a1020)}
+.pin{color:var(--acc);vertical-align:-1px;margin-right:4px}
 .main{grid-row:2;background:var(--bg);border-radius:10px;overflow-y:auto;padding:24px clamp(16px,2.5vw,32px) 40px;min-height:0}
 .now{grid-row:2;grid-column:3;background:var(--bg);border-radius:10px;padding:16px 12px 8px;display:none;min-height:0;flex-direction:column}
 .app.nowon .now{display:flex}
@@ -296,6 +297,7 @@ const PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke
 const XI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const EXP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const PIN = '<svg class="pin" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>';
 let toastT;
 function toast(msg){ let t = document.querySelector('.toast'); if(!t){ t = document.createElement('div'); t.className='toast'; document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(()=>t.remove(), 3200); }
 /* ---------- Login PKCE (sem servidor) ---------- */
@@ -476,7 +478,7 @@ let list = ytSaved(); const on = list.some(x => x.id === id);
 if(on) list = list.filter(x => x.id !== id); else { const it = S.ytIndex.get(id); if(it) list.unshift(it); }
 store.set('ytsaved', JSON.stringify(list.slice(0,500)));
 document.querySelectorAll('[data-ytsave]').forEach(b => { if(b.dataset.ytsave === id){ b.classList.toggle('on', !on); b.innerHTML = heart(!on); } });
-toast(on ? 'Removido dos salvos do YouTube' : 'Salvo em Salvos do YouTube');
+toast(on ? 'Removida das Músicas curtidas' : 'Adicionada às Músicas curtidas');
 renderLib();
 }
 const pls = () => { try { return JSON.parse(store.get('pls') || '[]'); } catch { return []; } };
@@ -614,13 +616,12 @@ setBelow();
 /* ---------- Biblioteca (barra da esquerda) ---------- */
 function libItems(){
 const a = [];
-if(!S.ytOnly) a.push({ k:'liked', name:'Músicas curtidas', sub:'Playlist · Spotify', cov:`<span class="ph cover lk">${heart(true)}</span>` });
-a.push({ k:'ytsaved', name:'Salvos do YouTube', sub:`Playlist · ${ytSaved().length} vídeos`, cov:`<span class="ph cover yts">${PLAYI.replace('<svg ','<svg width="22" height="22" ')}</span>` });
+a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${ytSaved().length} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
 pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} vídeos`, cov:cov(p) }));
 S.spPls.forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
 return a;
 }
-const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></span></button>`).join('');
+const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
 function renderLib(){ $('lib').innerHTML = libHTML(); bindOpen($('lib')); if(S.view === 'library') viewLibrary(); }
 function createPl(){ askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); }); }
@@ -668,7 +669,7 @@ async function viewHome(){
 const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
 const name = S.me?.display_name ? ', ' + esc(S.me.display_name.split(' ')[0]) : '';
 const saved = ytSaved().slice(0, 10);
-main.innerHTML = `<h1>${greet()}${name}!</h1>${sc}` + (store.get('ytkey') ? '' : '<h2>Primeiro passo</h2>' + keyForm()) + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Seus salvos do YouTube</h2><div id="svL"></div>';
+main.innerHTML = `<h1>${greet()}${name}!</h1>${sc}` + (store.get('ytkey') ? '' : '<h2>Primeiro passo</h2>' + keyForm()) + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
 bindOpen(main); bindKeyForm(viewHome);
 const sv = $('svL');
 sv.innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Busque músicas lá em cima e toque no coração para salvar aqui.</div>';
@@ -734,8 +735,10 @@ loading(); main.scrollTop = 0;
 try{
 if(kind === 'ytsaved'){
 const items = ytSaved();
-main.innerHTML = hero('Playlist', 'Salvos do YouTube', `${items.length} vídeos · ${fmtLong(totalMs(items))} · neste aparelho`, `<span class="ph cover yts hc">${PLAYI}</span>`) + acts(false) + ytRows(items);
-ytActs(items); bindYtRows(main, items); return;
+main.innerHTML = hero('Playlist fixada', 'Músicas curtidas', `${items.length} músicas · ${fmtLong(totalMs(items))}`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + (items.length ? ytRows(items) : '<div class="empty">Toque no coração de qualquer música para ela aparecer aqui.</div>') + (S.ytOnly ? '' : '<h2>Curtidas no Spotify</h2><div id="spLk"><div class="empty">Carregando…</div></div>');
+ytActs(items); bindYtRows(main, items);
+if(!S.ytOnly){ const r = await api('/me/tracks?limit=50').catch(()=>({items:[]})); const tr = r.items.map(x=>x.track).filter(Boolean); if($('spLk')){ $('spLk').innerHTML = trackRows(tr); bindRows($('spLk'), tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); } }
+return;
 }
 if(kind === 'pl'){
 const p = pls().find(x => x.id === id); if(!p){ main.innerHTML = '<div class="empty">Essa playlist não existe mais.</div>'; return; }
