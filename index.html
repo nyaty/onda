@@ -643,11 +643,16 @@ function curPos(){ if(S.src === 'youtube'){ try{ return ytReady ? ytp.getCurrent
 const cleanTitle = t => String(t).replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, ' ').split('|')[0].replace(/\b(official|oficial|music|video|vídeo|clipe|lyrics?|letra|audio|áudio|visualizer|hd|4k|mv)\b/gi, ' ').replace(/\s(ft\.?|feat\.?)\s.*$/i, ' ').replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
 const cleanArtist = a => String(a || '').replace(/\s*-\s*topic$/i, '').replace(/vevo/gi, '').replace(/\b(oficial|official|music|channel|records|tv|game)\b/gi, '').replace(/\s+/g, ' ').trim();
 function parseLrc(s){ const out = []; String(s || '').split('\n').forEach(l => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/); if(m) out.push({ t:(+m[1] * 60 + +m[2]) * 1000, x:m[3].trim() || '♪' }); }); return out; }
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const STOPW = new Set(['de','do','da','dos','das','the','a','o','e','of','feat','ft','remix','remake','version','versao']);
+const words = s => norm(s).split(' ').filter(w => w && !STOPW.has(w));
+function sim(want, got){ const w = words(want), g = new Set(words(got)); return w.length ? w.filter(x => g.has(x)).length / w.length : 0; }
 async function findLyrics(tr){
 if(LY.cache.has(tr.key)) return LY.cache.get(tr.key);
 const sec = Math.round((tr.ms || 0) / 1000);
 const q = async p => { try{ const r = await fetch('https://lrclib.net/api/' + p); return r.ok ? r.json() : null; }catch{ return null; } };
-const pick = arr => { let ok = (Array.isArray(arr) ? arr : []).filter(x => !x.instrumental && (x.syncedLyrics || x.plainLyrics)); if(sec) ok = ok.filter(x => Math.abs((x.duration || 0) - sec) <= 30); ok.sort((a,b) => (!!b.syncedLyrics - !!a.syncedLyrics) || (sec ? Math.abs(a.duration - sec) - Math.abs(b.duration - sec) : 0)); return ok[0] || null; };
+const want = cleanTitle(tr.title) || tr.title, ctx = tr.title + ' ' + tr.artist;
+const pick = arr => { let ok = (Array.isArray(arr) ? arr : []).filter(x => !x.instrumental && (x.syncedLyrics || x.plainLyrics) && sim(want, (x.trackName || '') + ' ' + (x.artistName || '')) >= 0.6 && sim(x.trackName || '', ctx) >= 0.5 && sim(x.artistName || '', ctx) >= 0.5); if(sec) ok = ok.filter(x => Math.abs((x.duration || 0) - sec) <= 30); ok.sort((a,b) => (!!b.syncedLyrics - !!a.syncedLyrics) || (sec ? Math.abs(a.duration - sec) - Math.abs(b.duration - sec) : 0)); return ok[0] || null; };
 let best = null;
 if(!tr.yt){ const g = await q('get?' + new URLSearchParams({ track_name:tr.title, artist_name:tr.artist.split(',')[0], duration:sec })); if(g && (g.syncedLyrics || g.plainLyrics)) best = g; }
 if(!best){
