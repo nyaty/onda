@@ -128,7 +128,7 @@ h2{font-size:21px;margin:28px 0 12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{padding:8px 14px;border-radius:999px;background:var(--panel);font-size:14px;min-height:38px}
 .chip.on{background:var(--ink);color:var(--base)}
-.np{display:flex;align-items:center;gap:12px;overflow:hidden}
+.np{display:flex;align-items:center;gap:12px;overflow:hidden;justify-self:start;max-width:100%}
 .np img,.np .ph{width:56px;height:56px;border-radius:6px;object-fit:cover;flex:none;cursor:pointer}
 .np .t{cursor:pointer;overflow:hidden}
 .np .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -950,7 +950,7 @@ $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do
 $('ytClose').addEventListener('click', () => { try{ ytp?.stopVideo(); }catch{} leaveYT(); if(!S.ytOnly) poll(); else renderBar(); });
 $('ytBig').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
 $('ytt').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
-$('np').addEventListener('click', e => { if(S.src === 'youtube' && !e.target.closest('button')) ytView(!$('yt').classList.contains('big')); });
+$('np').addEventListener('click', e => { if(S.src === 'youtube' && e.target.closest('img,.ph,.t')) ytView(!$('yt').classList.contains('big')); });
 $('modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
 document.addEventListener('click', e => {
 if(!e.target.closest('.prof')) $('avMenu').classList.add('hide');
