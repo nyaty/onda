@@ -184,7 +184,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 }
 .keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
 .keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
-.keyrow{display:flex;gap:8px}.keyrow .field{flex:1}
+.keyrow{display:flex;gap:8px}.keyst{color:var(--ink)!important}.lnk{color:var(--acc2);text-decoration:underline;padding:0;font-size:inherit}.keyrow .field{flex:1}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:40;padding:16px}
 .mbox{width:min(440px,100%);background:var(--panel2);border-radius:14px;padding:20px;max-height:80vh;overflow:auto;box-shadow:0 30px 80px #000}
 .mbox h3{margin:0 0 14px;font-size:20px}
@@ -536,6 +536,7 @@ items.forEach(i => i.ms = dur.get(i.id) || 0);
 ytCache.set(ck, items); return items;
 }
 /* ---------- Salvos e playlists (ficam neste aparelho) ---------- */
+if(store.get('ytkey') === YT_KEY_DEFAULT) store.set('ytkey', null);
 const ytKey = () => store.get('ytkey') || YT_KEY_DEFAULT;
 const ytSaved = () => { try { return JSON.parse(store.get('ytsaved') || '[]'); } catch { return []; } };
 const isYtSaved = id => ytSaved().some(x => x.id === id);
@@ -577,14 +578,16 @@ $('mcancel').onclick = closeModal;
 bindKeyForm(() => { closeModal(); if(S.view === 'home') viewHome(); });
 }
 function keyForm(){
-return `<div class="keybox"><p>O Onda já vem com uma chave do YouTube pronta para usar. Se quiser uma cota de buscas só sua, cole aqui a sua chave da YouTube Data API (ela fica guardada só neste aparelho). Deixe em branco e salve para voltar à chave padrão.</p>
-<div class="keyrow"><input class="field" id="ytkey" placeholder="AIza..." autocomplete="off" spellcheck="false" value="${esc(store.get('ytkey')||'')}"><button class="btn" id="ytkeySave" type="button">Salvar</button></div>
+return `<div class="keybox"><p>O Onda já vem com uma chave do YouTube pronta para usar. Se quiser uma cota de buscas só sua, cole aqui a sua chave da YouTube Data API (ela fica guardada só neste aparelho). Por segurança, a chave nunca é mostrada aqui.</p>
+<p class="keyst">${store.get('ytkey') ? 'Usando a sua chave (termina em …' + esc(store.get('ytkey').slice(-4)) + '). <button class="lnk" id="ytkeyDel" type="button">Voltar à chave padrão</button>' : 'Usando a chave padrão do Onda.'}</p>
+<div class="keyrow"><input class="field" id="ytkey" type="password" placeholder="Colar nova chave" autocomplete="off" spellcheck="false"><button class="btn" id="ytkeySave" type="button">Salvar</button></div>
 <ol><li>Abra <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">console.cloud.google.com</a>, crie um projeto e toque em “Ativar” na YouTube Data API v3.</li>
 <li>Vá em “Credenciais” → “Criar credenciais” → “Chave de API”.</li>
 <li>Em “Restrições do aplicativo”, escolha “Sites” e adicione <code>${esc(location.origin)}/*</code>. Copie a chave para cá.</li></ol></div>`;
 }
 function bindKeyForm(after){
-$('ytkeySave')?.addEventListener('click', () => { const v = $('ytkey').value.trim(); store.set('ytkey', v || null); ytCache.clear(); toast(v ? 'Chave do YouTube salva' : 'Chave removida'); after && after(); });
+$('ytkeySave')?.addEventListener('click', () => { const v = $('ytkey').value.trim(); if(!v) return toast('Cole uma chave para salvar'); store.set('ytkey', v === YT_KEY_DEFAULT ? null : v); ytCache.clear(); toast('Chave do YouTube salva'); after && after(); });
+$('ytkeyDel')?.addEventListener('click', () => { store.set('ytkey', null); ytCache.clear(); toast('Voltou para a chave padrão'); after && after(); });
 }
 /* ---------- Linhas de vídeos do YouTube ---------- */
 function ytRows(items, opt={}){
