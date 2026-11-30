@@ -201,8 +201,15 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .rpause{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:32;width:76px;height:76px;border-radius:50%;background:#0008;display:grid;place-items:center;pointer-events:none}
 #yt.reel{position:fixed;z-index:32;left:50%;right:auto;top:46%;bottom:auto;transform:translate(-50%,-50%);width:min(100vw,calc((100dvh - 300px) * 16 / 9),980px);min-width:min(356px,100vw);border-radius:12px;box-shadow:0 30px 80px #000c;opacity:1;visibility:visible;pointer-events:auto}
 #yt.reel .yth{display:none}
+.ropts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.rchip{padding:7px 12px;border-radius:999px;background:#ffffff26;color:#fff;font-size:13px;min-height:34px}.rchip.on{background:#fff;color:#111;font-weight:600}
+#yt.reel.vert{width:min(100vw,calc((100dvh - 200px) * 9 / 16));min-width:0;top:calc(50% - 30px)}
+#yt.reel.vert .ytv{aspect-ratio:9/16}
 @media(min-width:761px){.rnav{display:flex}.rinfo{left:32px;right:auto;max-width:min(560px,calc(100vw - 180px))}.racts{right:90px}}
-@media(max-width:760px){#yt.reel{width:100vw;border-radius:0;top:44%}.tabs{grid-template-columns:repeat(4,1fr)!important}}
+@media(max-width:760px){.rtop{flex-wrap:wrap}.ropts{width:100%;justify-content:flex-start;margin-left:0}
+#yt.reel.vert{width:min(100vw,calc((100dvh - 250px) * 9 / 16));border-radius:10px;top:calc(50% - 10px)}
+.reels.vert .racts{flex-direction:row;gap:10px;bottom:calc(14px + env(safe-area-inset-bottom))}.reels.vert .racts .ri{width:42px;height:42px}.reels.vert .rinfo{right:16px;bottom:calc(76px + env(safe-area-inset-bottom))}.reels.vert .rinfo b{font-size:16px;-webkit-line-clamp:1}.reels.vert .rinfo small{display:none}
+#yt.reel:not(.vert){width:100vw;border-radius:0;top:44%}.tabs{grid-template-columns:repeat(4,1fr)!important}}
 .rsz{display:none}
 @media(min-width:1100px){
 :root{--sideW:var(--sideU,300px);--nowW:var(--nowU,380px)}
@@ -414,7 +421,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 <div class="devs hide" id="devs"></div>
 <div class="reels hide" id="reels" aria-label="Reels">
 <div class="rbg" id="rbg"></div>
-<div class="rtop"><button class="ic" id="rClose" aria-label="Fechar Reels"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Reels</b><span class="rsrc">Em alta no Brasil</span></div>
+<div class="rtop"><button class="ic" id="rClose" aria-label="Fechar Reels"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Reels</b><span class="rsrc" id="rsrc">Em alta no Brasil</span><div class="ropts" id="rOpts"></div></div>
 <div class="rtap" id="rtap"></div>
 <div class="rinfo" id="rinfo"></div>
 <div class="racts" id="racts"></div>
@@ -734,15 +741,24 @@ renderBar();
 let ytp = null, ytReady = false, ytPending = null;
 function initYT(){
 if(document.getElementById('ytapi')) return;
-window.onYouTubeIframeAPIReady = () => {
-ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars:{ playsinline:1, rel:0, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0 },
+window.onYouTubeIframeAPIReady = () => buildPlayer(false);
+const s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+}
+let ytCtrl = false;
+function buildPlayer(ctrl, resume){
+ytCtrl = ctrl; ytReady = false;
+if(ytp){ try{ ytp.destroy(); }catch{} $('yt').querySelector('.ytv').innerHTML = '<div id="ytp"></div>'; }
+ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars: ctrl ? { playsinline:1, rel:0, iv_load_policy:3 } : { playsinline:1, rel:0, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0 },
 events:{
-onReady: () => { ytReady = true; if(ytPending){ const p = ytPending; ytPending = null; ytLoad(p); } },
+onReady: () => { ytReady = true; try{ ytp.setVolume(Number($('vol').value)); }catch{} if(ytPending){ const p = ytPending; ytPending = null; resume = null; ytLoad(p); } else if(resume){ const r = resume; resume = null; r.play ? ytp.loadVideoById({ videoId:r.id, startSeconds:r.t }) : ytp.cueVideoById({ videoId:r.id, startSeconds:r.t }); } },
 onStateChange: e => { S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 0) ytNext(true); renderBar(); },
 onError: () => { toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => ytNext(false), 800); }
 } });
-};
-const s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+}
+function setCtrl(ctrl){
+if(!window.YT?.Player || ctrl === ytCtrl) return;
+const v = S.src === 'youtube' ? S.ytQueue[S.ytI] : null; let t = 0; try{ t = ytReady ? ytp.getCurrentTime() : 0; }catch{}
+buildPlayer(ctrl, v?.id ? { id:v.id, t, play:S.ytPlaying } : null);
 }
 function ytPlay(items, i){
 if(!items.length) return;
@@ -761,7 +777,9 @@ $('ytt').textContent = it.title;
 $('seek').value = 0; $('mbar').style.width = '0%';
 if($('yt').classList.contains('big')) renderQueue();
 if(!ytReady){ ytPending = it; renderBar(); return; }
-ytp.loadVideoById(it.id);
+const st = R.open && !R.vert && R.chorus ? (R.cho.get(it.id) ?? chorusGuess(it)) : 0;
+st ? ytp.loadVideoById({ videoId:it.id, startSeconds:st }) : ytp.loadVideoById(it.id);
+if(R.open && !R.vert && R.chorus && !R.cho.has(it.id)) chorusOf(it).then(sec => { if(sec != null && S.ytQueue[S.ytI] === it && R.open){ try{ if(Math.abs(ytp.getCurrentTime() - sec) > 4 && ytp.getCurrentTime() < sec + 20) ytp.seekTo(sec, true); }catch{} } });
 try{ ytp.setVolume(Number($('vol').value)); }catch{}
 renderBar();
 }
@@ -810,32 +828,75 @@ if(!n.contains(RSZR)) n.appendChild(RSZR);
 setBelow(); lyCheck();
 }
 /* ---------- Reels ---------- */
-const R = { open:false, items:[], i:0, next:'', loading:false, wheelT:0 };
+const R = { open:false, items:[], i:0, next:'', loading:false, wheelT:0, vert: store.get('rvert') === '1', chorus: store.get('rcho') !== '0', cho:new Map(), feeds:{} };
+function chorusGuess(it){ const d = (it.ms || 0) / 1000; return d > 90 ? Math.round(Math.min(70, Math.max(20, d * 0.3))) : 0; }
+async function chorusOf(it){
+if(R.cho.has(it.id)) return R.cho.get(it.id);
+let sec = null;
+try{
+const r = await findLyrics({ key:'y:' + it.id, title:it.title, artist:it.channel, ms:it.ms, yt:true });
+const L = (r?.lines || []).filter(l => norm(l.x).length > 6);
+if(L.length > 8){
+const cnt = new Map(); L.forEach(l => { const k = norm(l.x); cnt.set(k, (cnt.get(k) || 0) + 1); });
+const rep = L.map(l => cnt.get(norm(l.x)) >= 2);
+let best = -1, bestLen = 1;
+for(let j = 0; j < L.length; j++){ if(!rep[j] || (j > 0 && rep[j - 1])) continue; let n = 0; while(j + n < L.length && rep[j + n]) n++; if(n > bestLen){ best = j; bestLen = n; } }
+if(best < 0) best = rep.indexOf(true);
+if(best >= 0){ let t = L[best].t / 1000; const off = r.dur && it.ms ? it.ms / 1000 - r.dur : 0; if(off > 2 && off < 60) t += off; sec = Math.max(0, Math.round(t - 1)); }
+}
+}catch{}
+if(sec == null) sec = chorusGuess(it);
+R.cho.set(it.id, sec); return sec;
+}
 const RH = on => `<span class="ri">${heart(on)}</span>${on ? 'Curtida' : 'Curtir'}`;
 async function reelsFetch(){
-if(R.loading || R.next === null) return; R.loading = true;
+if(R.loading || R.next === null) return; R.loading = true; const vert = R.vert;
 try{
+let j;
+if(vert){
+const sp = new URLSearchParams({ part:'snippet', type:'video', videoDuration:'short', videoEmbeddable:'true', videoCategoryId:'10', regionCode:'BR', relevanceLanguage:'pt', order:'viewCount', publishedAfter:new Date(Date.now() - 60 * 864e5).toISOString(), q:'música #shorts', maxResults:'50', key: ytKey() });
+if(R.next) sp.set('pageToken', R.next);
+const r1 = await fetch('https://www.googleapis.com/youtube/v3/search?' + sp); const j1 = await r1.json(); if(!r1.ok) throw new Error(ytErr(j1));
+const ids = (j1.items || []).map(x => x.id?.videoId).filter(Boolean);
+const r2 = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'snippet,contentDetails,status', id:ids.join(','), key: ytKey() })); j = await r2.json(); if(!r2.ok) throw new Error(ytErr(j));
+j.nextPageToken = j1.nextPageToken;
+} else {
 const p = new URLSearchParams({ part:'snippet,contentDetails,status', chart:'mostPopular', videoCategoryId:'10', regionCode:'BR', maxResults:'50', key: ytKey() });
 if(R.next) p.set('pageToken', R.next);
-const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + p); const j = await r.json(); if(!r.ok) throw new Error(ytErr(j));
+const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + p); j = await r.json(); if(!r.ok) throw new Error(ytErr(j));
+}
+if(vert !== R.vert){ R.loading = false; return; }
 R.next = j.nextPageToken || null;
-const add = (j.items || []).filter(v => v.status?.embeddable !== false).map(vidItem).filter(v => v.ms >= 60000 && v.ms <= 600000 && !R.items.some(x => x.id === v.id));
+const add = (j.items || []).filter(v => v.status?.embeddable !== false).map(vidItem).filter(v => (vert ? v.ms > 0 && v.ms <= 180000 : v.ms >= 60000 && v.ms <= 600000) && !R.items.some(x => x.id === v.id));
 for(let k = add.length - 1; k > 0; k--){ const m = Math.floor(Math.random() * (k + 1)); [add[k], add[m]] = [add[m], add[k]]; }
 add.forEach(v => S.ytIndex.set(v.id, v)); R.items.push(...add);
+if(!vert && R.chorus) add.slice(0, 2).forEach(v => chorusOf(v));
 }catch(e){ toast(e.message); }
 R.loading = false;
 }
 async function openReels(){
-R.open = true; $('reels').classList.remove('hide'); $('yt').classList.add('reel'); if($('yt').classList.contains('big')) ytView(false);
+R.open = true; $('reels').classList.remove('hide'); $('yt').classList.add('reel'); $('yt').classList.toggle('vert', R.vert); $('reels').classList.toggle('vert', R.vert); $('rsrc').textContent = R.vert ? 'Shorts de música' : 'Em alta no Brasil'; paintRopts(); if($('yt').classList.contains('big')) ytView(false);
+setCtrl(true);
 if(!R.items.length){ $('rinfo').innerHTML = '<b>Carregando clipes…</b>'; $('racts').innerHTML = ''; await reelsFetch(); if(!R.items.length){ $('rinfo').innerHTML = '<b>Não deu pra carregar os Reels agora.</b><span>Tente de novo daqui a pouco.</span>'; return; } }
 if(!R.open) return;
 if(S.src === 'youtube' && S.ytQueue === R.items && S.ytQueue[S.ytI]) { R.i = S.ytI; renderReel(); return; }
 reelGo(R.i);
 }
-function closeReels(){ R.open = false; $('reels').classList.add('hide'); $('yt').classList.remove('reel'); renderBar(); }
-function reelGo(i){
+function closeReels(){ R.open = false; $('reels').classList.add('hide'); $('yt').classList.remove('reel', 'vert'); setCtrl(false); renderBar(); }
+function paintRopts(){ $('rOpts').innerHTML = `<button class="rchip ${R.vert ? '' : 'on'}" data-ro="h">Deitado</button><button class="rchip ${R.vert ? 'on' : ''}" data-ro="v">Em pé</button>${R.vert ? '' : `<button class="rchip ${R.chorus ? 'on' : ''}" data-ro="c">${R.chorus ? '✓ ' : ''}Começar no refrão</button>`}`;
+$('rOpts').querySelectorAll('[data-ro]').forEach(b => b.onclick = e => { e.stopPropagation(); const o = b.dataset.ro;
+if(o === 'c'){ R.chorus = !R.chorus; store.set('rcho', R.chorus ? null : '0'); paintRopts(); toast(R.chorus ? 'Os clipes vão começar no refrão' : 'Os clipes vão começar do início'); if(R.chorus){ const v = R.items[R.i]; if(v) chorusOf(v).then(sec => { if(sec && S.ytQueue[S.ytI] === v){ try{ if(ytp.getCurrentTime() < sec) ytp.seekTo(sec, true); }catch{} } }); } return; }
+const vert = o === 'v'; if(vert === R.vert) return;
+R.feeds[R.vert ? 'v' : 'h'] = { items:R.items, i:R.i, next:R.next };
+R.vert = vert; store.set('rvert', vert ? '1' : null);
+const f = R.feeds[vert ? 'v' : 'h']; R.items = f ? f.items : []; R.i = f ? f.i : 0; R.next = f ? f.next : '';
+R.open = false; openReels();
+}); }
+async function reelGo(i){
 if(i < 0) return toast('Esse é o primeiro clipe');
 if(i >= R.items.length) return toast('Carregando mais clipes…');
+if(!R.vert && R.chorus && !R.cho.has(R.items[i].id)){ R.i = i; renderReel(); await Promise.race([chorusOf(R.items[i]), new Promise(r => setTimeout(r, 1500))]); if(R.i !== i || !R.open) return; }
+if(!R.vert && R.chorus && R.items[i + 1]) chorusOf(R.items[i + 1]);
 R.i = i; S.src = 'youtube'; S.ytQueue = R.items; S.ytI = i;
 if(S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); S.pb.is_playing = false; }
 $('yt').classList.remove('off'); ytLoad(R.items[i]);
@@ -913,7 +974,7 @@ const title = cleanTitle(tr.title), hint = cleanArtist(String(tr.title).split('|
 const tries = tr.yt ? [hint && title + ' ' + hint, /\s-\s/.test(title) && title, art && title + ' ' + art, title].filter(Boolean) : [tr.title + ' ' + tr.artist.split(',')[0]];
 for(const t of [...new Set(tries)]){ best = pick(await q('search?q=' + encodeURIComponent(t))); if(best) break; }
 }
-const res = best ? { lines:parseLrc(best.syncedLyrics), plain:best.plainLyrics || '', name:best.trackName, artist:best.artistName } : null;
+const res = best ? { lines:parseLrc(best.syncedLyrics), plain:best.plainLyrics || '', name:best.trackName, artist:best.artistName, dur:best.duration || 0 } : null;
 LY.cache.set(tr.key, res); return res;
 }
 async function viewLyrics(){
