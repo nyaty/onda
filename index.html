@@ -198,7 +198,20 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .opt.danger b{color:#ff8a7a}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--base);padding:10px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:calc(100vw - 32px);text-align:center}
 .tabs{display:none}
-@media(max-width:1099px){.app.nowon{grid-template-columns:var(--sideW) minmax(0,1fr)}.now{display:none!important}:root{--sideW:260px}}
+@media(max-width:1099px){.app.nowon{grid-template-columns:var(--sideW) minmax(0,1fr)}.now{display:none!important}:root{--sideW:260px}
+.app.vidon:not(.ytbig) .main{padding-bottom:270px}
+}
+@media(min-width:761px) and (max-width:1023px){
+:root{--sideW:76px}
+.side{padding:12px 6px;align-items:center}
+.side .libh{padding:2px 0 10px;justify-content:center}.side .libh b{display:none}
+.side .li{grid-template-columns:48px;justify-content:center;padding:6px}
+.side .li .lt{display:none}
+.top{grid-template-columns:auto minmax(0,1fr) auto}
+.bar{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:10px}
+}
+@media(hover:none) and (pointer:coarse){.right .vol{display:none}}
+@media(max-width:1099px) and (orientation:portrait){.yt.big .ytv{flex:none}.yt.big .ytq{flex:1;max-height:none}}
 @media(max-width:760px){
 .app{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto auto;padding:0;gap:0}
 .top{grid-template-columns:minmax(0,1fr) auto;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:8px}
@@ -222,6 +235,22 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .yt{left:12px;right:12px;width:auto;bottom:calc(var(--below,130px) + 8px)}
 .yt.big{left:0;right:0;top:0;border-radius:0}.yt.big .yth{padding-left:16px;font-size:16px}.yt.big .ytv{padding:8px 0}.yt.big .ytv iframe{border-radius:0;max-width:100%}.yt.big .ytq{max-height:none;flex:1}
 .devs{bottom:150px}
+.app.vidon:not(.ytbig) .main{padding-bottom:230px}
+.yt:not(.big) .yth{display:none}
+.yt.big .ytv{flex:none}
+.yt:not(.big){left:auto;right:10px;width:min(356px,calc(100vw - 20px));bottom:calc(var(--below,130px) + 10px)}
+.app.ytbig .tabs{display:none}
+.app.ytbig .bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"np right" "ctl ctl";row-gap:6px;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.app.ytbig .mprog{display:none}
+.app.ytbig .np{grid-area:np}.app.ytbig .right{grid-area:right}.app.ytbig .ctl{grid-area:ctl;gap:8px}
+.app.ytbig .np img,.app.ytbig .np .ph{width:52px;height:52px}
+.app.ytbig .np .t b{font-size:18px}
+.app.ytbig .ctl .prog,.app.ytbig .ctl .sm{display:flex}
+.app.ytbig .ctl .sm{display:grid}
+.app.ytbig .btns{gap:18px;order:2}
+.app.ytbig .play{width:62px;height:62px}.app.ytbig .play svg{width:30px;height:30px}
+.app.ytbig .ctl .prog{order:1}
+.yt.big .ytq{padding:4px 8px 12px}
 }
 @media(min-width:761px){.mprog{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -612,13 +641,13 @@ else return toast('Fim da fila');
 ytLoad(S.ytQueue[S.ytI]);
 }
 function ytPrev(){ if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
-function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); $('yt').classList.remove('big'); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
+function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} $('yt').classList.add('off'); ytView(false); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
 function renderQueue(){
 const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 20);
 q.innerHTML = nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : '';
 bindYtRows(q, nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
 }
-function ytView(big){ $('yt').classList.toggle('big', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); if(big) renderQueue(); }
+function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); if(big) renderQueue(); setBelow(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 /* ---------- Painel "Tocando agora" (direita) ---------- */
 function renderNow(){
@@ -627,7 +656,7 @@ let key = '';
 if(S.src === 'youtube' && S.ytQueue[S.ytI]){
 const v = S.ytQueue[S.ytI], on = isYtSaved(v.id), b = S.ytI + 1, nxt = S.ytQueue.slice(b, b + 40);
 key = 'y:' + v.id + ':' + S.ytI + ':' + S.ytQueue.length + ':' + on;
-app.classList.remove('idle'); app.classList.add('nowon'); n.classList.add('vid');
+app.classList.remove('idle'); app.classList.add('nowon','vidon'); n.classList.add('vid');
 if(n.dataset.k !== key){
 n.dataset.k = key;
 n.innerHTML = `<h3>${esc(v.title)}</h3><div class="sub">${esc(v.channel)}</div><div class="nowact"><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button><button class="heart" data-ytadd="${esc(v.id)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button><button class="heart" id="nowBig" aria-label="Clipe em tela grande" title="Clipe em tela grande">${EXP}</button><button class="heart" id="nowClose" aria-label="Fechar vídeo" title="Fechar vídeo">${XI}</button></div>` + (nxt.length ? '<h4>A seguir</h4><div class="nowq" id="nowq">' + ytRows(nxt) + '</div>' : '<p class="empty" style="padding:8px 4px">Fim da fila.</p>');
@@ -638,9 +667,9 @@ if($('nowq')) bindYtRows($('nowq'), nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[
 } else if(S.src === 'spotify' && S.pb?.item){
 const it = S.pb.item, art = (it.album?.images || it.images || [])[0];
 key = 's:' + it.id;
-app.classList.remove('idle'); app.classList.add('nowon'); n.classList.remove('vid');
+app.classList.remove('idle','vidon'); app.classList.add('nowon'); n.classList.remove('vid');
 if(n.dataset.k !== key) n.innerHTML = `${art ? `<img class="nowart" src="${esc(art.url)}" alt="">` : ''}<h3>${esc(it.name)}</h3><div class="sub">${esc(artists(it.artists) || it.show?.name)}</div>`;
-} else { app.classList.remove('nowon'); app.classList.add('idle'); n.innerHTML = ''; }
+} else { app.classList.remove('nowon','vidon'); app.classList.add('idle'); n.innerHTML = ''; }
 n.dataset.k = key;
 setBelow(); lyCheck();
 }
@@ -777,9 +806,9 @@ S.spPls.forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist 
 if(gOn()){ a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return a;
 }
-const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
+const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" title="${esc(x.name)}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
-const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
+const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
 function renderLib(){ $('lib').innerHTML = libHTML() + gAddBtn(); bindOpen($('lib')); bindGAdd($('lib')); if(S.view === 'library') viewLibrary(); }
 function createPl(){ askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); }); }
