@@ -196,6 +196,8 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .opt img,.opt .ph{width:44px;height:44px;border-radius:6px;object-fit:cover}
 .opt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt span{color:var(--mute);font-size:13px}
 .opt.danger b{color:#ff8a7a}
+.lchips{display:flex;gap:8px;flex-wrap:wrap;padding:0 8px 10px}.main .lchips{padding:0 0 12px}
+.lchips .chip{min-height:32px;padding:6px 12px;font-size:13px}.lchips .lx{width:32px;padding:0;display:grid;place-items:center}
 .pk{display:grid;place-items:center;color:var(--mute)}.pk.on{color:var(--acc)}
 .gsel{max-height:min(52vh,460px);overflow-y:auto;margin:0 -8px}
 .gsel .opt{grid-template-columns:44px minmax(0,1fr) 46px}
@@ -213,7 +215,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .side{padding:12px 6px;align-items:center}
 .side .libh{padding:2px 0 10px;justify-content:center}.side .libh b{display:none}
 .side .li{grid-template-columns:48px;justify-content:center;padding:6px}
-.side .li .lt{display:none}
+.side .li .lt,.side .lchips{display:none}
 .top{grid-template-columns:auto minmax(0,1fr) auto}
 .bar{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:10px}
 }
@@ -834,11 +836,20 @@ S.spPls.forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist 
 if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return a;
 }
-const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" title="${esc(x.name)}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
+const LIBF = { mine:{ t:'Criadas por você', k:['pl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
+function libChips(){
+const has = Object.fromEntries(Object.entries(LIBF).map(([f,d]) => [f, libItems().some(x => d.k.includes(x.k))]));
+if(S.libF && !has[S.libF]) S.libF = '';
+const avail = Object.keys(LIBF).filter(f => has[f]);
+if(avail.length < 2 && !S.libF) return '';
+return `<div class="lchips">${S.libF ? `<button class="chip lx" data-lf="" aria-label="Limpar filtro" title="Limpar filtro">${XI}</button><button class="chip on" data-lf="">${LIBF[S.libF].t}</button>` : avail.map(f => `<button class="chip" data-lf="${f}">${LIBF[f].t}</button>`).join('')}</div>`;
+}
+function bindChips(root){ root.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { S.libF = b.dataset.lf; store.set('libf', S.libF || null); renderLib(); }); }
+const libHTML = () => libItems().filter(x => !S.libF || x.pin || LIBF[S.libF].k.includes(x.k)).map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" title="${esc(x.name)}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
 const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
-function renderLib(){ $('lib').innerHTML = libHTML() + gAddBtn(); bindOpen($('lib')); bindGAdd($('lib')); if(S.view === 'library') viewLibrary(); }
+function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + (S.libF ? '' : gAddBtn()); bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); if(S.view === 'library') viewLibrary(); }
 function createPl(){ askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); }); }
 /* ---------- Telas ---------- */
 const main = $('main');
@@ -938,8 +949,8 @@ catch(e){ box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function viewLibrary(){
-main.innerHTML = `<div class="libh" style="padding:0 0 12px"><h1 style="margin:0">Sua biblioteca</h1><button class="btn ghost" id="libNew">+ Nova playlist</button></div><div class="list">${libHTML()}${gAddBtn()}</div>`;
-bindOpen(main); bindGAdd(main); $('libNew').onclick = createPl;
+main.innerHTML = `<div class="libh" style="padding:0 0 12px"><h1 style="margin:0">Sua biblioteca</h1><button class="btn ghost" id="libNew">+ Nova playlist</button></div>${libChips()}<div class="list">${libHTML()}${S.libF ? '' : gAddBtn()}</div>`;
+bindOpen(main); bindGAdd(main); bindChips(main); $('libNew').onclick = createPl;
 }
 async function open(kind, id){
 S.view = 'open'; S.cur = kind + ':' + (id || ''); $('lyBtn').classList.remove('on');
