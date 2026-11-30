@@ -604,7 +604,7 @@ return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); r
 function bindYtRows(box, items, onPick){
 box.querySelectorAll('.row[data-yi]').forEach(r => {
 const go = big => { const i = Number(r.dataset.yi); onPick ? onPick(i) : ytPlay(items, i); if(big) ytView(true); };
-r.addEventListener('click', e => { if(!e.target.closest('button')) go(!!e.target.closest('img')); });
+r.addEventListener('click', e => { if(!e.target.closest('button')) go(false); });
 r.addEventListener('keydown', e => { if(e.key === 'Enter') go(false); });
 });
 renderBar();
