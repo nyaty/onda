@@ -196,6 +196,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .opt img,.opt .ph{width:44px;height:44px;border-radius:6px;object-fit:cover}
 .opt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt span{color:var(--mute);font-size:13px}
 .opt.danger b{color:#ff8a7a}
+.pk{display:grid;place-items:center;color:var(--mute)}.pk.on{color:var(--acc)}
 .gsel{max-height:min(52vh,460px);overflow-y:auto;margin:0 -8px}
 .gsel .opt{grid-template-columns:44px minmax(0,1fr) 46px}
 .sw{width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
@@ -360,6 +361,7 @@ const PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke
 const XI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const EXP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const CHK = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#1a0d08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PIN = '<svg class="pin" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>';
 let toastT;
 function toast(msg){ let t = document.querySelector('.toast'); if(!t){ t = document.createElement('div'); t.className='toast'; document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(()=>t.remove(), 3200); }
@@ -549,7 +551,10 @@ toast(on ? 'Removida das Músicas curtidas' : 'Adicionada às Músicas curtidas'
 renderLib();
 }
 const pls = () => { try { return JSON.parse(store.get('pls') || '[]'); } catch { return []; } };
-function savePls(l){ store.set('pls', JSON.stringify(l)); renderLib(); }
+function savePls(l){ store.set('pls', JSON.stringify(l)); renderLib(); paintAdds(); }
+const inPls = vid => pls().filter(p => p.items.some(x => x.id === vid));
+const addBtn = vid => { const n = inPls(vid).length; return `<button class="heart ${n ? 'on' : ''}" data-ytadd="${esc(vid)}" aria-label="${n ? 'Está numa playlist' : 'Adicionar à playlist'}" title="${n ? 'Está em: ' + esc(inPls(vid).map(p => p.name).join(', ')) : 'Adicionar à playlist'}">${n ? CHK : PLUS}</button>`; };
+function paintAdds(){ document.querySelectorAll('[data-ytadd]').forEach(b => { const t = document.createElement('div'); t.innerHTML = addBtn(b.dataset.ytadd); b.replaceWith(t.firstChild); }); }
 function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().toString(36), name, items: first ? [first] : [] }; l.push(p); savePls(l); return p; }
 function addToPl(pid, it){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name); p.items.push(it); savePls(l); toast('Adicionado a ' + p.name); }
 function rmFromPl(pid, vid){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; p.items = p.items.filter(x => x.id !== vid); savePls(l); toast('Removido de ' + p.name); }
@@ -567,9 +572,9 @@ $('mok').onclick = ok; i.onkeydown = e => { if(e.key === 'Enter') ok(); }; $('mc
 function addMenu(vid){
 const it = S.ytIndex.get(vid); if(!it) return;
 const l = pls();
-const b = modal(`<h3>Adicionar à playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span>${p.items.length}</span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>Salvar na playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-pl="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)}</b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
-b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { addToPl(x.dataset.pl, it); closeModal(); });
+b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { x.dataset.has ? rmFromPl(x.dataset.pl, vid) : addToPl(x.dataset.pl, it); closeModal(); });
 b.querySelector('[data-new]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (l.length + 1), n => { newPl(n, it); toast('Playlist “' + n + '” criada'); });
 }
 function keyModal(){
@@ -597,7 +602,7 @@ return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); r
 <div class="row" data-uri="yt:${esc(v.id)}" data-yi="${i}" role="button" tabindex="0">
 <span class="n">${i+1}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" title="Abrir o clipe">` : '<span class="ph"></span>'}
 <span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span>
-<span class="ra"><button class="heart" data-ytadd="${esc(v.id)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${opt.pl ? `<button class="heart" data-ytrm="${esc(v.id)}" aria-label="Remover da playlist" title="Remover da playlist">${XI}</button>` : ''}</span>
+<span class="ra">${addBtn(v.id)}<button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${opt.pl ? `<button class="heart" data-ytrm="${esc(v.id)}" aria-label="Remover da playlist" title="Remover da playlist">${XI}</button>` : ''}</span>
 <span class="d">${v.ms ? fmt(v.ms) : ''}</span>
 </div>`; }).join('') + '</div>';
 }
@@ -668,7 +673,7 @@ key = 'y:' + v.id + ':' + S.ytI + ':' + S.ytQueue.length + ':' + on;
 app.classList.remove('idle'); app.classList.add('nowon','vidon'); n.classList.add('vid');
 if(n.dataset.k !== key){
 n.dataset.k = key;
-n.innerHTML = `<h3>${esc(v.title)}</h3><div class="sub">${esc(v.channel)}</div><div class="nowact"><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button><button class="heart" data-ytadd="${esc(v.id)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button><button class="heart" id="nowBig" aria-label="Clipe em tela grande" title="Clipe em tela grande">${EXP}</button><button class="heart" id="nowClose" aria-label="Fechar vídeo" title="Fechar vídeo">${XI}</button></div>` + (nxt.length ? '<h4>A seguir</h4><div class="nowq" id="nowq">' + ytRows(nxt) + '</div>' : '<p class="empty" style="padding:8px 4px">Fim da fila.</p>');
+n.innerHTML = `<h3>${esc(v.title)}</h3><div class="sub">${esc(v.channel)}</div><div class="nowact"><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${addBtn(v.id)}<button class="heart" id="nowBig" aria-label="Clipe em tela grande" title="Clipe em tela grande">${EXP}</button><button class="heart" id="nowClose" aria-label="Fechar vídeo" title="Fechar vídeo">${XI}</button></div>` + (nxt.length ? '<h4>A seguir</h4><div class="nowq" id="nowq">' + ytRows(nxt) + '</div>' : '<p class="empty" style="padding:8px 4px">Fim da fila.</p>');
 $('nowBig').onclick = () => ytView(true);
 $('nowClose').onclick = () => $('ytClose').click();
 if($('nowq')) bindYtRows($('nowq'), nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
