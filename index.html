@@ -262,6 +262,25 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 @media(hover:none){.hcw .hce{opacity:1;inset:auto 8px 8px auto;padding:6px 10px;border-radius:999px;font-size:12px}}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:40vh;overflow:auto}
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
+.pcard{background:var(--panel);border-radius:14px;padding:24px;max-width:520px}.pcard p{color:var(--mute);margin:0 0 16px}
+.phero{display:flex;gap:20px;align-items:center;margin-bottom:22px}.phero img,.phero .ph{width:110px;height:110px;border-radius:50%;object-fit:cover;flex:none;font-size:42px;display:grid;place-items:center}
+.phero small{font-size:13px;font-weight:500}.phero h1{margin:4px 0 6px;font-size:clamp(28px,4vw,44px)}.phero p{color:var(--mute);margin:0}
+.muted{color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:8px 0 14px}
+.kc{background:var(--panel);border-radius:12px;padding:14px 16px}.kc b{display:block;font-size:28px;letter-spacing:-.02em}.kc span{display:block;color:var(--ink);font-size:14px}.kc small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;background:var(--panel);border-radius:12px;padding:12px 12px 22px}
+.chart .cb{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.chart .cb i,.chart .cb em{position:absolute;bottom:0;left:0;right:0;border-radius:3px 3px 0 0}.chart .cb i{background:#ff6b4a66}.chart .cb em{background:var(--acc);left:25%;right:25%}
+.chart .cb small{position:absolute;bottom:-18px;font-size:10px;color:var(--mute)}.chart .cb:hover i{background:#ff6b4aaa}
+.chart.hrs{height:120px}.chart.hrs .cb i{background:var(--acc2)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:6px}.legend i,.legend em{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:#ff6b4a66}.legend em{background:var(--acc)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 24px}
+.hb{display:grid;grid-template-columns:120px 1fr 80px;align-items:center;gap:10px;font-size:14px;padding:5px 0}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb i{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}.hb em{display:block;height:100%;background:var(--acc);border-radius:4px}.hb b{font-weight:600;text-align:right}.hb small{color:var(--mute);font-weight:400}
+.utable{background:var(--panel);border-radius:12px;overflow-x:auto}
+.ur{display:grid;grid-template-columns:40px minmax(180px,1.6fr) 100px 110px 80px 70px minmax(120px,1fr);gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;min-width:760px}
+.ur.uh{border-top:0;color:var(--mute);font-size:12px}.ur img,.ur .ph{width:36px;height:36px;border-radius:50%;object-fit:cover;display:grid;place-items:center}
+.ur b{display:block;font-weight:600}.ur small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.phero{flex-direction:column;align-items:flex-start}.phero img,.phero .ph{width:90px;height:90px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kc b{font-size:22px}.hb{grid-template-columns:96px 1fr 70px}.chart{gap:2px;padding:10px 6px 22px}}
 .pk{display:grid;place-items:center;color:var(--mute)}.pk.on{color:var(--acc)}
 .gsel{max-height:min(52vh,460px);overflow-y:auto;margin:0 -8px}
 .gsel .opt{grid-template-columns:44px minmax(0,1fr) 46px}
@@ -373,7 +392,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 <p>Seu player de música: YouTube e Spotify num lugar só, com playlists e letras em tempo real.</p>
 <button class="btn full" id="ytOnlyBtn" type="button">Começar a ouvir</button>
 <button class="btn ghost full gbtn" id="gGateBtn" type="button" style="margin-top:10px"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#ea4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z"/></svg>Entrar com Google</button>
-<p class="gnote">Com o Google, o Onda já abre com as suas playlists e os vídeos que você curtiu no YouTube.</p>
+<p class="gnote">Com o Google você cria seu perfil: curtidas e playlists ficam salvas e aparecem no celular e no PC.</p>
 <details class="spd"><summary>Tenho Spotify Premium</summary>
 <label for="cid">Client ID do seu app no Spotify</label>
 <input class="field" id="cid" placeholder="ex.: 3f9a1c..." autocomplete="off" spellcheck="false">
@@ -462,7 +481,7 @@ const YT_KEY_DEFAULT = 'AIzaSyCY9DL5HYJlIzuNbdiWrZkL2tuBFoFl-dI';
 const G_CLIENT = '754866507696-offk04up8b6im692el6f0hofre1qvr0j.apps.googleusercontent.com';
 const store = {
 get(k){ try { return localStorage.getItem('onda_'+k); } catch { return null; } },
-set(k,v){ try { v==null ? localStorage.removeItem('onda_'+k) : localStorage.setItem('onda_'+k,v); } catch {} }
+set(k,v){ try { v==null ? localStorage.removeItem('onda_'+k) : localStorage.setItem('onda_'+k,v); } catch {} if(window.__onStore) window.__onStore(k); }
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = ms => { const s = Math.floor((ms||0)/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60); return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s%60).padStart(2,'0'); };
@@ -803,6 +822,7 @@ if(!it) return;
 if(it.sp && !it.id){ $('ytt').textContent = it.title; $('seek').value = 0; $('mbar').style.width = '0%'; renderBar(); resolveSp(it).then(() => { if(S.ytQueue[S.ytI] === it) ytLoad(it); }).catch(e => { const hard = e.message !== 'nada'; toast(hard ? e.message : 'Não achei “' + it.title + '” no YouTube, pulando…'); if(!hard) setTimeout(() => { if(S.ytQueue[S.ytI] === it) ytNext(false); }, 800); }); return; }
 ytHide(false);
 if(R.open) renderReel();
+statPlay(it);
 $('ytt').textContent = it.title;
 $('seek').value = 0; $('mbar').style.width = '0%';
 if($('yt').classList.contains('big')) renderQueue();
@@ -905,6 +925,7 @@ if(!vert && R.chorus) add.slice(0, 2).forEach(v => chorusOf(v));
 R.loading = false;
 }
 async function openReels(){
+stat('reels'); ustat('reels');
 R.open = true; $('reels').classList.remove('hide'); $('yt').classList.add('reel'); $('yt').classList.remove('off'); $('yt').classList.toggle('vert', R.vert); $('reels').classList.toggle('vert', R.vert); $('rsrc').textContent = R.vert ? 'Shorts de música' : 'Em alta no Brasil'; paintRopts(); if($('yt').classList.contains('big')) ytView(false);
 setCtrl(!isPhone()); if(R.vert) goFull(true);
 if(!R.items.length){ $('rinfo').innerHTML = '<b>Carregando clipes…</b>'; $('racts').innerHTML = ''; await reelsFetch(); if(!R.items.length){ $('rinfo').innerHTML = '<b>Não deu pra carregar os Reels agora.</b><span>Tente de novo daqui a pouco.</span>'; return; } }
@@ -1212,6 +1233,7 @@ if(S.lastQ) doSearch(S.lastQ);
 const isYtType = () => S.searchType === 'ytmusic' || S.searchType === 'youtube';
 async function doSearch(v){
 S.lastQ = v; const res = $('res'); if(!res) return;
+if(v.trim()){ clearTimeout(S.sqT); S.sqT = setTimeout(() => { stat('searches'); ustat('searches'); }, 2500); }
 if(!v.trim()){ res.innerHTML = '<div class="empty">Digite na busca lá em cima o que você quer ouvir.</div>'; return; }
 if(isYtType()){
 const t = S.searchType;
@@ -1329,14 +1351,14 @@ a.innerHTML = v === 'library' ? `<button class="ic" id="mFind" aria-label="Busca
 if(v === 'library'){ $('mFind').onclick = () => { go('search'); $('q').focus(); }; $('mNew').onclick = createPl; }
 }
 function go(v){
-S.prevView = v; setTop(v);
+if(['home','search','library'].includes(v)) S.prevView = v; setTop(v);
 S.view = v; S.cur = ''; $('lyBtn').classList.remove('on');
 document.querySelectorAll('#lib .li').forEach(b => b.classList.remove('on'));
 document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
 $('homeBtn').classList.toggle('on', v === 'home');
 if($('yt').classList.contains('big')) ytView(false);
 main.scrollTop = 0;
-({ home: viewHome, search: viewSearch, library: viewLibrary })[v]();
+({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin })[v]();
 }
 /* ---------- Dispositivos ---------- */
 async function showDevices(){
@@ -1353,15 +1375,205 @@ try{ await api('/me/player', { method:'PUT', body:{ device_ids:[b.dataset.dev], 
 }
 /* ---------- Perfil ---------- */
 function renderAvatar(){
-const gm = gMe(); const im = S.me?.images?.[0]?.url || gm?.img;
-$('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-referrer">` : esc((S.me?.display_name || gm?.name || '♪').trim().charAt(0).toUpperCase());
+const gm = gMe(), fu = signedIn() ? FB.user : null; const im = fu?.photoURL || S.me?.images?.[0]?.url || gm?.img;
+$('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-referrer">` : esc((fu?.displayName || S.me?.display_name || gm?.name || '♪').trim().charAt(0).toUpperCase());
 }
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-m.innerHTML = `<b>${esc(S.me?.display_name || gMe()?.name || 'Você')}</b>` + (gOn() ? '' : '<button data-m="g">Entrar com Google</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + (S.ytOnly ? '' : `<button data-m="spyt">Tocar Spotify pelo YouTube: ${spYtMode() ? 'ligado' : 'desligado'}</button>`) + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gsel">Escolher playlists do YouTube</button><button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>');
+m.innerHTML = `<b>${esc((signedIn() && FB.user.displayName) || S.me?.display_name || gMe()?.name || 'Você')}</b>` + (signedIn() ? '<button data-m="prof">Meu perfil</button>' + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') : '<button data-m="fin">Entrar / criar perfil</button>') + (gOn() ? '' : '<button data-m="g">Trazer playlists do YouTube</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + (S.ytOnly ? '' : `<button data-m="spyt">Tocar Spotify pelo YouTube: ${spYtMode() ? 'ligado' : 'desligado'}</button>`) + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gsel">Escolher playlists do YouTube</button><button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>') + (signedIn() ? '<button data-m="fout">Sair da conta</button>' : '');
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ g: () => gConnect(), gout: gLogout, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); }, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut, g: () => gConnect(), gout: gLogout, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); }, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
+}
+/* ---------- Conta (Firebase): perfil, sincronização e estatísticas ---------- */
+const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
+const FBV = 'https://www.gstatic.com/firebasejs/13.4.0/';
+const FB = { ready:null, user:null, A:null, F:null, auth:null, db:null, admin:false };
+const signedIn = () => !!(FB.user && !FB.user.isAnonymous);
+const isAdmin = () => signedIn() && FB.admin === true;
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone:'America/Sao_Paulo' });
+function fbInit(){
+if(FB.ready) return FB.ready;
+FB.ready = (async () => {
+const [{ initializeApp }, A, F] = await Promise.all([import(FBV + 'firebase-app.js'), import(FBV + 'firebase-auth.js'), import(FBV + 'firebase-firestore-lite.js')]);
+const app = initializeApp(FB_CFG); FB.A = A; FB.F = F; FB.auth = A.getAuth(app); FB.db = F.getFirestore(app);
+try{ A.useDeviceLanguage(FB.auth); }catch{}
+await new Promise(res => { let first = true; A.onAuthStateChanged(FB.auth, u => { const was = FB.user?.uid; FB.user = u; if(first){ first = false; res(); } else if(u?.uid !== was) onUser(); }); });
+if(!FB.user){ try{ await A.signInAnonymously(FB.auth); }catch{} } else onUser();
+return FB;
+})();
+FB.ready.catch(e => { console.warn('firebase', e); FB.ready = null; });
+return FB.ready;
+}
+/* Admin = quem as regras do banco deixam ler as estatísticas (a lista fica só nas regras do Firebase) */
+async function checkAdmin(){
+FB.admin = false; if(!signedIn()) return;
+try{ await FB.F.getDoc(FB.F.doc(FB.db, 'stats', today())); FB.admin = true; }catch{ FB.admin = false; }
+}
+async function onUser(){
+await checkAdmin();
+renderAvatar();
+if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); }
+if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin();
+}
+async function fbSignIn(){
+await fbInit();
+const A = FB.A, prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt:'select_account' });
+try{
+const r = await A.signInWithPopup(FB.auth, prov);
+stat('logins'); toast('Olá, ' + String(r.user.displayName || 'você').split(' ')[0] + '! Seu perfil está ativo.');
+}catch(e){
+const c = e.code || '';
+if(/popup-blocked|operation-not-supported|web-storage/.test(c)){ await A.signInWithRedirect(FB.auth, prov); return; }
+if(!/popup-closed|cancelled-popup/.test(c)) toast(/unauthorized|access-denied|admin-restricted/.test(c + e.message) ? 'Essa conta ainda não tem acesso ao Onda.' : 'Não deu pra entrar: ' + (c || e.message));
+throw e;
+}
+}
+async function fbSignOut(){
+if(!FB.auth) return; await FB.A.signOut(FB.auth); store.set('syncuid', null); FB.admin = false;
+toast('Você saiu da conta. Suas músicas continuam neste aparelho.');
+try{ await FB.A.signInAnonymously(FB.auth); }catch{}
+renderAvatar();
+if(S.view === 'admin' || S.view === 'profile') go('home');
+}
+function devInfo(){
+const u = navigator.userAgent;
+const os = /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Macintosh|Mac OS/.test(u) ? (navigator.maxTouchPoints > 1 ? 'iOS' : 'Mac') : /CrOS|Linux/.test(u) ? 'Linux' : 'Outro';
+const dev = /iPad|Tablet/.test(u) || (/Android/.test(u) && !/Mobile/.test(u)) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'Tablet' : /Mobi|iPhone|Android/.test(u) ? 'Celular' : 'Computador';
+const br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Instagram/.test(u) ? 'Instagram' : /FBAN|FBAV/.test(u) ? 'Facebook' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Outro';
+const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Ícone na tela inicial' : 'Navegador';
+return { os, dev, br, app };
+}
+const SQ = { s:{}, u:{}, titles:{}, t:0 };
+function addPath(o, path, n){ const ks = path.split('.'); for(let i = 0; i < ks.length - 1; i++) o = o[ks[i]] = o[ks[i]] || {}; const k = ks[ks.length - 1]; o[k] = (o[k] || 0) + n; }
+function stat(path, n = 1){ addPath(SQ.s, path, n); clearTimeout(SQ.t); SQ.t = setTimeout(flushStats, 4000); }
+function ustat(path, n = 1){ if(!signedIn()) return; addPath(SQ.u, path, n); clearTimeout(SQ.t); SQ.t = setTimeout(flushStats, 4000); }
+function statPlay(it){ if(!it?.id) return; stat('plays'); stat('tracks.' + it.id); SQ.titles[it.id] = String(it.title || '').slice(0, 90) + ' · ' + String(it.channel || '').slice(0, 40); ustat('plays'); }
+async function flushStats(){
+clearTimeout(SQ.t);
+const s = SQ.s, u = SQ.u, ti = SQ.titles; SQ.s = {}; SQ.u = {}; SQ.titles = {};
+if(!Object.keys(s).length && !Object.keys(u).length) return;
+try{
+await fbInit(); const F = FB.F;
+const inc = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? F.increment(v) : inc(v)]));
+const body = inc(s); if(Object.keys(ti).length) body.titles = ti;
+if(Object.keys(s).length) await F.setDoc(F.doc(FB.db, 'stats', today()), body, { merge:true });
+if(Object.keys(u).length && signedIn()) await F.setDoc(F.doc(FB.db, 'users', FB.user.uid), { ...inc(u), lastSeen:F.serverTimestamp() }, { merge:true });
+}catch(e){ console.warn('stats', e); }
+}
+addEventListener('pagehide', flushStats); document.addEventListener('visibilitychange', () => { if(document.hidden) flushStats(); });
+function visitStats(){
+if(S.visitDone) return; S.visitDone = true;
+const d = devInfo(), h = new Date().toLocaleString('en-US', { timeZone:'America/Sao_Paulo', hour:'2-digit', hour12:false }).replace(/\D/g, '').padStart(2, '0').slice(-2);
+stat('visits'); stat('hours.h' + h);
+if(store.get('seen') !== today()){ store.set('seen', today()); stat('uniques'); stat('dev.' + d.dev); stat('os.' + d.os); stat('br.' + d.br); stat('app.' + d.app); if(!store.get('firstseen')){ store.set('firstseen', today()); stat('newvisitors'); } }
+}
+async function touchProfile(){
+const u = FB.user, F = FB.F, ref = F.doc(FB.db, 'users', u.uid), d = devInfo();
+let isNew = false; try{ isNew = !(await F.getDoc(ref)).exists(); }catch{}
+const data = { name:u.displayName || '', email:String(u.email || '').toLowerCase(), photo:u.photoURL || '', lastSeen:F.serverTimestamp(), visits:F.increment(1), dev:d.dev, os:d.os, br:d.br, app:d.app };
+if(isNew){ data.createdAt = F.serverTimestamp(); stat('signups'); }
+await F.setDoc(ref, data, { merge:true });
+}
+/* Sincronização da biblioteca (curtidas, playlists) com a nuvem */
+const SY = { t:0, applying:false, keys:['ytsaved', 'pls', 'gshow'] };
+window.__onStore = k => { if(SY.applying || !SY.keys.includes(k)) return; store.set('dirty', '1'); if(signedIn()) syncPush(); };
+async function syncPull(){
+if(!signedIn()) return;
+const F = FB.F, ref = F.doc(FB.db, 'users', FB.user.uid, 'lib', 'main');
+let cloud; try{ const snap = await F.getDoc(ref); cloud = snap.exists() ? snap.data() : null; }catch(e){ return; }
+if(!cloud) return syncPush(true);
+const cs = JSON.parse(cloud.ytsaved || '[]'), cp = JSON.parse(cloud.pls || '[]');
+const merge = store.get('syncuid') !== FB.user.uid || store.get('dirty');
+let ns = cs, np = cp, ng = cloud.gshow ?? null;
+if(merge){
+const ls = ytSaved(), lp = pls();
+ns = [...cs, ...ls.filter(x => !cs.some(y => y.id === x.id))];
+np = cp.map(c => { const l = lp.find(q => q.id === c.id); return l ? { ...c, cover:c.cover || l.cover, items:[...c.items, ...l.items.filter(x => !c.items.some(y => y.id === x.id))] } : c; }).concat(lp.filter(l => !cp.some(c => c.id === l.id)));
+ng = cloud.gshow ?? store.get('gshow');
+}
+SY.applying = true; store.set('ytsaved', JSON.stringify(ns)); store.set('pls', JSON.stringify(np)); store.set('gshow', ng); SY.applying = false;
+store.set('syncuid', FB.user.uid);
+renderLib(); paintAdds(); if(S.view === 'home') viewHome();
+if(merge) await syncPush(true);
+}
+async function syncPush(now){
+if(!signedIn()) return;
+clearTimeout(SY.t); if(!now){ SY.t = setTimeout(() => syncPush(true), 1500); return; }
+const F = FB.F;
+try{
+await F.setDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'main'), { ytsaved:store.get('ytsaved') || '[]', pls:store.get('pls') || '[]', gshow:store.get('gshow'), updatedAt:F.serverTimestamp() });
+store.set('dirty', null); store.set('syncuid', FB.user.uid);
+}catch(e){ console.warn('sync', e); if(!SY.warned){ SY.warned = true; toast('Não consegui salvar na nuvem agora. Fica salvo neste aparelho.'); } }
+}
+/* ---------- Perfil ---------- */
+const ago = d => { if(!d) return '—'; const t = d.toDate ? d.toDate() : new Date(d), m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : m < 43200 ? `há ${Math.round(m / 1440)} dias` : t.toLocaleDateString('pt-BR'); };
+const dmy = d => d ? (d.toDate ? d.toDate() : new Date(d)).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+async function viewProfile(){
+setTop('page'); S.view = 'profile';
+main.innerHTML = '<div class="empty">Carregando…</div>';
+try{ await fbInit(); }catch{ main.innerHTML = '<div class="empty">Não deu pra carregar sua conta agora. Verifique a internet.</div>'; return; }
+if(S.view !== 'profile') return;
+if(!signedIn()){
+main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">Crie seu perfil</h1><p>Entrando com o Google, suas músicas curtidas e playlists ficam salvas na sua conta e aparecem iguais no celular e no PC.</p><button class="btn" id="pIn">Entrar com Google</button></div>`;
+$('pIn').onclick = () => fbSignIn().catch(()=>{}); return;
+}
+const u = FB.user; let d = {};
+try{ const snap = await FB.F.getDoc(FB.F.doc(FB.db, 'users', u.uid)); d = snap.exists() ? snap.data() : {}; }catch{}
+if(S.view !== 'profile') return;
+main.innerHTML = `<div class="phero">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ph cover">${esc((u.displayName || '?').charAt(0))}</span>`}<div><small>Perfil${isAdmin() ? ' · Administrador' : ''}</small><h1>${esc(u.displayName || 'Você')}</h1><p>${esc(u.email || '')} · no Onda desde ${dmy(d.createdAt)}</p></div></div>
+<div class="kpis"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b>${d.visits || 0}</b><span>vezes que abriu</span></div></div>
+<p class="muted">✓ Curtidas e playlists sincronizadas com a sua conta.</p>
+<div class="acts">${isAdmin() ? '<button class="btn" id="pAdm">Painel do administrador</button>' : ''}<button class="btn ghost" id="pOut">Sair da conta</button></div>`;
+if($('pAdm')) $('pAdm').onclick = () => go('admin');
+$('pOut').onclick = fbSignOut;
+}
+/* ---------- Painel do administrador ---------- */
+function hbars(obj){
+const e = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]); if(!e.length) return '<div class="muted">Sem dados ainda.</div>';
+const t = e.reduce((a, [, v]) => a + v, 0) || 1;
+return e.map(([k, v]) => `<div class="hb"><span>${esc(k)}</span><i><em style="width:${Math.max(2, v / t * 100)}%"></em></i><b>${v} <small>${Math.round(v / t * 100)}%</small></b></div>`).join('');
+}
+function sumMaps(days, key){ const o = {}; days.forEach(d => Object.entries(d[key] || {}).forEach(([k, v]) => o[k] = (o[k] || 0) + (typeof v === 'number' ? v : 0))); return o; }
+async function viewAdmin(){
+setTop('page'); S.view = 'admin';
+main.innerHTML = '<div class="empty">Carregando o painel…</div>';
+try{ await fbInit(); }catch{ main.innerHTML = '<div class="empty">Não deu pra carregar agora.</div>'; return; }
+if(S.view !== 'admin') return;
+if(!isAdmin()){ main.innerHTML = '<div class="empty">Essa área é só para administradores do Onda.</div>'; return; }
+await flushStats();
+const F = FB.F, db = FB.db;
+const keys = []; for(let i = 29; i >= 0; i--) keys.push(new Date(Date.now() - i * 864e5).toLocaleDateString('sv-SE', { timeZone:'America/Sao_Paulo' }));
+let days = [], users = [];
+try{
+const [ss, us] = await Promise.all([
+F.getDocs(F.query(F.collection(db, 'stats'), F.where(F.documentId(), '>=', keys[0]))),
+F.getDocs(F.query(F.collection(db, 'users'), F.orderBy('lastSeen', 'desc'), F.limit(500)))
+]);
+const map = new Map(ss.docs.map(x => [x.id, x.data()])); days = keys.map(k => ({ id:k, ...(map.get(k) || {}) }));
+users = us.docs.map(x => ({ uid:x.id, ...x.data() }));
+}catch(e){ main.innerHTML = `<div class="empty">Não consegui ler os dados: ${esc(e.code || e.message)}</div>`; return; }
+if(S.view !== 'admin') return;
+const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
+const d1 = days.slice(-1), d7 = days.slice(-7);
+const act7 = users.filter(u => u.lastSeen?.toDate && Date.now() - u.lastSeen.toDate() < 7 * 864e5).length;
+const kp = (lbl, k) => `<div class="kc"><b>${sum(d1, k)}</b><span>${lbl} hoje</span><small>${sum(d7, k)} em 7 dias · ${sum(days, k)} em 30</small></div>`;
+const maxV = Math.max(1, ...days.map(d => d.visits || 0));
+const chart = days.map((d, i) => `<div class="cb" title="${d.id.split('-').reverse().join('/')}: ${d.visits || 0} visitas, ${d.uniques || 0} visitantes, ${d.plays || 0} músicas"><i style="height:${(d.visits || 0) / maxV * 100}%"></i><em style="height:${(d.uniques || 0) / maxV * 100}%"></em><small>${i % 3 === 2 ? d.id.slice(8) : ''}</small></div>`).join('');
+const hours = sumMaps(days, 'hours'); const maxH = Math.max(1, ...Object.values(hours));
+const hchart = Array.from({ length:24 }, (_, h) => { const v = hours['h' + String(h).padStart(2, '0')] || 0; return `<div class="cb" title="${h}h: ${v} visitas"><i style="height:${v / maxH * 100}%"></i><small>${h % 3 ? '' : h}</small></div>`; }).join('');
+const tr = sumMaps(days, 'tracks'), titles = Object.assign({}, ...days.map(d => d.titles || {}));
+const top = Object.entries(tr).sort((a, b) => b[1] - a[1]).slice(0, 15);
+main.innerHTML = `<h1 style="margin-bottom:6px">Painel do administrador</h1><p class="muted" style="margin-top:0">Últimos 30 dias · horário de Brasília</p>
+<div class="kpis">${kp('Visitas', 'visits')}${kp('Visitantes', 'uniques')}${kp('Músicas tocadas', 'plays')}${kp('Buscas', 'searches')}${kp('Reels abertos', 'reels')}${kp('Novos perfis', 'signups')}<div class="kc"><b>${users.length}</b><span>perfis no total</span><small>${act7} usaram nos últimos 7 dias</small></div><div class="kc"><b>${sum(days, 'newvisitors')}</b><span>aparelhos novos em 30 dias</span><small>${sum(days, 'logins')} logins</small></div></div>
+<h2>Visitas por dia</h2><div class="chart">${chart}</div><div class="legend"><span><i></i>visitas</span><span><em></em>visitantes</span></div>
+<div class="agrid"><div><h2>Aparelhos</h2>${hbars(sumMaps(days, 'dev'))}</div><div><h2>Sistema</h2>${hbars(sumMaps(days, 'os'))}</div><div><h2>Navegador</h2>${hbars(sumMaps(days, 'br'))}</div><div><h2>Como abrem o Onda</h2>${hbars(sumMaps(days, 'app'))}</div></div>
+<h2>Horários de pico</h2><div class="chart hrs">${hchart}</div>
+<h2>Músicas mais tocadas</h2>${top.length ? '<div class="list">' + top.map(([id, n], i) => { const [t, c] = String(titles[id] || id).split(' · '); return `<div class="row" data-top="${i}" role="button" tabindex="0"><span class="n">${i + 1}</span><img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" loading="lazy"><span class="t"><b>${esc(t)}</b><span>${esc(c || '')}</span></span><span class="ra"></span><span class="d">${n}×</span></div>`; }).join('') + '</div>' : '<div class="muted">Ninguém tocou nada ainda.</div>'}
+<h2>Usuários (${users.length})</h2>${users.length ? `<div class="utable"><div class="ur uh"><span></span><span>Pessoa</span><span>Entrou</span><span>Último acesso</span><span>Aberturas</span><span>Músicas</span><span>Aparelho</span></div>${users.map(u => `<div class="ur">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="ph cover">${esc((u.name || '?').charAt(0))}</span>`}<span><b>${esc(u.name || 'Sem nome')}</b><small>${esc(u.email || '')}</small></span><span>${dmy(u.createdAt)}</span><span>${ago(u.lastSeen)}</span><span>${u.visits || 0}</span><span>${u.plays || 0}</span><span>${esc([u.dev, u.os].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : '<div class="muted">Ninguém criou perfil ainda.</div>'}
+<p class="muted" style="margin-top:24px">“Visitantes” conta cada aparelho uma vez por dia. Só administradores conseguem ver esta página.</p>`;
+const items = top.map(([id]) => { const [t, c] = String(titles[id] || id).split(' · '); return { id, title:t, channel:c || '', thumb:`https://i.ytimg.com/vi/${id}/mqdefault.jpg`, ms:0 }; });
+main.querySelectorAll('[data-top]').forEach(r => r.onclick = () => ytPlay(items, Number(r.dataset.top)));
 }
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
@@ -1371,6 +1583,7 @@ else { store.set('ytonly', null); S.me = await api('/me'); }
 }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
 renderAvatar(); renderLib();
+fbInit().then(visitStats).catch(()=>{});
 if(gReady()) gLoad().then(() => { if(!gShow()) gChoose(); }).catch(()=>{}); else if(gOn() && !gShow()) setTimeout(gChoose, 400);
 if(!ytOnly) spLikedCount();
 if(!ytOnly) api('/me/playlists?limit=50').then(r => { S.spPls = (r.items || []).filter(Boolean); renderLib(); }).catch(()=>{});
@@ -1449,7 +1662,7 @@ if(err) $('gateErr').textContent = err;
 }
 $('loginBtn').addEventListener('click', login);
 $('ytOnlyBtn').addEventListener('click', () => { store.set('ytonly', '1'); start(true); });
-$('gGateBtn').addEventListener('click', () => { gConnect(() => { if($('app').classList.contains('hide')){ store.set('ytonly', '1'); start(true); } }); });
+$('gGateBtn').addEventListener('click', async () => { try{ await fbSignIn(); }catch{ return; } if($('app').classList.contains('hide')){ store.set('ytonly', '1'); start(true); } });
 loadGIS().catch(()=>{});
 $('copyUri').addEventListener('click', async () => { try{ await navigator.clipboard.writeText(REDIRECT); toast('Copiado'); }catch{ toast('Selecione e copie manualmente'); } });
 (async () => {
