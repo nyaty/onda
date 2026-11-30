@@ -666,7 +666,7 @@ let ytp = null, ytReady = false, ytPending = null;
 function initYT(){
 if(document.getElementById('ytapi')) return;
 window.onYouTubeIframeAPIReady = () => {
-ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars:{ playsinline:1, rel:0 },
+ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars:{ playsinline:1, rel:0, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0 },
 events:{
 onReady: () => { ytReady = true; if(ytPending){ const p = ytPending; ytPending = null; ytLoad(p); } },
 onStateChange: e => { S.ytPlaying = e.data === 1; if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 0) ytNext(true); renderBar(); },
