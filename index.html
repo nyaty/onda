@@ -252,20 +252,21 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .yt{left:12px;right:12px;width:auto;bottom:calc(var(--below,130px) + 8px)}
 .yt.big{left:0;right:0;top:0;border-radius:0}.yt.big .yth{padding-left:16px;font-size:16px}.yt.big .ytv{padding:8px 0}.yt.big .ytv iframe{border-radius:0;max-width:100%}.yt.big .ytq{max-height:none;flex:1}
 .devs{bottom:150px}
-.top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prof title act" "sbox sbox sbox";row-gap:14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;align-items:center}
+.top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"title brand act prof" "sbox sbox sbox sbox";row-gap:14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;align-items:center}
 .center{display:contents}
-.prof{grid-area:prof;justify-self:start;padding:0}.avatar{width:40px;height:40px;border-width:0}
-.menu{left:0;right:auto;top:48px}
-.mtitle{display:block;grid-area:title;font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+.app .brand{display:block;grid-area:brand;font-size:28px;padding-left:0}
+.prof{grid-area:prof;justify-self:end;padding:0}.avatar{width:40px;height:40px;border-width:0}
+.menu{right:0;left:auto;top:48px}
+.mtitle{display:none;grid-area:title;margin-right:6px}.app.v-page .mtitle{display:block}
 .mact{display:flex;grid-area:act;gap:2px}.mact .ic{color:var(--ink);width:44px;height:44px}
 .mback{color:var(--ink);margin-left:-8px}
 .sbox{grid-area:sbox;display:none;height:50px;border-radius:8px;background:var(--ink);color:#121117;padding-left:14px}
 .sbox input{color:#121117;font-weight:600}.sbox input::placeholder{color:#3a3742}
 .sbox:focus-within{background:#fff;border-color:transparent}
 .app.v-search .sbox{display:flex}
-.app.v-page .top{padding-bottom:0}.app.v-page .prof{display:none}.app.v-page .top{grid-template-columns:auto 1fr;grid-template-areas:"title act"}
-.mback{width:44px;height:44px;border-radius:50%;background:#0008;display:grid;place-items:center}
-.vtitle{display:none!important}
+.app.v-page .top{padding-bottom:6px}
+.mback{width:40px;height:40px;border-radius:50%;background:var(--panel);display:grid;place-items:center;margin-left:-4px}
+.libh.vtitle{display:none!important}
 .acts #aMore,.acts .chip{order:0}.acts #aShuf{order:2;margin-left:auto}.acts .bigplay{order:3}
 .main{padding-top:6px}
 .app.v-library .main .li{grid-template-columns:64px minmax(0,1fr);gap:14px;padding:6px 0}
