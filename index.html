@@ -262,6 +262,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 @media(hover:none){.hcw .hce{opacity:1;inset:auto 8px 8px auto;padding:6px 10px;border-radius:999px;font-size:12px}}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:40vh;overflow:auto}
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
+.sets{max-width:560px}.sets .opt{min-height:60px}.sets .opt>span:nth-child(2){display:block}.sets .opt b{font-weight:600}
 .pcard{background:var(--panel);border-radius:14px;padding:24px;max-width:520px}.pcard p{color:var(--mute);margin:0 0 16px}
 .phero{display:flex;gap:20px;align-items:center;margin-bottom:22px}.phero img,.phero .ph{width:110px;height:110px;border-radius:50%;object-fit:cover;flex:none;font-size:42px;display:grid;place-items:center}
 .phero small{font-size:13px;font-weight:500}.phero h1{margin:4px 0 6px;font-size:clamp(28px,4vw,44px)}.phero p{color:var(--mute);margin:0}
@@ -1110,7 +1111,7 @@ catch(e){ if(e.message !== 'relogin') toast(e.message); }
 function gLogout(){
 try{ if(G.token) google.accounts.oauth2.revoke(G.token, () => {}); }catch{}
 ['g','gtok','gexp','gme','gpls','gshow'].forEach(k => store.set(k, null)); G.token = null; G.exp = 0;
-renderAvatar(); renderLib(); toast('Google desconectado'); go('home');
+renderAvatar(); renderLib(); toast('YouTube desconectado'); S.view === 'profile' ? viewProfile() : go('home');
 }
 const vidItem = v => ({ id: v.id, title: decode(v.snippet.title), channel: decode(v.snippet.channelTitle).replace(/\s*-\s*(topic|tópico)$/i, ''), thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default || {}).url || '', ms: isoMs(v.contentDetails?.duration) });
 async function gVideos(ids){
@@ -1381,9 +1382,9 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-m.innerHTML = `<b>${esc((signedIn() && FB.user.displayName) || S.me?.display_name || gMe()?.name || 'Você')}</b>` + (signedIn() ? '<button data-m="prof">Meu perfil</button>' + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') : '<button data-m="fin">Entrar / criar perfil</button>') + (gOn() ? '' : '<button data-m="g">Trazer playlists do YouTube</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + (S.ytOnly ? '' : `<button data-m="spyt">Tocar Spotify pelo YouTube: ${spYtMode() ? 'ligado' : 'desligado'}</button>`) + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gsel">Escolher playlists do YouTube</button><button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>') + (signedIn() ? '<button data-m="fout">Sair da conta</button>' : '');
+m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b><button data-m="prof">Meu perfil</button>` + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button><button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut, g: () => gConnect(), gout: gLogout, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); }, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
 /* ---------- Conta (Firebase): perfil, sincronização e estatísticas ---------- */
 const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
@@ -1509,6 +1510,16 @@ store.set('dirty', null); store.set('syncuid', FB.user.uid);
 /* ---------- Perfil ---------- */
 const ago = d => { if(!d) return '—'; const t = d.toDate ? d.toDate() : new Date(d), m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : m < 43200 ? `há ${Math.round(m / 1440)} dias` : t.toLocaleDateString('pt-BR'); };
 const dmy = d => d ? (d.toDate ? d.toDate() : new Date(d)).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+function settingsHTML(){
+const o = (k, t, sub) => `<button class="opt" data-st="${k}"><span class="ph cover">${NOTE}</span><span><b>${t}</b>${sub ? `<br><span>${sub}</span>` : ''}</span><span></span></button>`;
+return '<h2>Configurações</h2><div class="sets">'
++ (gOn() ? o('gsel', 'Escolher playlists do YouTube', 'O que aparece na sua biblioteca') + o('gout', 'Desconectar YouTube', 'Tira as playlists do YouTube do Onda') : o('g', 'Trazer playlists do YouTube', 'Suas playlists e vídeos curtidos'))
++ (S.ytOnly ? o('spot', 'Conectar Spotify', 'Precisa de Spotify Premium no app') : o('spyt', 'Tocar Spotify pelo YouTube: ' + (spYtMode() ? 'ligado' : 'desligado'), 'Útil para conta gratuita') + o('out', 'Desconectar Spotify', ''))
++ o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>';
+}
+function bindSettings(){
+main.querySelectorAll('[data-st]').forEach(b => b.onclick = () => ({ g: () => gConnect(() => viewProfile()), gout: () => { gLogout(); }, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); viewProfile(); }, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, out: logout })[b.dataset.st]());
+}
 async function viewProfile(){
 setTop('page'); S.view = 'profile';
 main.innerHTML = '<div class="empty">Carregando…</div>';
@@ -1516,6 +1527,7 @@ try{ await fbInit(); }catch{ main.innerHTML = '<div class="empty">Não deu pra c
 if(S.view !== 'profile') return;
 if(!signedIn()){
 main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">Crie seu perfil</h1><p>Entrando com o Google, suas músicas curtidas e playlists ficam salvas na sua conta e aparecem iguais no celular e no PC.</p><button class="btn" id="pIn">Entrar com Google</button></div>`;
+main.insertAdjacentHTML('beforeend', settingsHTML()); bindSettings();
 $('pIn').onclick = () => fbSignIn().catch(()=>{}); return;
 }
 const u = FB.user; let d = {};
@@ -1524,7 +1536,7 @@ if(S.view !== 'profile') return;
 main.innerHTML = `<div class="phero">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ph cover">${esc((u.displayName || '?').charAt(0))}</span>`}<div><small>Perfil${isAdmin() ? ' · Administrador' : ''}</small><h1>${esc(u.displayName || 'Você')}</h1><p>${esc(u.email || '')} · no Onda desde ${dmy(d.createdAt)}</p></div></div>
 <div class="kpis"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b>${d.visits || 0}</b><span>vezes que abriu</span></div></div>
 <p class="muted">✓ Curtidas e playlists sincronizadas com a sua conta.</p>
-<div class="acts">${isAdmin() ? '<button class="btn" id="pAdm">Painel do administrador</button>' : ''}<button class="btn ghost" id="pOut">Sair da conta</button></div>`;
+<div class="acts">${isAdmin() ? '<button class="btn" id="pAdm">Painel do administrador</button>' : ''}<button class="btn ghost" id="pOut">Sair da conta</button></div>` + settingsHTML(); bindSettings();
 if($('pAdm')) $('pAdm').onclick = () => go('admin');
 $('pOut').onclick = fbSignOut;
 }
