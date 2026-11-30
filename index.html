@@ -529,7 +529,8 @@ S.player = player;
 const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.body.appendChild(s);
 }
 /* ---------- Tocar (Spotify) ---------- */
-async function play(body){
+async function play(body, tracks, i = 0){
+if(tracks && tracks.length && spYtMode()) return playSpViaYt(tracks, i);
 leaveYT();
 try{
 const dev = S.deviceId || S.pb?.device?.id;
@@ -541,7 +542,26 @@ S.deviceId = first.id;
 }
 await api('/me/player/play?device_id=' + encodeURIComponent(S.deviceId || dev), { method:'PUT', body });
 setTimeout(poll, 500);
-}catch(e){ toast(e.message); }
+}catch(e){
+const prem = /premium/i.test(e.message), nodev = /dispositivo/i.test(e.message);
+if(tracks && tracks.length && (prem || nodev)){ if(prem){ store.set('spyt', '1'); toast('Conta gratuita: tocando pelo YouTube'); } else toast('Sem Spotify aberto: tocando pelo YouTube'); return playSpViaYt(tracks, i); }
+toast(e.message);
+}
+}
+/* ---------- Spotify tocando pelo YouTube (conta gratuita) ---------- */
+const spYtMode = () => store.get('spyt') === '1';
+const spMap = () => { try { return JSON.parse(store.get('sp2yt') || '{}'); } catch { return {}; } };
+const spItem = t => ({ sp: t.id, id: spMap()[t.id] || '', title: t.name, channel: artists(t.artists), thumb: ((t.album?.images || []).slice(-2)[0] || (t.album?.images || [])[0] || {}).url || '', ms: t.duration_ms || 0 });
+function playSpViaYt(tracks, i){ leaveYT(); const items = tracks.filter(t => t && t.id).map(spItem); if(!items.length) return; ytPlay(items, Math.min(i, items.length - 1)); }
+async function resolveSp(it){
+const m = spMap(); if(m[it.sp]){ it.id = m[it.sp]; return it; }
+const res = await ytSearch(it.title + ' ' + it.channel.split(',')[0], true);
+if(!res.length) throw new Error('nada');
+const bad = /\b(live|ao vivo|cover|karaok\w*|8d|slowed|sped up|nightcore|reverb|instrumental|remix)\b/i;
+const score = c => sim(it.title, c.title) * 2 + sim(it.channel.split(',')[0], c.channel + ' ' + c.title) + (c.ms && it.ms ? Math.max(0, 1 - Math.abs(c.ms - it.ms) / 45000) : 0) - (bad.test(c.title) && !bad.test(it.title) ? 1.5 : 0);
+const best = res.slice(0, 10).map(c => [score(c), c]).sort((a, b) => b[0] - a[0])[0][1];
+it.id = best.id; m[it.sp] = best.id; const keys = Object.keys(m); if(keys.length > 3000) delete m[keys[0]]; store.set('sp2yt', JSON.stringify(m));
+return it;
 }
 const ctl = async (path, method='POST') => { if(S.ytOnly) return toast('Escolha um vídeo do YouTube para tocar'); try{ await api('/me/player/' + path, { method }); setTimeout(poll, 350); }catch(e){ toast(e.message); } };
 /* ---------- Barra do player ---------- */
@@ -734,6 +754,7 @@ ytLoad(items[i]);
 function ytHide(h){ $('app').classList.toggle('ytpaused', h); setTimeout(setBelow, 0); }
 function ytLoad(it){
 if(!it) return;
+if(it.sp && !it.id){ $('ytt').textContent = it.title; $('seek').value = 0; $('mbar').style.width = '0%'; renderBar(); resolveSp(it).then(() => { if(S.ytQueue[S.ytI] === it) ytLoad(it); }).catch(e => { const hard = e.message !== 'nada'; toast(hard ? e.message : 'Não achei “' + it.title + '” no YouTube, pulando…'); if(!hard) setTimeout(() => { if(S.ytQueue[S.ytI] === it) ytNext(false); }, 800); }); return; }
 ytHide(false);
 if(R.open) renderReel();
 $('ytt').textContent = it.title;
@@ -1038,7 +1059,7 @@ return '<div class="list">' + tracks.map((t,i) => `
 }
 function bindRows(box, tracks, ctxUri){
 box.querySelectorAll('.row[data-i]').forEach(r => {
-const go = () => { const i = Number(r.dataset.i); if(ctxUri) play({ context_uri: ctxUri, offset: { uri: tracks[i].uri } }); else play({ uris: tracks.slice(i, i+50).map(t=>t.uri) }); };
+const go = () => { const i = Number(r.dataset.i); if(ctxUri) play({ context_uri: ctxUri, offset: { uri: tracks[i].uri } }, tracks, i); else play({ uris: tracks.slice(i, i+50).map(t=>t.uri) }, tracks, i); };
 r.addEventListener('click', e => { if(!e.target.closest('button')) go(); });
 r.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
 });
@@ -1058,9 +1079,9 @@ function ytActs(items){
 $('aPlay').onclick = () => { if(!items.length) return toast('Playlist vazia'); S.ytShuffle = false; ytPlay(items, 0); };
 $('aShuf').onclick = () => { if(!items.length) return toast('Playlist vazia'); S.ytShuffle = true; ytPlay(items, Math.floor(Math.random() * items.length)); toast('Tocando em ordem aleatória'); };
 }
-function spActs(body){
-$('aPlay').onclick = () => play(body);
-$('aShuf').onclick = async () => { await play(body); setTimeout(() => ctl('shuffle?state=true', 'PUT'), 700); toast('Tocando em ordem aleatória'); };
+function spActs(body, tracks){
+$('aPlay').onclick = () => { S.ytShuffle = false; play(body, tracks, 0); };
+$('aShuf').onclick = async () => { if(tracks && tracks.length && spYtMode()){ S.ytShuffle = true; toast('Tocando em ordem aleatória'); return playSpViaYt(tracks, Math.floor(Math.random() * tracks.length)); } await play(body, tracks, 0); setTimeout(() => { if(S.src !== 'youtube') ctl('shuffle?state=true', 'PUT'); }, 700); toast('Tocando em ordem aleatória'); };
 }
 function greet(){ const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
 async function viewHome(){
@@ -1159,7 +1180,7 @@ if(kind === 'ytsaved'){
 const items = ytSaved();
 main.innerHTML = hero('Playlist fixada', 'Músicas curtidas', `${likedN()} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + (items.length ? ytRows(items) : '<div class="empty">Toque no coração de qualquer música para ela aparecer aqui.</div>') + (S.ytOnly ? '' : '<h2>Curtidas no Spotify</h2><div id="spLk"><div class="empty">Carregando…</div></div>');
 ytActs(items); bindYtRows(main, items);
-if(!S.ytOnly){ const r = await api('/me/tracks?limit=50').catch(()=>({items:[]})); const tr = r.items.map(x=>x.track).filter(Boolean); if(r.total != null && r.total !== S.spLikedN){ S.spLikedN = r.total; renderLib(); } if($('spLk')){ const hp = main.querySelector('.hero p'); if(hp) hp.textContent = likedN() + ' músicas'; if(!items.length && tr.length) spActs({ uris: tr.map(t => t.uri) }); $('spLk').innerHTML = trackRows(tr); bindRows($('spLk'), tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); } }
+if(!S.ytOnly){ const r = await api('/me/tracks?limit=50').catch(()=>({items:[]})); const tr = r.items.map(x=>x.track).filter(Boolean); if(r.total != null && r.total !== S.spLikedN){ S.spLikedN = r.total; renderLib(); } if($('spLk')){ const hp = main.querySelector('.hero p'); if(hp) hp.textContent = likedN() + ' músicas'; if(!items.length && tr.length) spActs({ uris: tr.map(t => t.uri) }, tr); $('spLk').innerHTML = trackRows(tr); bindRows($('spLk'), tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); } }
 return;
 }
 if(kind === 'pl'){
@@ -1181,21 +1202,21 @@ return;
 if(kind === 'liked'){
 const r = await api('/me/tracks?limit=50'); const tr = r.items.map(x=>x.track).filter(Boolean);
 main.innerHTML = hero('Playlist', 'Músicas curtidas', `${r.total} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + trackRows(tr);
-bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); spActs({ uris: tr.map(t=>t.uri) });
+bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); spActs({ uris: tr.map(t=>t.uri) }, tr);
 } else if(kind === 'playlist'){
 const p = await api('/playlists/' + id);
 const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
 main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(false) + trackRows(tr);
-bindRows(main, tr, p.uri); spActs({ context_uri: p.uri });
+bindRows(main, tr, p.uri); spActs({ context_uri: p.uri }, tr);
 } else if(kind === 'album'){
 const a = await api('/albums/' + id);
 const tr = a.tracks.items.map(t => ({ ...t, album: { images: a.images } }));
 main.innerHTML = hero('Álbum', a.name, `${esc(artists(a.artists))} · ${esc((a.release_date||'').slice(0,4))}`, img(a.images, 'hc')) + acts(false) + trackRows(tr);
-bindRows(main, tr, a.uri); spActs({ context_uri: a.uri });
+bindRows(main, tr, a.uri); spActs({ context_uri: a.uri }, tr);
 } else if(kind === 'artist'){
 const [a, top, albs] = await Promise.all([ api('/artists/' + id), api('/artists/' + id + '/top-tracks?market=from_token').catch(()=>({tracks:[]})), api('/artists/' + id + '/albums?include_groups=album,single&limit=20') ]);
 main.innerHTML = hero('Artista', a.name, '', img(a.images, 'hc')) + acts(false) + (top.tracks.length ? '<h2>Populares</h2>' + trackRows(top.tracks) : '') + '<h2>Discografia</h2>' + tiles(albs.items, 'album');
-bindRows(main, top.tracks); bindOpen(main); spActs({ context_uri: a.uri });
+bindRows(main, top.tracks); bindOpen(main); spActs({ context_uri: a.uri }, top.tracks);
 }
 }catch(e){ if(e.message === 'relogin') return reconnectCard(kind, id); main.innerHTML = `<div class="empty">${esc(e.message)}<br><br>Obs.: playlists criadas pelo próprio Spotify podem estar bloqueadas para apps novos.</div>`; }
 }
@@ -1241,9 +1262,9 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-m.innerHTML = `<b>${esc(S.me?.display_name || gMe()?.name || 'Você')}</b>` + (gOn() ? '' : '<button data-m="g">Entrar com Google</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gsel">Escolher playlists do YouTube</button><button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>');
+m.innerHTML = `<b>${esc(S.me?.display_name || gMe()?.name || 'Você')}</b>` + (gOn() ? '' : '<button data-m="g">Entrar com Google</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + (S.ytOnly ? '' : `<button data-m="spyt">Tocar Spotify pelo YouTube: ${spYtMode() ? 'ligado' : 'desligado'}</button>`) + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gsel">Escolher playlists do YouTube</button><button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>');
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ g: () => gConnect(), gout: gLogout, gsel: gChoose, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ g: () => gConnect(), gout: gLogout, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); }, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
 }
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
