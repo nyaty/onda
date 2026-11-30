@@ -255,6 +255,13 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 .gtile{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:8px;text-align:left;padding:14px 16px;color:#fff;font-weight:800;font-size:20px;letter-spacing:-.01em}
 .gtile span{position:relative;z-index:1}
 .gtile i{position:absolute;right:-6px;bottom:-14px;font-style:normal;font-size:84px;line-height:1;transform:rotate(22deg);opacity:.35}
+.hcw{position:relative;flex:none;border-radius:10px;padding:0;display:block}
+.hcw .hc{display:block}
+.hcw .hce{position:absolute;inset:0;border-radius:10px;background:#000a;color:#fff;font-weight:700;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.hcw:hover .hce,.hcw:focus-visible .hce{opacity:1}
+@media(hover:none){.hcw .hce{opacity:1;inset:auto 8px 8px auto;padding:6px 10px;border-radius:999px;font-size:12px}}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:40vh;overflow:auto}
+.cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
 .pk{display:grid;place-items:center;color:var(--mute)}.pk.on{color:var(--acc)}
 .gsel{max-height:min(52vh,460px);overflow-y:auto;margin:0 -8px}
 .gsel .opt{grid-template-columns:44px minmax(0,1fr) 46px}
@@ -689,7 +696,22 @@ function paintAdds(){ document.querySelectorAll('[data-ytadd]').forEach(b => { c
 function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().toString(36), name, items: first ? [first] : [] }; l.push(p); savePls(l); return p; }
 function addToPl(pid, it){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name); p.items.push(it); savePls(l); toast('Adicionado a ' + p.name); }
 function rmFromPl(pid, vid){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; p.items = p.items.filter(x => x.id !== vid); savePls(l); toast('Removido de ' + p.name); }
-const cov = (p, cls='') => p.items[0]?.thumb ? `<img src="${esc(p.items[0].thumb)}" alt="" class="${cls}">` : `<span class="ph cover ${cls}">${NOTE}</span>`;
+const cov = (p, cls='') => { const u = p.cover || p.items[0]?.thumb; return u ? `<img src="${esc(u)}" alt="" class="${cls}">` : `<span class="ph cover ${cls}">${NOTE}</span>`; };
+function setCover(pid, url){ const l = pls(); const x = l.find(y => y.id === pid); if(!x) return; if(url) x.cover = url; else delete x.cover; try{ savePls(l); }catch{ return toast('Imagem grande demais, tente outra'); } closeModal(); toast(url ? 'Capa atualizada' : 'Capa removida'); if(S.cur === 'pl:' + pid) open('pl', pid); }
+function pickCoverFile(pid){
+const inp = Object.assign(document.createElement('input'), { type:'file', accept:'image/*' });
+inp.onchange = () => { const f = inp.files[0]; if(!f) return; const im = new Image(); const url = URL.createObjectURL(f);
+im.onload = () => { const n = 400, c = document.createElement('canvas'); c.width = c.height = n; const k = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, n, n); URL.revokeObjectURL(url); setCover(pid, c.toDataURL('image/jpeg', 0.82)); };
+im.onerror = () => toast('Não consegui abrir essa imagem'); im.src = url; };
+inp.click();
+}
+function coverModal(p){
+const th = [...new Map(p.items.filter(x => x.thumb).map(x => [x.thumb, x])).values()].slice(0, 24);
+const b = modal(`<h3>Capa da playlist</h3><button class="opt" id="cvFile"><span class="ph cover"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Escolher imagem do aparelho</b><span></span></button>${th.length ? `<p style="margin:14px 0 8px">Ou use a capa de uma música:</p><div class="cvgrid">${th.map((x, i) => `<button data-cv="${i}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" alt=""></button>`).join('')}</div>` : ''}<div class="mrow">${p.cover ? '<button class="btn ghost" id="cvDel">Remover capa</button>' : ''}<button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal; $('cvFile').onclick = () => pickCoverFile(p.id);
+if($('cvDel')) $('cvDel').onclick = () => setCover(p.id, null);
+b.querySelectorAll('[data-cv]').forEach(x => x.onclick = () => setCover(p.id, th[Number(x.dataset.cv)].thumb));
+}
 const totalMs = items => items.reduce((a,x) => a + (x.ms||0), 0);
 /* ---------- Janelas (modal) ---------- */
 function modal(html){ const m = $('modal'); m.innerHTML = '<div class="mbox" role="dialog">' + html + '</div>'; m.classList.remove('hide'); return m.firstChild; }
@@ -1260,9 +1282,11 @@ if(kind === 'pl'){
 const p = pls().find(x => x.id === id); if(!p){ main.innerHTML = '<div class="empty">Essa playlist não existe mais.</div>'; return; }
 main.innerHTML = hero('Playlist', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true) + (p.items.length ? ytRows(p.items, { pl:true }) : '<div class="empty">Playlist vazia. Busque músicas lá em cima e toque no <b>+</b> para adicionar aqui.</div>');
 ytActs(p.items); bindYtRows(main, p.items);
+const hc = main.querySelector('.hero .hc'); if(hc){ const w = document.createElement('button'); w.className = 'hcw'; w.title = 'Trocar capa'; w.setAttribute('aria-label', 'Trocar capa'); hc.replaceWith(w); w.appendChild(hc); w.insertAdjacentHTML('beforeend', '<span class="hce">✎ Trocar capa</span>'); w.onclick = () => coverModal(p); }
 $('aMore').onclick = () => {
-const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
+b.querySelector('[data-a="cov"]').onclick = () => coverModal(p);
 b.querySelector('[data-a="ren"]').onclick = () => askName('Renomear playlist', p.name, n => { const l = pls(); const x = l.find(y => y.id === p.id); if(x){ x.name = n; savePls(l); open('pl', p.id); } });
 b.querySelector('[data-a="del"]').onclick = () => {
 modal(`<h3>Excluir “${esc(p.name)}”?</h3><p>A playlist e a lista de vídeos dela somem deste aparelho. Não dá para desfazer.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Excluir</button></div>`);
