@@ -198,7 +198,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .rnav{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:33;display:none;flex-direction:column;gap:12px}
 .rnav .ic{width:52px;height:52px;background:#ffffff1f;color:#fff}.rnav .ic:hover{background:#ffffff33}
 .rprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff26;z-index:33}.rprog i{display:block;height:100%;width:0;background:var(--acc)}
-.rpause{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:32;width:76px;height:76px;border-radius:50%;background:#0008;display:grid;place-items:center;pointer-events:none}
+.rpause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:32;width:76px;height:76px;border-radius:50%;background:#0008;display:none;place-items:center;pointer-events:none}
 #yt.reel{position:fixed;z-index:32;left:50%;right:auto;top:46%;bottom:auto;transform:translate(-50%,-50%);width:min(100vw,calc((100dvh - 300px) * 16 / 9),980px);min-width:min(356px,100vw);border-radius:12px;box-shadow:0 30px 80px #000c;opacity:1;visibility:visible;pointer-events:auto}
 #yt.reel .yth{display:none}
 .ropts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
@@ -207,11 +207,15 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 #yt.reel.vert .ytv{aspect-ratio:9/16}
 @media(min-width:761px){.rnav{display:flex}.rinfo{left:32px;right:auto;max-width:min(560px,calc(100vw - 180px))}.racts{right:90px}}
 @media(max-width:760px){.rtop{flex-wrap:wrap}.ropts{width:100%;justify-content:flex-start;margin-left:0}
-.reels.vert .rtop{flex-wrap:nowrap;gap:6px;padding:calc(4px + env(safe-area-inset-top)) 6px 4px;background:none}.reels.vert .rtop b{font-size:17px}.reels.vert .rsrc{display:none}.reels.vert .ropts{width:auto;margin-left:auto;flex-wrap:nowrap}.reels.vert .rchip{min-height:30px;padding:5px 11px;font-size:12px}.reels.vert .rtop .ic{width:38px;height:38px}
-#yt.reel.vert{top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);width:min(100vw,calc((100dvh - 44px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16));border-radius:0;box-shadow:none}
-.reels.vert .rinfo{left:12px;right:168px;bottom:calc(10px + env(safe-area-inset-bottom))}.reels.vert .rinfo b{font-size:15px;-webkit-line-clamp:1;margin-bottom:2px}.reels.vert .rinfo span{font-size:13px}.reels.vert .rinfo small{display:none}
-.reels.vert .racts{flex-direction:row;gap:8px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom))}.reels.vert .racts button{font-size:0;gap:0}.reels.vert .racts .ri{width:46px;height:46px}
-.reels.vert .rprog{bottom:calc(62px + env(safe-area-inset-bottom))}
+.reels{z-index:33;background:transparent}.reels .rbg{display:none}#yt.reel{z-index:31;box-shadow:0 0 0 100vmax #000}
+.reels .rtap{z-index:34}.reels .rtop,.reels .rinfo,.reels .racts,.reels .rprog{z-index:35}
+.reels.vert .rtop{flex-wrap:nowrap;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 24px;background:linear-gradient(#0008,#0000)}.reels.vert .rtop b{font-size:18px;text-shadow:0 1px 4px #0009}.reels.vert .rsrc{display:none}.reels.vert .ropts{width:auto;margin-left:auto;flex-wrap:nowrap}.reels.vert .rchip{min-height:30px;padding:5px 11px;font-size:12px;background:#0006}.reels.vert .rchip.on{background:#fff}.reels.vert .rtop .ic{width:38px;height:38px}
+#yt.reel.vert{left:0;top:0;right:0;bottom:0;transform:none;width:100vw;height:100dvh;border-radius:0;box-shadow:none;background:#000}
+#yt.reel.vert .ytv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:auto;width:max(100vw,calc(100dvh * 9 / 16));height:max(100dvh,calc(100vw * 16 / 9))}
+.reels.vert .rinfo{left:14px;right:84px;bottom:calc(22px + env(safe-area-inset-bottom));text-shadow:0 1px 4px #000c}.reels.vert .rinfo b{font-size:16px;-webkit-line-clamp:2;margin-bottom:4px}.reels.vert .rinfo span{font-size:14px;color:#fff}.reels.vert .rinfo small{display:none}
+.reels.vert .racts{flex-direction:column;gap:18px;right:6px;bottom:calc(110px + env(safe-area-inset-bottom))}.reels.vert .racts button{font-size:12px;font-weight:600;gap:2px;text-shadow:0 1px 3px #000c}.reels.vert .racts .ri{width:52px;height:46px;background:none;backdrop-filter:none;filter:drop-shadow(0 1px 3px #000a)}.reels.vert .racts .ri svg{width:34px;height:34px}.reels.vert .racts .on .ri{color:#ff3b5c}.reels #rPP{display:none}
+.reels.vert .rprog{bottom:env(safe-area-inset-bottom);height:2px;background:#ffffff40}
+.reels .rpause{display:none;z-index:35;width:84px;height:84px;background:#0005;color:#fff}.reels.paused .rpause{display:grid}.reels:not(.vert) .rpause{top:44%}.rpause svg{width:44px;height:44px;margin-left:5px}
 #yt.reel:not(.vert){width:100vw;border-radius:0;top:44%}.tabs{grid-template-columns:repeat(4,1fr)!important}}
 .rsz{display:none}
 @media(min-width:1100px){
@@ -426,6 +430,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 <div class="rbg" id="rbg"></div>
 <div class="rtop"><button class="ic" id="rClose" aria-label="Fechar Reels"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Reels</b><span class="rsrc" id="rsrc">Em alta no Brasil</span><div class="ropts" id="rOpts"></div></div>
 <div class="rtap" id="rtap"></div>
+<div class="rpause" id="rpause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
 <div class="rinfo" id="rinfo"></div>
 <div class="racts" id="racts"></div>
 <div class="rnav"><button class="ic" id="rUp" aria-label="Clipe anterior"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 15l6-6 6 6"/></svg></button><button class="ic" id="rDown" aria-label="Próximo clipe"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -878,8 +883,8 @@ if(!vert && R.chorus) add.slice(0, 2).forEach(v => chorusOf(v));
 R.loading = false;
 }
 async function openReels(){
-R.open = true; $('reels').classList.remove('hide'); $('yt').classList.add('reel'); $('yt').classList.toggle('vert', R.vert); $('reels').classList.toggle('vert', R.vert); $('rsrc').textContent = R.vert ? 'Shorts de música' : 'Em alta no Brasil'; paintRopts(); if($('yt').classList.contains('big')) ytView(false);
-setCtrl(true); if(R.vert) goFull(true);
+R.open = true; $('reels').classList.remove('hide'); $('yt').classList.add('reel'); $('yt').classList.remove('off'); $('yt').classList.toggle('vert', R.vert); $('reels').classList.toggle('vert', R.vert); $('rsrc').textContent = R.vert ? 'Shorts de música' : 'Em alta no Brasil'; paintRopts(); if($('yt').classList.contains('big')) ytView(false);
+setCtrl(!isPhone()); if(R.vert) goFull(true);
 if(!R.items.length){ $('rinfo').innerHTML = '<b>Carregando clipes…</b>'; $('racts').innerHTML = ''; await reelsFetch(); if(!R.items.length){ $('rinfo').innerHTML = '<b>Não deu pra carregar os Reels agora.</b><span>Tente de novo daqui a pouco.</span>'; return; } }
 if(!R.open) return;
 if(S.src === 'youtube' && S.ytQueue === R.items && S.ytQueue[S.ytI]) { R.i = S.ytI; renderReel(); return; }
@@ -913,14 +918,16 @@ const v = R.items[R.i]; if(!v) return;
 const inf = $('rinfo'); if(!actsOnly){ inf.classList.add('out');
 setTimeout(() => { inf.innerHTML = `<b>${esc(v.title)}</b><span>${esc(v.channel)}</span><small>${R.i + 1} de ${R.items.length}${R.next !== null ? '+' : ''} · ${innerWidth > 760 ? 'role a roda do mouse ou use ↓ para o próximo' : 'arraste pra cima para o próximo'}</small>`; inf.classList.remove('out'); }, 120);
 $('rbg').style.backgroundImage = v.thumb ? `url("${v.thumb.replace(/"/g, '')}")` : ''; }
+$('reels').classList.toggle('paused', !S.ytPlaying && ytReady);
 const on = isYtSaved(v.id), np = inPls(v.id).length;
 $('racts').innerHTML = `<button class="${on ? 'on' : ''}" data-ytsave="${esc(v.id)}">${RH(on)}</button><button class="${np ? 'on' : ''}" data-ytadd="${esc(v.id)}"><span class="ri">${np ? CHK : PLUS}</span>Playlist</button><button id="rPP"><span class="ri">${S.ytPlaying ? PAUSEI : PLAYI}</span>${S.ytPlaying ? 'Pausar' : 'Tocar'}</button>`;
 $('rPP').onclick = () => $('pp').click();
 }
 (function(){
-const el = $('reels'); let y0 = null, t0 = 0;
-el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive:true });
-el.addEventListener('touchend', e => { if(y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if(Math.abs(dy) > 50 && Date.now() - t0 < 800) reelStep(dy < 0 ? 1 : -1); }, { passive:true });
+const el = $('reels'); let y0 = null, x0 = 0, t0 = 0;
+el.addEventListener('touchstart', e => { if(e.target.closest('button')) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); }, { passive:true });
+el.addEventListener('touchmove', e => { if(y0 !== null && e.cancelable) e.preventDefault(); }, { passive:false });
+el.addEventListener('touchend', e => { if(y0 === null) return; const dy = e.changedTouches[0].clientY - y0, dx = e.changedTouches[0].clientX - x0; y0 = null; if(Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) && Date.now() - t0 < 1200) reelStep(dy < 0 ? 1 : -1); }, { passive:true });
 el.addEventListener('wheel', e => { e.preventDefault(); const n = Date.now(); if(n - R.wheelT < 700 || Math.abs(e.deltaY) < 20) return; R.wheelT = n; reelStep(e.deltaY > 0 ? 1 : -1); }, { passive:false });
 $('rtap').addEventListener('click', () => $('pp').click());
 $('rClose').onclick = closeReels; $('rUp').onclick = () => reelStep(-1); $('rDown').onclick = () => reelStep(1);
