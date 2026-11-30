@@ -196,6 +196,12 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .opt img,.opt .ph{width:44px;height:44px;border-radius:6px;object-fit:cover}
 .opt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt span{color:var(--mute);font-size:13px}
 .opt.danger b{color:#ff8a7a}
+.gsel{max-height:min(52vh,460px);overflow-y:auto;margin:0 -8px}
+.gsel .opt{grid-template-columns:44px minmax(0,1fr) 46px}
+.sw{width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
+.opt[aria-checked=true] .sw{background:var(--acc)}.opt[aria-checked=true] .sw::after{transform:translateX(18px);background:#fff}
+.mlinks{display:flex;gap:16px;margin:0 0 10px;font-size:14px}.mlinks button{color:var(--acc2);padding:4px 0}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--base);padding:10px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:calc(100vw - 32px);text-align:center}
 .tabs{display:none}
 @media(max-width:1099px){.app.nowon{grid-template-columns:var(--sideW) minmax(0,1fr)}.now{display:none!important}:root{--sideW:260px}
@@ -779,12 +785,12 @@ store.set('gpls', JSON.stringify((pl.items || []).map(p => ({ id:p.id, name:p.sn
 renderAvatar(); renderLib();
 }
 async function gConnect(after){
-try{ await gLogin(); await gLoad(); toast('YouTube conectado'); after && after(); }
+try{ await gLogin(); await gLoad(); toast('YouTube conectado'); if(!after && !gShow()) gChoose(); after && after(); }
 catch(e){ if(e.message !== 'relogin') toast(e.message); }
 }
 function gLogout(){
 try{ if(G.token) google.accounts.oauth2.revoke(G.token, () => {}); }catch{}
-['g','gtok','gexp','gme','gpls'].forEach(k => store.set(k, null)); G.token = null; G.exp = 0;
+['g','gtok','gexp','gme','gpls','gshow'].forEach(k => store.set(k, null)); G.token = null; G.exp = 0;
 renderAvatar(); renderLib(); toast('Google desconectado'); go('home');
 }
 const vidItem = v => ({ id: v.id, title: decode(v.snippet.title), channel: decode(v.snippet.channelTitle).replace(/\s*-\s*(topic|tópico)$/i, ''), thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default || {}).url || '', ms: isoMs(v.contentDetails?.duration) });
@@ -798,12 +804,26 @@ main.innerHTML = `<div class="recon"><h2 style="margin-top:0">Reconecte o Google
 $('reconBtn').onclick = () => gConnect(() => open(kind, id));
 }
 /* ---------- Biblioteca (barra da esquerda) ---------- */
+const gShow = () => { try { return JSON.parse(store.get('gshow')); } catch { return null; } };
+const gShown = id => { const l = gShow(); return !l || l.includes(id); };
+function gHide(id){ const all = ['liked', ...gPls().map(p => p.id)]; const l = (gShow() || all).filter(x => x !== id); store.set('gshow', JSON.stringify(l)); renderLib(); go('home'); toast('Escondida da biblioteca. Dá pra trazer de volta no menu do perfil.'); }
+function gChoose(){
+const all = [{ id:'liked', name:'Curtidos no YouTube', sub:'Todos os vídeos em que você deu like', cov:`<span class="ph cover yts">${heart(true)}</span>` }, ...gPls().map(p => ({ id:p.id, name:p.name, sub:p.count + ' vídeos', cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : `<span class="ph cover yts">${NOTE}</span>` }))];
+const cur = gShow(), on = new Set(cur || all.map(x => x.id));
+const box = modal(`<h3>O que aparece na sua biblioteca?</h3><p>Ligue só as playlists do YouTube que você quer ver no Onda.</p><div class="mlinks"><button id="gAll">Mostrar todas</button><button id="gNone">Esconder todas</button></div><div class="gsel">${all.map(x => `<button class="opt" role="switch" aria-checked="${on.has(x.id)}" data-gid="${esc(x.id)}">${x.cov}<span><b>${esc(x.name)}</b><br><span>${esc(x.sub)}</span></span><span class="sw"></span></button>`).join('')}</div><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+const opts = [...box.querySelectorAll('[data-gid]')];
+opts.forEach(o => o.onclick = () => o.setAttribute('aria-checked', o.getAttribute('aria-checked') !== 'true'));
+$('gAll').onclick = () => opts.forEach(o => o.setAttribute('aria-checked', 'true'));
+$('gNone').onclick = () => opts.forEach(o => o.setAttribute('aria-checked', 'false'));
+$('mcancel').onclick = () => { if(!cur) store.set('gshow', JSON.stringify([...on])); closeModal(); };
+$('mok').onclick = () => { store.set('gshow', JSON.stringify(opts.filter(o => o.getAttribute('aria-checked') === 'true').map(o => o.dataset.gid))); closeModal(); renderLib(); if(/^(ytliked|ytpl):/.test(S.cur) && !gShown(S.cur.startsWith('ytliked') ? 'liked' : S.cur.split(':')[1])) go('home'); else if(S.view === 'home') go('home'); toast('Biblioteca atualizada'); };
+}
 function libItems(){
 const a = [];
 a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${ytSaved().length} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
 pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} vídeos`, cov:cov(p) }));
 S.spPls.forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
-if(gOn()){ a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
+if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return a;
 }
 const libHTML = () => libItems().map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" title="${esc(x.name)}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
@@ -936,6 +956,7 @@ if(items[0]?.thumb) cover = `<img class="hc" src="${esc(items[0].thumb)}" alt=""
 if(S.cur !== kind + ':' + (id || '')) return;
 main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(false) + (items.length ? ytRows(items) : '<div class="empty">Nenhum vídeo disponível aqui.</div>');
 ytActs(items); bindYtRows(main, items);
+main.querySelector('.acts').insertAdjacentHTML('beforeend', '<button class="chip" id="aHide" title="Esconder da biblioteca">Esconder da biblioteca</button>'); $('aHide').onclick = () => gHide(kind === 'ytliked' ? 'liked' : id);
 return;
 }
 if(kind === 'ytsaved'){
@@ -1012,9 +1033,9 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-m.innerHTML = `<b>${esc(S.me?.display_name || gMe()?.name || 'Você')}</b>` + (gOn() ? '' : '<button data-m="g">Entrar com Google</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>');
+m.innerHTML = `<b>${esc(S.me?.display_name || gMe()?.name || 'Você')}</b>` + (gOn() ? '' : '<button data-m="g">Entrar com Google</button>') + (S.ytOnly ? '<button data-m="spot">Conectar Spotify</button>' : '') + '<button data-m="new">Criar playlist</button><button data-m="key">Chave do YouTube (avançado)</button>' + (gOn() ? '<button data-m="gsel">Escolher playlists do YouTube</button><button data-m="gout">Sair do Google</button>' : '') + (S.ytOnly ? '' : '<button data-m="out">Sair do Spotify</button>');
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ g: () => gConnect(), gout: gLogout, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ g: () => gConnect(), gout: gLogout, gsel: gChoose, spot: () => { store.set('ytonly', null); location.replace(REDIRECT); }, key: keyModal, new: createPl, out: logout })[b.dataset.m](); });
 }
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
@@ -1024,7 +1045,7 @@ else { store.set('ytonly', null); S.me = await api('/me'); }
 }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
 renderAvatar(); renderLib();
-if(gReady()) gLoad().catch(()=>{});
+if(gReady()) gLoad().then(() => { if(!gShow()) gChoose(); }).catch(()=>{}); else if(gOn() && !gShow()) setTimeout(gChoose, 400);
 if(!ytOnly) api('/me/playlists?limit=50').then(r => { S.spPls = (r.items || []).filter(Boolean); renderLib(); }).catch(()=>{});
 document.querySelectorAll('.nav[data-v]').forEach(n => n.addEventListener('click', () => { go(n.dataset.v); if(n.dataset.v === 'search') $('q').focus(); }));
 $('homeBtn').addEventListener('click', () => go('home'));
