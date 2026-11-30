@@ -207,8 +207,11 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 #yt.reel.vert .ytv{aspect-ratio:9/16}
 @media(min-width:761px){.rnav{display:flex}.rinfo{left:32px;right:auto;max-width:min(560px,calc(100vw - 180px))}.racts{right:90px}}
 @media(max-width:760px){.rtop{flex-wrap:wrap}.ropts{width:100%;justify-content:flex-start;margin-left:0}
-#yt.reel.vert{width:min(100vw,calc((100dvh - 250px) * 9 / 16));border-radius:10px;top:calc(50% - 10px)}
-.reels.vert .racts{flex-direction:row;gap:10px;bottom:calc(14px + env(safe-area-inset-bottom))}.reels.vert .racts .ri{width:42px;height:42px}.reels.vert .rinfo{right:16px;bottom:calc(76px + env(safe-area-inset-bottom))}.reels.vert .rinfo b{font-size:16px;-webkit-line-clamp:1}.reels.vert .rinfo small{display:none}
+.reels.vert .rtop{flex-wrap:nowrap;gap:6px;padding:calc(4px + env(safe-area-inset-top)) 6px 4px;background:none}.reels.vert .rtop b{font-size:17px}.reels.vert .rsrc{display:none}.reels.vert .ropts{width:auto;margin-left:auto;flex-wrap:nowrap}.reels.vert .rchip{min-height:30px;padding:5px 11px;font-size:12px}.reels.vert .rtop .ic{width:38px;height:38px}
+#yt.reel.vert{top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);width:min(100vw,calc((100dvh - 44px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16));border-radius:0;box-shadow:none}
+.reels.vert .rinfo{left:12px;right:168px;bottom:calc(10px + env(safe-area-inset-bottom))}.reels.vert .rinfo b{font-size:15px;-webkit-line-clamp:1;margin-bottom:2px}.reels.vert .rinfo span{font-size:13px}.reels.vert .rinfo small{display:none}
+.reels.vert .racts{flex-direction:row;gap:8px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom))}.reels.vert .racts button{font-size:0;gap:0}.reels.vert .racts .ri{width:46px;height:46px}
+.reels.vert .rprog{bottom:calc(62px + env(safe-area-inset-bottom))}
 #yt.reel:not(.vert){width:100vw;border-radius:0;top:44%}.tabs{grid-template-columns:repeat(4,1fr)!important}}
 .rsz{display:none}
 @media(min-width:1100px){
@@ -876,13 +879,15 @@ R.loading = false;
 }
 async function openReels(){
 R.open = true; $('reels').classList.remove('hide'); $('yt').classList.add('reel'); $('yt').classList.toggle('vert', R.vert); $('reels').classList.toggle('vert', R.vert); $('rsrc').textContent = R.vert ? 'Shorts de música' : 'Em alta no Brasil'; paintRopts(); if($('yt').classList.contains('big')) ytView(false);
-setCtrl(true);
+setCtrl(true); if(R.vert) goFull(true);
 if(!R.items.length){ $('rinfo').innerHTML = '<b>Carregando clipes…</b>'; $('racts').innerHTML = ''; await reelsFetch(); if(!R.items.length){ $('rinfo').innerHTML = '<b>Não deu pra carregar os Reels agora.</b><span>Tente de novo daqui a pouco.</span>'; return; } }
 if(!R.open) return;
 if(S.src === 'youtube' && S.ytQueue === R.items && S.ytQueue[S.ytI]) { R.i = S.ytI; renderReel(); return; }
 reelGo(R.i);
 }
-function closeReels(){ R.open = false; $('reels').classList.add('hide'); $('yt').classList.remove('reel', 'vert'); setCtrl(false); renderBar(); }
+const isPhone = () => matchMedia('(max-width:760px)').matches;
+function goFull(on){ try{ if(on){ if(!document.fullscreenElement && isPhone()) document.documentElement.requestFullscreen?.({ navigationUI:'hide' })?.catch(()=>{}); } else if(document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); }catch{} }
+function closeReels(){ goFull(false); R.open = false; $('reels').classList.add('hide'); $('yt').classList.remove('reel', 'vert'); setCtrl(false); renderBar(); }
 function paintRopts(){ $('rOpts').innerHTML = `<button class="rchip ${R.vert ? '' : 'on'}" data-ro="h">Deitado</button><button class="rchip ${R.vert ? 'on' : ''}" data-ro="v">Em pé</button>${R.vert ? '' : `<button class="rchip ${R.chorus ? 'on' : ''}" data-ro="c">${R.chorus ? '✓ ' : ''}Começar no refrão</button>`}`;
 $('rOpts').querySelectorAll('[data-ro]').forEach(b => b.onclick = e => { e.stopPropagation(); const o = b.dataset.ro;
 if(o === 'c'){ R.chorus = !R.chorus; store.set('rcho', R.chorus ? null : '0'); paintRopts(); toast(R.chorus ? 'Os clipes vão começar no refrão' : 'Os clipes vão começar do início'); if(R.chorus){ const v = R.items[R.i]; if(v) chorusOf(v).then(sec => { if(sec && S.ytQueue[S.ytI] === v){ try{ if(ytp.getCurrentTime() < sec) ytp.seekTo(sec, true); }catch{} } }); } return; }
@@ -890,7 +895,7 @@ const vert = o === 'v'; if(vert === R.vert) return;
 R.feeds[R.vert ? 'v' : 'h'] = { items:R.items, i:R.i, next:R.next };
 R.vert = vert; store.set('rvert', vert ? '1' : null);
 const f = R.feeds[vert ? 'v' : 'h']; R.items = f ? f.items : []; R.i = f ? f.i : 0; R.next = f ? f.next : '';
-R.open = false; openReels();
+if(!vert) goFull(false); R.open = false; openReels();
 }); }
 async function reelGo(i){
 if(i < 0) return toast('Esse é o primeiro clipe');
