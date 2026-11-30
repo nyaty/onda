@@ -471,13 +471,15 @@ if(/accessNotConfigured|SERVICE_DISABLED/i.test(reason + JSON.stringify(j?.error
 if(/referer|forbidden/i.test(reason)) return 'A chave está restrita a outro site. Adicione o endereço do Onda nas restrições da chave.';
 return j?.error?.message || 'Erro na busca do YouTube';
 }
-async function ytSearch(q){
+async function ytSearch(q, music){
 const key = store.get('ytkey');
-if(ytCache.has(q)) return ytCache.get(q);
+const ck = (music ? 'm|' : 'v|') + q;
+if(ytCache.has(ck)) return ytCache.get(ck);
 const p = new URLSearchParams({ part:'snippet', type:'video', videoEmbeddable:'true', maxResults:'15', regionCode:'BR', q, key });
+if(music) p.set('videoCategoryId', '10');
 const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + p);
 const j = await r.json(); if(!r.ok) throw new Error(ytErr(j));
-const items = (j.items || []).filter(x => x.id?.videoId).map(x => ({ id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle), thumb:(x.snippet.thumbnails?.medium || x.snippet.thumbnails?.default || {}).url || '' }));
+const items = (j.items || []).filter(x => x.id?.videoId).map(x => ({ id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle).replace(/\s*-\s*(topic|tópico)$/i, ''), thumb:(x.snippet.thumbnails?.medium || x.snippet.thumbnails?.default || {}).url || '' }));
 if(items.length){
 try{
 const d = await (await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'contentDetails', id: items.map(i=>i.id).join(','), key }))).json();
@@ -485,7 +487,7 @@ const dur = new Map((d.items||[]).map(v => [v.id, isoMs(v.contentDetails?.durati
 items.forEach(i => i.ms = dur.get(i.id) || 0);
 }catch{}
 }
-ytCache.set(q, items); return items;
+ytCache.set(ck, items); return items;
 }
 /* ---------- Salvos e playlists (ficam neste aparelho) ---------- */
 const ytSaved = () => { try { return JSON.parse(store.get('ytsaved') || '[]'); } catch { return []; } };
@@ -776,19 +778,21 @@ $('topL').innerHTML = trackRows(top.items); bindRows($('topL'), top.items);
 $('recL').innerHTML = trackRows(rec); bindRows($('recL'), rec);
 }
 function viewSearch(){
-const types = S.ytOnly ? [['youtube','YouTube']] : [['track','Músicas'],['youtube','YouTube'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists']];
-if(S.ytOnly) S.searchType = 'youtube';
+const types = S.ytOnly ? [['ytmusic','Músicas'],['youtube','Vídeos']] : [['track','Músicas'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists'],['ytmusic','YouTube: músicas'],['youtube','YouTube: vídeos']];
+if(S.ytOnly && !isYtType()) S.searchType = 'ytmusic';
 main.innerHTML = `<div class="chips">${types.map(([k,l]) => `<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="res"><div class="empty">Digite na busca lá em cima o que você quer ouvir.</div></div>`;
 main.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { S.searchType = c.dataset.t; viewSearch(); }));
 if(S.lastQ) doSearch(S.lastQ);
 }
+const isYtType = () => S.searchType === 'ytmusic' || S.searchType === 'youtube';
 async function doSearch(v){
 S.lastQ = v; const res = $('res'); if(!res) return;
 if(!v.trim()){ res.innerHTML = '<div class="empty">Digite na busca lá em cima o que você quer ouvir.</div>'; return; }
-if(S.searchType === 'youtube'){
+if(isYtType()){
+const t = S.searchType;
 if(!store.get('ytkey')){ res.innerHTML = keyForm(); bindKeyForm(() => doSearch(S.lastQ)); return; }
 res.innerHTML = '<div class="empty">Buscando no YouTube…</div>';
-try{ const items = await ytSearch(v.trim()); if(S.lastQ !== v || S.searchType !== 'youtube' || !$('res')) return; res.innerHTML = ytRows(items); bindYtRows(res, items); }
+try{ const items = await ytSearch(v.trim(), t === 'ytmusic'); if(S.lastQ !== v || S.searchType !== t || !$('res')) return; res.innerHTML = ytRows(items); bindYtRows(res, items); }
 catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 return;
 }
@@ -806,7 +810,7 @@ box.innerHTML = '<div class="empty">Procurando remixes e versões no YouTube…<
 clearTimeout(S.ytT);
 S.ytT = setTimeout(async () => {
 if(S.lastQ !== v) return;
-try{ const items = (await ytSearch(v.trim())).slice(0,8); if(S.lastQ !== v || !document.body.contains(box)) return; box.innerHTML = ytRows(items); bindYtRows(box, items); }
+try{ const items = (await ytSearch(v.trim(), true)).slice(0,8); if(S.lastQ !== v || !document.body.contains(box)) return; box.innerHTML = ytRows(items); bindYtRows(box, items); }
 catch(e){ box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }, 900);
 }
@@ -905,7 +909,7 @@ m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add(
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
 try{
-if(ytOnly){ S.ytOnly = true; S.searchType = 'youtube'; }
+if(ytOnly){ S.ytOnly = true; S.searchType = 'ytmusic'; }
 else { store.set('ytonly', null); S.me = await api('/me'); }
 }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
@@ -920,7 +924,7 @@ $('q').addEventListener('input', e => {
 const v = e.target.value; $('qClear').classList.toggle('hide', !v);
 if($('yt').classList.contains('big')) ytView(false);
 if(S.view !== 'search') go('search');
-clearTimeout(qt); qt = setTimeout(() => doSearch(v), S.searchType === 'youtube' ? 900 : 350);
+clearTimeout(qt); qt = setTimeout(() => doSearch(v), isYtType() ? 900 : 350);
 });
 $('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qt); if(S.view !== 'search') go('search'); doSearch(e.target.value); } });
 $('q').addEventListener('focus', () => { if($('yt').classList.contains('big')) ytView(false); if(S.view !== 'search' && $('q').value) go('search'); });
