@@ -1902,12 +1902,10 @@ main.innerHTML = `<div class="ig"><button class="igav" id="pAvB" title="Trocar f
 <div class="kpis"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b>${d.visits || 0}</b><span>vezes que abriu</span></div></div>
 <p class="muted">✓ Curtidas e playlists sincronizadas com a sua conta.</p>
 <div class="pubc" id="pubC"></div><h2>Medalhas</h2>${medalsHTML(myMedals(), true)}
-<div class="acts">${isAdmin() ? '<button class="btn" id="pAdm">Painel do administrador</button>' : ''}<button class="btn ghost" id="pOut">Sair da conta</button></div>` + settingsHTML(); bindSettings();
+` + settingsHTML(); bindSettings();
 $('pEdN').onclick = editProfile; $('pAvB').onclick = editProfile; $('pShr').onclick = shareProfile; if($('pHnew')) $('pHnew').onclick = editProfile;
 $('igFb').onclick = $('igSb').onclick = () => go('friends');
 (async () => { try{ const F = FB.F; const [rv, fo] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', FB.user.uid), F.limit(300))), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', FB.user.uid), F.limit(500))) ]); if($('igN')) $('igN').textContent = rv.docs.map(x => x.data()).filter(x => visRev(x) && x.r > 0).length; if($('igF')) $('igF').textContent = fo.docs.filter(x => x.id !== FB.user.uid).length; }catch{} })();
-if($('pAdm')) $('pAdm').onclick = () => go('admin');
-$('pOut').onclick = fbSignOut;
 myProf().then(pp => { const c = $('pubC'); if(!c || !pp) return; c.innerHTML = `<div class="pubb" style="${banStyle(pp)}"></div><div class="pubt"><b>Perfil público</b><span>${pp.bio ? esc(pp.bio) : 'É o que seus amigos veem: banner, medalhas, o que você está ouvindo e suas notas.'}</span></div><div class="acts" style="margin:0;flex-wrap:wrap"><button class="btn" id="pubV">Ver</button><button class="btn ghost" id="pubE">Editar</button><button class="btn ghost" id="pubS">Copiar link</button></div>`; $('pubV').onclick = () => openUser(FB.user.uid); $('pubE').onclick = editProfile; $('pubS').onclick = shareProfile; });
 }
 /* ---------- Painel do administrador ---------- */
@@ -2466,6 +2464,7 @@ if(p?.bstyle === 'flat'){ return p?.banner === -1 && p.bcol ? `background:linear
 const spots = [[0, 62], [-28, 52], [24, 44], [10, 70], [-12, 36]].map(([dh, l]) => `radial-gradient(circle at ${Math.round(r() * 100)}% ${Math.round(r() * 100)}%,hsl(${Math.round(h + dh + (r() - .5) * 16)} ${s}% ${l}%) 0,transparent ${Math.round(45 + r() * 25)}%)`);
 return `background:${spots.join(',')},linear-gradient(${Math.round(r() * 360)}deg,hsl(${h} ${Math.min(s, 70)}% 22%),hsl(${Math.round(h + 20)} ${Math.min(s, 60)}% 12%))`;
 };
+const TESTER_END = '2027-01-01';
 const MEDALS = {
 first:['🎵', 'Primeira música', 'Ouviu a primeira música no Onda'],
 h10:['⏱️', '10 horas', 'Passou 10 horas ouvindo'],
@@ -2475,7 +2474,8 @@ streak7:['🔥', '7 dias seguidos', 'Ouviu música 7 dias sem parar'],
 eclectic:['🎨', 'Eclético', 'Ouviu 30 artistas diferentes'],
 critic:['⭐', 'Crítico', 'Deu nota para 10 músicas'],
 jam:['🎧', 'Ouvindo junto', 'Participou de uma jam'],
-curator:['📀', 'Curador', 'Criou 3 playlists']
+curator:['📀', 'Curador', 'Criou 3 playlists'],
+tester:['🧪', 'Tester', 'Ajudou a testar o Onda na fase beta']
 };
 function myMedals(){
 const H = hLoad(), A = hAgg(H, '0000', today()), out = [];
@@ -2488,6 +2488,8 @@ if(Object.keys(A.art).length >= 30) out.push('eclectic');
 if(Object.values(RV.mine).filter(x => x.r).length >= 10) out.push('critic');
 if(store.get('didjam')) out.push('jam');
 if(pls().length >= 3) out.push('curator');
+/* Tester: quem tem conta durante a fase de testes (até 31/12/2026) fica com a medalha para sempre */
+if(store.get('tester') || PF.me?.badges?.includes('tester') || (signedIn() && today() < TESTER_END)){ store.set('tester', '1'); out.push('tester'); }
 return out;
 }
 const medalsHTML = (list, all) => `<div class="medals">${Object.entries(MEDALS).filter(([k]) => all || list.includes(k)).map(([k, [e, n, d]]) => `<div class="medal ${list.includes(k) ? 'on' : ''}" title="${esc(d)}"><span>${e}</span><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}</div>`;
