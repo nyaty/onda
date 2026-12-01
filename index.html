@@ -275,6 +275,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
 .friends{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;max-height:42%;overflow-y:auto}.fhead{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px}.fhead b{font-size:15px}
 .fr{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;text-align:left}.fr:hover{background:var(--panel)}.fav{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700}.fav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.fav i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#1db954;border:2px solid var(--bg)}
+.frl{display:flex;flex-direction:column;gap:6px;max-width:720px;margin-bottom:18px}.frc{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:6px 12px 6px 6px}.frc .fr{flex:1;min-width:0}.frc .jfol{margin:0;flex:none}
 .ft{display:flex;flex-direction:column;min-width:0}.ft b{font-size:14px;font-weight:600}.ft span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fempty{font-size:13px;color:var(--mute);padding:0 8px;margin:0}
 .friendsH{display:none}@media(max-width:760px){.friendsH{display:block}.fscroll{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}}
 .side.mini .friends,.app.libmini .friends{display:none}
@@ -1553,7 +1554,7 @@ document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', 
 $('homeBtn').classList.toggle('on', v === 'home');
 if($('yt').classList.contains('big')) ytView(false);
 main.scrollTop = 0;
-({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser })[v]();
+({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser, friends: viewFriends })[v]();
 }
 /* ---------- Dispositivos ---------- */
 async function showDevices(){
@@ -1579,9 +1580,9 @@ function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
 const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
-m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
+m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="friends">Amigos</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), friends: () => go('friends'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
 /* ---------- Conta (Firebase): perfil, sincronização e estatísticas ---------- */
 const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
@@ -1619,7 +1620,7 @@ await checkAdmin();
 renderAvatar();
 if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); }
 PF.me = null; PF.ft = 0; paintFriends(true); PF.lastNow = ''; pushNow();
-if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews();
+if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews(); else if(S.view === 'friends') viewFriends();
 rateBox($('nowRate')); rateBox($('qRate'));
 }
 async function fbGoogle(){
@@ -2478,6 +2479,32 @@ if(force || Date.now() - PF.ft > 60000) await loadFriends();
 box.innerHTML = friendsHTML(PF.friends);
 box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
 if($('fAdd')) $('fAdd').onclick = shareProfile;
+}
+/* página Amigos: quem você segue (com o que está ouvindo) e quem segue você */
+async function viewFriends(){
+if(!signedIn()){ S.view = 'friends'; return loginWall('Amigos', 'Entre na sua conta para seguir seus amigos e ver o que eles estão ouvindo.'); }
+setTop('page'); S.view = 'friends';
+main.innerHTML = '<h1 class="vtitle" style="margin-bottom:4px">Amigos</h1><p class="hsub" style="margin:0 0 14px">Quem você segue e quem segue você</p><div class="acts" style="margin:0 0 18px"><button class="btn" id="frInv">Convidar amigos</button></div><div id="frBody"><div class="empty">Carregando…</div></div>';
+$('frInv').onclick = shareProfile;
+let fol = [], fans = [];
+try{
+await fbInit(); const F = FB.F;
+fol = await loadFriends();
+const r = await F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', FB.user.uid), F.limit(200)));
+fans = r.docs.map(d => ({ uid:d.id, ...d.data() })).filter(x => x.uid !== FB.user.uid);
+}catch(e){ console.warn('amigos', e); }
+if(S.view !== 'friends') return;
+const me = await myProf(), mine = new Set(me?.following || []);
+const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i></i>' : ''}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? 'Seguindo ✓' : '+ Seguir de volta'}</button></div>`;
+const back = fans.filter(f => !mine.has(f.uid));
+$('frBody').innerHTML = `<h2>Seguindo${fol.length ? ' · ' + fol.length : ''}</h2>${fol.length ? '<div class="frl">' + fol.map(card).join('') + '</div>' : '<p class="muted">Você ainda não segue ninguém. Mande o link do seu perfil pros amigos ou abra o perfil deles e toque em Seguir.</p>'}
+<h2>Seguem você${fans.length ? ' · ' + fans.length : ''}</h2>${fans.length ? '<div class="frl">' + fans.map(card).join('') + '</div>' : '<p class="muted">Ninguém segue você ainda.</p>'}${back.length ? `<p class="muted" style="margin-top:10px">${back.length === 1 ? '1 pessoa segue' : back.length + ' pessoas seguem'} você e você ainda não segue de volta.</p>` : ''}`;
+main.querySelectorAll('.fr[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+main.querySelectorAll('[data-ff]').forEach(b => b.onclick = async () => {
+const uid = b.dataset.ff, on = !mine.has(uid);
+if(!on && !await ask('Deixar de seguir?', 'Você para de ver o que essa pessoa está ouvindo.', 'Deixar de seguir', true)) return;
+await follow(uid, on); viewFriends();
+});
 }
 function shareProfile(){
 if(!signedIn()) return toast('Entre na sua conta para ter um perfil');
