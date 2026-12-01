@@ -324,6 +324,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .jhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}.jhead h1{margin:0 0 14px}.jhead .acts{flex-wrap:wrap;gap:10px}
 .jmem{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 26px}.jm{display:flex;flex-direction:column;align-items:center;gap:3px;width:104px;padding:14px 6px;border-radius:14px;background:var(--panel);text-align:center}.jm b{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jm small{font-size:11px;color:var(--mute)}
 .jav{position:relative;width:52px;height:52px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700;font-size:20px}.jav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.jav em{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:16px;color:var(--acc2)}
+.jfol{margin-top:6px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--acc);color:#111}.jfol.on{background:var(--panel2);color:var(--ink)}.jng{font-size:11px;color:var(--mute);opacity:.8}.jm .ulink{cursor:pointer}.jm .ulink:hover{text-decoration:underline}
 .jkick{margin-top:6px;font-size:11px;color:#ff8a7a;padding:4px 10px;border-radius:999px;background:var(--panel2)}.jq .row.on b{color:var(--acc)}#jamBtn.on{color:var(--acc)}
 .conns{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 28px}.conn{display:flex;flex-direction:column;align-items:center;gap:4px;width:96px;padding:14px 6px;border-radius:14px;background:var(--panel);color:inherit;opacity:.45;filter:grayscale(1);transition:opacity .15s,filter .15s}.conn:hover{opacity:.8;filter:none}.conn.on{opacity:1;filter:none}.conn .ci{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff}.csp .ci{background:#1db954}.cyt .ci{background:#f00}.csc .ci{background:#f50}.conn .ci i{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:#1db954;border:3px solid var(--panel)}.conn b{font-size:13px;font-weight:600;margin-top:4px}.conn small{font-size:11px;color:var(--mute)}.conn.on small{color:#1db954}
 .gstale{display:flex;align-items:center;gap:10px;margin:-6px 0 14px}
@@ -2474,7 +2475,7 @@ if(S.view === 'user') viewUser(); else if(S.view === 'profile') viewProfile();
 };
 }
 /* ---------- Jam: ouvir junto com amigos ---------- */
-const J = { code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
+const J = { pf:new Map(), code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
 window.J = J;
 const jamOn = () => !!(J.code && J.d);
 const jamHost = () => jamOn() && J.d.host === FB.user?.uid;
@@ -2703,14 +2704,24 @@ const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
 if(!$('jAddBox')){ main.innerHTML = '<div id="jDyn1"></div><div id="jAddBox" class="jadd"></div><div id="jDyn2"></div>'; jamAddBox(); }
 $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}</p><h1>Ouvindo junto</h1></div>
 <div class="acts"><button class="btn" id="jShare">Convidar</button>${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
-<h2>Na sala (${mem.length})</h2><div class="jmem">${mem.map(([uid, m]) => `<div class="jm"><span class="jav">${jAv(m)}${uid === d.host ? '<em title="Líder">♛</em>' : ''}</span><b>${esc(m.n || 'Convidado')}${uid === me ? ' (você)' : ''}</b><small>${uid === d.host ? 'Líder' : 'Ouvindo'}</small>${host && uid !== me ? `<button class="jkick" data-kick="${esc(uid)}">Remover</button>` : ''}</div>`).join('')}</div>
+<h2>Na sala (${mem.length})</h2><div class="jmem">${mem.map(([uid, m]) => `<div class="jm"><span class="jav">${jAv(m)}${uid === d.host ? '<em title="Líder">♛</em>' : ''}</span><b class="${uid !== me && J.pf.get(uid) ? 'ulink' : ''}" data-uid="${uid !== me && J.pf.get(uid) ? esc(uid) : ''}">${esc(m.n || 'Convidado')}${uid === me ? ' (você)' : ''}</b><small>${uid === d.host ? 'Líder' : 'Ouvindo'}</small>${uid === me ? '' : J.pf.get(uid) ? `<button class="jfol ${PF.me?.following?.includes(uid) ? 'on' : ''}" data-jfol="${esc(uid)}">${PF.me?.following?.includes(uid) ? 'Seguindo ✓' : '+ Seguir'}</button>` : J.pf.get(uid) === false ? '<small class="jng" title="Entrou sem conta no Onda, então não tem perfil para seguir">sem conta</small>' : ''}${host && uid !== me ? `<button class="jkick" data-kick="${esc(uid)}">Remover</button>` : ''}</div>`).join('')}</div>
 `;
 $('jDyn2').innerHTML = `<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
 $('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
+main.querySelectorAll('[data-jfol]').forEach(b => b.onclick = async () => { if(!signedIn()){ toast('Entre na sua conta para seguir pessoas'); return fbSignIn().then(() => viewJam()).catch(()=>{}); } await myProf(); const on = !PF.me?.following?.includes(b.dataset.jfol); await follow(b.dataset.jfol, on); viewJam(); });
+jamCheckProfiles(mem.map(([uid]) => uid).filter(u => u !== me));
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
 main.querySelectorAll('[data-jrm]').forEach(b => b.onclick = e => { e.stopPropagation(); jamRemove(Number(b.dataset.jrm)); });
 main.querySelectorAll('.row[data-jk]').forEach(r => r.onclick = e => { if(!e.target.closest('button') && Number(r.dataset.jk) !== d.i) jamPlayAt(Number(r.dataset.jk)); });
+}
+/* quem da sala tem perfil no Onda (convidado sem conta não tem como ser seguido) */
+async function jamCheckProfiles(uids){
+const todo = uids.filter(u => !J.pf.has(u)); if(!todo.length) return;
+todo.forEach(u => J.pf.set(u, null));
+if(signedIn()) await myProf();
+await Promise.all(todo.map(async u => { try{ const s = await FB.F.getDoc(profRef(u)); J.pf.set(u, s.exists()); }catch{ J.pf.set(u, false); } }));
+if(S.view === 'jam' && jamOn()) viewJam();
 }
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
