@@ -2986,7 +2986,8 @@ $('jNew').onclick = () => jamName(jamCreate);
 return;
 }
 const d = J.d, me = FB.user.uid, host = jamHost();
-const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort(([a], [b]) => (b === d.host) - (a === d.host));
+/* ordem fixa: líder primeiro, depois por nome (antes a ordem mudava a cada sinal de "estou aqui") */
+const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort(([a, ma], [b, mb]) => (b === d.host) - (a === d.host) || String(ma.n || '').localeCompare(String(mb.n || ''), 'pt', { sensitivity:'base' }) || (a < b ? -1 : a > b ? 1 : 0));
 const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
 if(!$('jAddBox')){ main.innerHTML = '<div id="jDyn1"></div><div id="jAddBox" class="jadd"></div><div id="jDyn2"></div><div id="jSug" class="jadd"></div>'; jamAddBox(); }
 $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}${d.queue[d.i] ? (String(J.loaded || '').startsWith('sp:') ? ' · você ouve pelo Spotify' : ' · você ouve pelo YouTube') : ''}</p><h1>Ouvindo junto</h1></div>
