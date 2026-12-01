@@ -313,7 +313,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .hsub{color:var(--mute);font-size:14px;margin:-8px 0 12px}
 .tmb{position:relative}.tmb.on{color:var(--acc)}.tmb[data-left]:not([data-left=""])::after{content:attr(data-left);position:absolute;right:-4px;top:-2px;font-size:9px;font-weight:700;background:var(--acc);color:#140b07;border-radius:6px;padding:0 3px;line-height:14px}
 @media (max-width:760px){.vinyl{width:96px;height:96px}.vcard{padding:14px 16px}.arm{height:52px}}
-.btn.danger{background:#e5484d;color:#fff}
+.btn.danger{background:#e5484d;color:#fff}.rvdel{margin-left:auto;font-size:12px;color:#ff8a7a;padding:2px 8px;border-radius:999px}.rvdel:hover{background:#ff8a7a22}
 .jadd{margin:4px 0 22px;max-width:720px}.jsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:10px;background:var(--panel);color:var(--mute);margin-bottom:8px}.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.jsearch:focus-within{outline:2px solid var(--acc)}
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 4px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 10px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -2132,7 +2132,7 @@ function reviewsModal(it, a){
 modal(`<h3>Resenhas</h3><div class="rvh">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ''}<span><b>${esc(it.title)}</b><small>${esc(it.artist)} · média ${a.avg.toFixed(1).replace('.', ',')}</small></span></div><div class="rvlist">${a.list.map(revCard).join('')}</div><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 }
-const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
+const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small>${signedIn() && x.uid && (x.uid === FB.user.uid || isAdmin()) ? `<button class="rvdel" data-rdel="${esc(x.item + '__' + x.uid)}" title="${x.uid === FB.user.uid ? 'Apagar minha nota' : 'Apagar (administrador)'}">Apagar</button>` : ''}</div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
 /* página de avaliações */
 async function viewReviews(tab){
 if(!signedIn()){ S.view = 'reviews'; return loginWall('Avaliações', 'Entre com o Google para ver as notas e resenhas da comunidade e avaliar suas músicas.'); }
@@ -2159,6 +2159,20 @@ const list = tab === 'mine' ? docs.sort((a, b) => (b.at?.toMillis?.() || 0) - (a
 box.innerHTML = list.length ? '<div class="rvlist">' + list.slice(0, 120).map(x => `<div class="rvc">${x.thumb ? `<img class="rvi" src="${esc(x.thumb)}" alt="">` : ''}<div class="rvb"><div class="rvs"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></div>${revCard(x)}</div></div>`).join('') + '</div>' : `<div class="empty">${tab === 'mine' ? 'Você ainda não deu notas. Toque nas bolinhas embaixo da música que está tocando.' : 'Ainda não tem resenhas. Seja o primeiro!'}</div>`;
 }
 document.addEventListener('click', e => { const u = e.target.closest('.ulink[data-uid]'); if(u && u.dataset.uid){ e.stopPropagation(); closeModal(); openUser(u.dataset.uid); } }, true);
+/* apagar nota/resenha: o autor apaga a própria; administradores apagam qualquer uma */
+document.addEventListener('click', async e => {
+const b = e.target.closest('[data-rdel]'); if(!b) return;
+e.stopPropagation();
+const id = b.dataset.rdel, mine = id.endsWith('__' + FB.user?.uid);
+if(!await ask(mine ? 'Apagar sua nota?' : 'Apagar esta resenha?', mine ? 'Sua nota e resenha desta música somem para todo mundo.' : 'Você está apagando como administrador. Ela some para todo mundo.', 'Apagar', true)) return;
+try{
+await FB.F.deleteDoc(FB.F.doc(FB.db, 'reviews', id));
+const item = id.slice(0, id.lastIndexOf('__')); RV.avg.clear();
+if(mine){ const k = Object.keys(RV.mine).find(k => rid(k) === item); if(k){ delete RV.mine[k]; store.set('myrates', JSON.stringify(RV.mine)); } }
+(b.closest('.rvc .rvb')?.closest('.rvc') || b.closest('.rvc'))?.remove();
+toast('Apagada'); rateBox($('nowRate')); rateBox($('qRate'));
+}catch(err){ console.warn('apagar', err); toast('Não consegui apagar agora'); }
+}, true);
 /* modo de dar notas rápido na lista */
 document.addEventListener('click', async e => {
 const d = e.target.closest('.rowrate [data-rv]'); if(!d) return;
