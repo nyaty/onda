@@ -939,7 +939,7 @@ if(ytp){ try{ ytp.destroy(); }catch{} $('yt').querySelector('.ytv').innerHTML = 
 ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars: ctrl ? { playsinline:1, rel:0, iv_load_policy:3 } : { playsinline:1, rel:0, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0 },
 events:{
 onReady: () => { ytReady = true; try{ ytp.setVolume(Number($('vol').value)); }catch{} if(ytPending){ const p = ytPending; ytPending = null; resume = null; ytLoad(p); } else if(resume){ const r = resume; resume = null; r.play ? ytp.loadVideoById({ videoId:r.id, startSeconds:r.t }) : ytp.cueVideoById({ videoId:r.id, startSeconds:r.t }); } },
-onStateChange: e => { S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 1) poApplyRate(); if(e.data === 0){ if(PO.eot) poSleep(); else ytNext(true); } renderBar(); },
+onStateChange: e => { if(e.data === 1 && jamOn() && String(J.loaded || '').startsWith('sp:')){ try{ ytp.pauseVideo(); }catch{} return; } S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 1) poApplyRate(); if(e.data === 0){ if(PO.eot) poSleep(); else ytNext(true); } renderBar(); },
 onError: () => { toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => jamOn() ? jamAuto() : ytNext(false), 800); }
 } });
 }
@@ -2621,7 +2621,8 @@ jamSet(d => { const m = { ...d.members }; delete m[uid]; return { members:m, kic
 function jamLock(){ if(jamHost()) jamSet(d => ({ open:d.open === false })); }
 /* toca o vídeo da jam neste aparelho */
 function jamLoad(it, t, play){
-if(S.src !== 'youtube' && S.pb?.is_playing && !S.ytOnly){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); S.pb.is_playing = false; }
+if(!S.ytOnly && (S.src !== 'youtube' || S.pb?.is_playing || String(J.loaded || '').startsWith('sp:'))){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; }
+J.spSig = '';
 if(R.open) closeReels();
 S.src = 'youtube'; $('yt').classList.remove('off');
 $('ytt').textContent = it.title; J.loaded = it.id; J.lt = Date.now();
@@ -2640,6 +2641,7 @@ const want = jPos(d);
 if(jamUseSp(it)) return jamSpApply(d, it, want, soft);
 if(J.loaded !== it.id || S.src !== 'youtube'){ if(soft && J.loaded !== it.id && !ytReady) return; jamLoad(it, want, d.playing); return; }
 if(!ytReady || Date.now() - J.lt < 3000) return;
+if(soft && !S.ytOnly && S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); S.pb.is_playing = false; }
 let st = -1, cur = 0, dur = 0; try{ st = ytp.getPlayerState(); cur = ytp.getCurrentTime(); dur = ytp.getDuration(); }catch{}
 if(st === 0 || (dur && want >= dur - 1)) return;
 if(d.playing){
@@ -2665,7 +2667,8 @@ toast(/dispositivo|device/i.test(e?.message || '') ? 'Abra o app do Spotify para
 jamApply();
 }
 async function jamSpApply(d, it, want, soft){
-if(S.src === 'youtube' && S.ytPlaying) try{ ytp.pauseVideo(); }catch{}
+/* nunca deixar o vídeo tocando junto com o Spotify (inclusive se ele ainda estava carregando) */
+ytPending = null; try{ if(ytReady && [1, 3].includes(ytp.getPlayerState())) ytp.pauseVideo(); }catch{} S.ytPlaying = false;
 if(S.src === 'youtube'){ S.src = 'spotify'; $('yt').classList.add('off'); ytView(false); }
 const key = 'sp:' + it.sp, sig = key + '|' + d.playing + '|' + d.pos + '|' + d.at;
 /* fim da música: quem estiver ouvindo pelo Spotify passa para a próxima */
