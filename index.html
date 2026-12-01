@@ -255,6 +255,8 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 }
 .keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
 .keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
+.cplm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 16px}.cplp{padding:6px 12px;border-radius:999px;background:var(--panel2);font-size:13px}.cplm .btn{padding:6px 14px;font-size:13px;min-height:0}
+.fpick{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto;margin:6px 0}.fpk{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;cursor:pointer}.fpk:hover{background:var(--panel2)}.fpk input{width:20px;height:20px;accent-color:var(--acc);flex:none}.fpk .fav{width:36px;height:36px}
 .kauto{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--panel2))}.kauto .btn{align-self:flex-start}.kauto small{color:var(--mute);font-size:13px;line-height:1.45}.kprog{font-size:14px;color:var(--ink)}.kprog:empty{display:none}.kprog.err{color:#ff8a7a}.kprog a{color:var(--acc2)}.kman summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0 10px}.kman[open] summary{margin-bottom:12px}
 .keyrow{display:flex;gap:8px}.keyst{color:var(--ink)!important}.keyrow .field{flex:1}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:40;padding:16px}
@@ -649,6 +651,7 @@ Como o código está organizado (procure por "==========" + o número):
 34. Letra: tradução e ajuste de sincronia
 35. Notas e resenhas
 36. Perfil público, amigos e medalhas
+36b. Convites (caixa de entrada) e playlists em grupo
 37. Jam: ouvir junto com amigos
 38. Início do app
 Regras gerais: dados do aparelho ficam em store (localStorage com prefixo onda_); a conta, perfis, notas e jam ficam no Firebase;
@@ -924,10 +927,13 @@ if($('ntClr')) $('ntClr').onclick = () => { NT.save([]); m.classList.add('hide')
 function ntAct(a){
 if(a === 'key') keyModal('req'); else if(a === 'key:quota') keyModal('quota');
 else if(a === 'profile') go('profile'); else if(a.startsWith('user:')) openUser(a.slice(5)); else if(a === 'jam') go('jam');
+else if(a.startsWith('jam:')){ const c = a.slice(4); if(J.code === c) go('jam'); else { J.join = c; go('jam'); } }
+else if(a.startsWith('cpl:')) open('cpl', a.slice(4));
 }
 /* a cada alguns minutos: novos seguidores e medalhas novas (a primeira vez só guarda o estado, sem avisar) */
 async function ntCheck(){
 if(!signedIn()) return; const uid = FB.user.uid;
+inboxPull(); cplLoad();
 try{
 const med = myMedals(), mk = 'medseen_' + uid, ms = store.get(mk);
 if(ms != null){ const seen = ms.split(','); med.filter(k => !seen.includes(k)).forEach(k => { const [e, n, d] = MEDALS[k] || []; if(n) notify('med-' + k, 'Medalha nova: ' + n, d, 'profile', e); }); }
@@ -961,7 +967,7 @@ renderLib(); if(R.open) renderReel(true);
 }
 const pls = () => { try { return JSON.parse(store.get('pls') || '[]'); } catch { return []; } };
 function savePls(l){ store.set('pls', JSON.stringify(l)); renderLib(); paintAdds(); if(R.open) renderReel(true); }
-const inPls = vid => pls().filter(p => p.items.some(x => x.id === vid));
+const inPls = vid => [...pls(), ...cpls()].filter(p => p.items.some(x => x.id === vid));
 const addBtn = vid => { const n = inPls(vid).length; return `<button class="heart ${n ? 'on' : ''}" data-ytadd="${esc(vid)}" aria-label="${n ? 'Está numa playlist' : 'Adicionar à playlist'}" title="${n ? 'Está em: ' + esc(inPls(vid).map(p => p.name).join(', ')) : 'Adicionar à playlist'}">${n ? CHK : PLUS}</button>`; };
 function paintAdds(){ document.querySelectorAll('[data-ytadd]').forEach(b => { const t = document.createElement('div'); t.innerHTML = addBtn(b.dataset.ytadd); b.replaceWith(t.firstChild); }); }
 function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().toString(36), name, items: first ? [first] : [] }; l.push(p); savePls(l); return p; }
@@ -1022,9 +1028,10 @@ $('mok').onclick = ok; i.onkeydown = e => { if(e.key === 'Enter') ok(); }; $('mc
 function addMenu(vid){
 const it = S.ytIndex.get(vid); if(!it) return;
 const l = pls();
-const b = modal(`<h3>Salvar na playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-pl="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)}</b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>Salvar na playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-pl="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)}</b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}${cpls().map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-cp="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)} <small class="muted">👥 em grupo</small></b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { x.dataset.has ? rmFromPl(x.dataset.pl, vid) : addToPl(x.dataset.pl, it); closeModal(); });
+b.querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { x.dataset.has ? cplRm(x.dataset.cp, vid) : cplAdd(x.dataset.cp, it); closeModal(); });
 b.querySelector('[data-new]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (l.length + 1), n => { newPl(n, it); toast('Playlist “' + n + '” criada'); });
 }
 function keyModal(req){
@@ -1543,11 +1550,12 @@ function libItems(){
 const a = [];
 a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${likedN()} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
 pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} vídeos`, cov:cov(p) }));
+cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, sub:`👥 Em grupo · ${(p.members || []).length} pessoas`, cov:cov(p) }));
 S.spPls.filter(p => !spOther(p) || spShowOthers()).forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
 if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return a;
 }
-const LIBF = { mine:{ t:'Criadas por você', k:['pl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
+const LIBF = { mine:{ t:'Criadas por você', k:['pl', 'cpl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
 function libChips(){
 const has = Object.fromEntries(Object.entries(LIBF).map(([f,d]) => [f, libItems().some(x => d.k.includes(x.k))]));
 if(S.libF && !has[S.libF]) S.libF = '';
@@ -1561,7 +1569,6 @@ function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onc
 const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
 function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + spOthersBtn() + (S.libF ? '' : gAddBtn()); const so = $('lib').querySelector('[data-spo]'); if(so) so.onclick = () => { store.set('spothers', spShowOthers() ? null : '1'); renderLib(); }; bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); if(S.view === 'library') viewLibrary(); }
-function createPl(){ askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); }); }
 /* ========== 20. Telas ========== */
 const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
@@ -1731,15 +1738,40 @@ if(tr.length >= 3000) break;
 }
 return;
 }
+if(kind === 'cpl'){
+let p = null; try{ p = await cplGet(id); }catch(e){ console.warn('cpl', e); }
+if(S.cur !== 'cpl:' + id) return;
+if(!p){ main.innerHTML = '<div class="empty">Essa playlist em grupo não existe mais, ou você não faz mais parte dela.</div>'; renderLib(); return; }
+const nm = u => esc(p.names?.[u] || 'Alguém'), me = FB.user?.uid;
+main.innerHTML = hero('Playlist em grupo', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true)
++ `<div class="cplm">${p.members.map(u => `<button class="cplp ${u === me ? '' : 'ulink'}" data-uid="${u === me ? '' : esc(u)}">${u === p.owner ? '♛ ' : ''}${nm(u)}${u === me ? ' (você)' : ''}</button>`).join('')}<button class="btn ghost" id="cpInv">+ Convidar amigos</button></div>`
++ (p.items.length ? ytRows(p.items, { pl:true, rate:true }) : '<div class="empty">Ainda sem músicas. Busque lá em cima e toque no <b>+</b> para adicionar aqui. Todo mundo do grupo vê na hora que abrir.</div>');
+ytActs(p.items); bindYtRows(main, p.items); rateChips(p.items, p.name);
+$('cpInv').onclick = () => cplInvite(p);
+$('aMore').onclick = () => {
+const own = p.owner === me;
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="inv"><span class="ph cover">👥</span><b>Convidar amigos</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="out"><span class="ph cover">${XI}</span><b>${own ? 'Excluir para todos' : 'Sair da playlist'}</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+b.querySelector('[data-a="inv"]').onclick = () => cplInvite(p);
+b.querySelector('[data-a="ren"]').onclick = () => askName('Renomear playlist', p.name, async n => { try{ await cplSave(p.id, { name:n.slice(0, 80) }); await cplGet(p.id); renderLib(); open('cpl', p.id); }catch{ toast('Não consegui renomear agora'); } });
+b.querySelector('[data-a="out"]').onclick = () => {
+modal(`<h3>${own ? `Excluir “${esc(p.name)}” para todos?` : `Sair de “${esc(p.name)}”?`}</h3><p>${own ? 'A playlist some para todo mundo do grupo. Não dá para desfazer.' : 'Você deixa de ver a playlist. Alguém do grupo pode te convidar de novo.'}</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">${own ? 'Excluir' : 'Sair'}</button></div>`);
+$('mcancel').onclick = closeModal;
+$('mok').onclick = async () => { try{ if(own) await FB.F.deleteDoc(cplRef(p.id)); else await cplSave(p.id, { members:p.members.filter(u => u !== me) }); CP.list = CP.list.filter(x => x.id !== p.id); closeModal(); renderLib(); toast(own ? 'Playlist excluída' : 'Você saiu da playlist'); go('home'); }catch(e){ console.warn('cpl', e); toast('Não consegui agora'); } };
+};
+};
+return;
+}
 if(kind === 'pl'){
 const p = pls().find(x => x.id === id); if(!p){ main.innerHTML = '<div class="empty">Essa playlist não existe mais.</div>'; return; }
 main.innerHTML = hero('Playlist', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true) + (p.items.length ? ytRows(p.items, { pl:true, rate:true }) : '<div class="empty">Playlist vazia. Busque músicas lá em cima e toque no <b>+</b> para adicionar aqui.</div>');
 ytActs(p.items); bindYtRows(main, p.items); rateChips(p.items, p.name);
 const hc = main.querySelector('.hero .hc'); if(hc){ const w = document.createElement('button'); w.className = 'hcw'; w.title = 'Trocar capa'; w.setAttribute('aria-label', 'Trocar capa'); hc.replaceWith(w); w.appendChild(hc); w.insertAdjacentHTML('beforeend', '<span class="hce">✎ Trocar capa</span>'); w.onclick = () => coverModal(p); }
 $('aMore').onclick = () => {
-const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">👥</span><b>Fazer em grupo com amigos</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelector('[data-a="cov"]').onclick = () => coverModal(p);
+b.querySelector('[data-a="grp"]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); cplInvite(p); };
 b.querySelector('[data-a="ren"]').onclick = () => askName('Renomear playlist', p.name, n => { const l = pls(); const x = l.find(y => y.id === p.id); if(x){ x.name = n; savePls(l); open('pl', p.id); } });
 b.querySelector('[data-a="del"]').onclick = () => {
 modal(`<h3>Excluir “${esc(p.name)}”?</h3><p>A playlist e a lista de vídeos dela somem deste aparelho. Não dá para desfazer.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Excluir</button></div>`);
@@ -2920,6 +2952,84 @@ if(nameChanged || phChanged) refreshMyReviews();
 if(S.view === 'user') viewUser(); else if(S.view === 'profile') viewProfile();
 };
 }
+/* ========== 36b. Convites e playlists em grupo ==========
+Convites vão para a "caixa de entrada" da pessoa (inbox/{uid}/items); o Onda dela lê a cada minuto e vira notificação no sino.
+Playlists em grupo ficam em cpls/{id}: todo mundo da lista "members" pode ver, adicionar e tirar músicas e convidar amigos. */
+const CP = { list:[], t:0 };
+const cpls = () => CP.list;
+const cplRef = id => FB.F.doc(FB.db, 'cpls', id);
+const cplItem = it => ({ id:it.id || '', ...(it.sp ? { sp:it.sp } : {}), title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 80), thumb:it.thumb || '', ms:it.ms || 0, by:FB.user?.uid || '' });
+async function inboxSend(uid, data){ const F = FB.F, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await F.setDoc(F.doc(FB.db, 'inbox', uid, 'items', id), { from:FB.user.uid, name:String(myName() || 'Alguém').slice(0, 40), type:data.type, code:String(data.code || '').slice(0, 40), title:String(data.title || '').slice(0, 100), at:Date.now() }); }
+async function inboxPull(){
+if(!signedIn()) return; const F = FB.F, me = FB.user.uid;
+let r; try{ r = await F.getDocs(F.query(F.collection(FB.db, 'inbox', me, 'items'), F.limit(20))); }catch(e){ return; }
+for(const d of r.docs){
+const x = d.data(), who = x.name || 'Alguém';
+if(x.type === 'jam' && x.code && x.code !== J.code){ notify('jam-' + x.code + '-' + x.from, `${who} chamou você para ouvir junto`, 'Toque para entrar na jam', 'jam:' + x.code, '🎧'); toast(`${who} chamou você para uma jam 🎧 (veja no sino)`); }
+if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} colocou você na playlist “${x.title || ''}”`, 'Vocês podem adicionar e tirar músicas juntos', 'cpl:' + x.code, '👥'); cplLoad(true); }
+F.deleteDoc(F.doc(FB.db, 'inbox', me, 'items', d.id)).catch(() => {});
+}
+}
+async function cplLoad(force){
+if(!signedIn()){ CP.list = []; return CP.list; }
+if(!force && Date.now() - CP.t < 60000) return CP.list; CP.t = Date.now();
+try{ const F = FB.F, r = await F.getDocs(F.query(F.collection(FB.db, 'cpls'), F.where('members', 'array-contains', FB.user.uid), F.limit(50))); CP.list = r.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); }catch(e){ console.warn('cpls', e); }
+renderLib(); paintAdds(); return CP.list;
+}
+async function cplGet(id){ await fbInit(); const s = await FB.F.getDoc(cplRef(id)); const i = CP.list.findIndex(x => x.id === id); if(!s.exists()){ if(i >= 0) CP.list.splice(i, 1); return null; } const p = { id, ...s.data() }; if(i >= 0) CP.list[i] = p; else CP.list.unshift(p); return p; }
+async function cplSave(id, patch){ await FB.F.setDoc(cplRef(id), { ...patch, at:Date.now() }, { merge:true }); }
+async function cplCreate(name, items, friends){
+const F = FB.F, me = FB.user.uid, ref = F.doc(F.collection(FB.db, 'cpls')), names = { [me]:String(myName() || 'Você').slice(0, 40) };
+friends.forEach(f => { names[f.uid] = String(f.name || 'Amigo').slice(0, 40); });
+const d = { name:String(name).slice(0, 80), owner:me, members:[me, ...friends.map(f => f.uid)].slice(0, 20), names, items:items.slice(0, 1000).map(cplItem), at:Date.now() };
+await F.setDoc(ref, d); CP.list.unshift({ id:ref.id, ...d }); renderLib();
+for(const f of friends) inboxSend(f.uid, { type:'cpl', code:ref.id, title:d.name }).catch(() => {});
+return ref.id;
+}
+async function cplAdd(id, it){
+try{ const p = await cplGet(id); if(!p) return toast('Essa playlist em grupo não existe mais'); if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name);
+p.items = [...p.items, cplItem(it)].slice(0, 1000); await cplSave(id, { items:p.items }); toast('Adicionado a ' + p.name + ' 👥'); renderLib(); paintAdds(); }
+catch(e){ console.warn('cpl', e); toast('Não consegui salvar na playlist em grupo agora'); }
+}
+async function cplRm(id, vid){
+try{ const p = await cplGet(id); if(!p) return; p.items = p.items.filter(x => x.id !== vid); await cplSave(id, { items:p.items }); toast('Removido de ' + p.name); if(S.cur === 'cpl:' + id) open('cpl', id); renderLib(); paintAdds(); }
+catch(e){ toast('Não consegui tirar da playlist agora'); }
+}
+/* escolher amigos (quem você segue) para convidar */
+async function friendPick(title, hint, exclude, btn, onPick, extra){
+if(!signedIn()) return toast('Entre na sua conta para convidar amigos');
+await loadFriends(); const list = PF.friends.filter(f => !exclude.includes(f.uid));
+const b = modal(`<h3>${esc(title)}</h3><p class="muted" style="margin-top:0">${esc(hint)}</p>${list.length ? '<div class="fpick">' + list.map(f => `<label class="fpk"><input type="checkbox" value="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}</span><b>${esc(f.name || 'Amigo')}</b></label>`).join('') + '</div>' : `<p class="muted">${exclude.length && PF.friends.length ? 'Todos que você segue já estão aqui.' : 'Você ainda não segue ninguém. Siga seus amigos pelo perfil deles primeiro.'}</p>`}<div class="mrow">${extra ? `<button class="btn ghost" id="fpX">${esc(extra.label)}</button>` : ''}<button class="btn ghost" id="mcancel">Cancelar</button>${list.length ? `<button class="btn" id="mok">${esc(btn)}</button>` : ''}</div>`);
+$('mcancel').onclick = closeModal; if(extra) $('fpX').onclick = () => { closeModal(); extra.run(); };
+if($('mok')) $('mok').onclick = () => { const ids = [...b.querySelectorAll('.fpk input:checked')].map(x => x.value); if(!ids.length) return toast('Escolha pelo menos uma pessoa'); closeModal(); onPick(list.filter(f => ids.includes(f.uid))); };
+}
+function jamInvite(){
+friendPick('Chamar para a jam', 'Quem você escolher recebe um aviso no sino do Onda e entra com um toque.', Object.keys(J.d?.members || {}), 'Chamar', async fs => {
+let ok = 0; for(const f of fs){ try{ await inboxSend(f.uid, { type:'jam', code:J.code, title:'' }); ok++; }catch(e){ console.warn('convite', e); } }
+toast(ok ? `Convite enviado para ${ok === 1 ? fs[0].name : ok + ' pessoas'} 🎧` : 'Não consegui enviar o convite agora');
+}, { label:'Copiar link', run:jamShare });
+}
+function cplInvite(p){
+if(p.items !== undefined && p.owner === undefined){
+/* playlist só sua: vira playlist em grupo */
+return friendPick('Fazer em grupo', 'A playlist vira uma playlist em grupo: vocês poderão adicionar e tirar músicas juntos.', [], 'Criar em grupo', async fs => {
+try{ const id = await cplCreate(p.name, p.items, fs); savePls(pls().filter(y => y.id !== p.id)); toast('Playlist em grupo criada 👥'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar a playlist em grupo agora'); }
+});
+}
+friendPick('Convidar para a playlist', 'Quem entrar pode adicionar e tirar músicas e convidar outros amigos.', p.members || [], 'Convidar', async fs => {
+try{ const cur = await cplGet(p.id); if(!cur) return; const names = { ...(cur.names || {}) }; fs.forEach(f => { names[f.uid] = String(f.name || 'Amigo').slice(0, 40); });
+await cplSave(p.id, { members:[...new Set([...cur.members, ...fs.map(f => f.uid)])].slice(0, 20), names });
+for(const f of fs) inboxSend(f.uid, { type:'cpl', code:p.id, title:cur.name }).catch(() => {});
+toast(fs.length === 1 ? fs[0].name + ' entrou na playlist 👥' : fs.length + ' pessoas entraram na playlist 👥'); open('cpl', p.id); }
+catch(e){ console.warn('cpl', e); toast('Não consegui convidar agora'); }
+});
+}
+function createPl(){
+const b = modal(`<h3>Nova playlist</h3><button class="opt" data-k="solo"><span class="ph cover">${NOTE}</span><b>Só minha</b><span></span></button><button class="opt" data-k="grp"><span class="ph cover">👥</span><b>Em grupo com amigos</b><span></span></button><p class="muted">Na playlist em grupo, todo mundo que você convidar pode adicionar e tirar músicas.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
+$('mcancel').onclick = closeModal;
+b.querySelector('[data-k=solo]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); });
+b.querySelector('[data-k=grp]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para criar playlist em grupo'); askName('Nome da playlist em grupo', 'Playlist da galera', n => friendPick('Com quem?', 'Escolha quem vai montar a playlist com você.', [], 'Criar', async fs => { try{ const id = await cplCreate(n, [], fs); toast('Playlist em grupo criada 👥'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar agora'); } })); };
+}
 /* ========== 37. Jam: ouvir junto com amigos ========== */
 const J = { pf:new Map(), code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
 window.J = J;
@@ -3244,7 +3354,7 @@ $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === f
 `;
 $('jDyn2').innerHTML = `<div class="jqh"><h2>Fila da jam</h2>${d.queue.length > 1 && (host || d.open !== false) ? '<button class="chip" id="jClr" title="Tira todas as músicas da fila, menos a que está tocando">Limpar fila</button>' : ''}</div>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
-$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; main.querySelectorAll('[data-jm]').forEach(b => b.onclick = () => { const v = b.dataset.jm; if(v === 'sc') return toast('SoundCloud ainda não está disponível no Onda'); const wasSp = String(J.loaded || '').startsWith('sp:'); store.set('jammode', v); store.set('jamsp', v === 'yt' ? '0' : null); J.spFail = 0; J.spSig = ''; if(v === 'yt' && wasSp) api('/me/player/pause', { method:'PUT' }).catch(()=>{}); J.loaded = null; toast({ auto:'Modo automático: Spotify quando der, senão YouTube', yt:'Você vai ouvir a jam pelo YouTube', sp:'Músicas do Spotify vão tocar pelo seu Spotify' }[v]); jamApply(); viewJam(); }); if(host){ $('jLock').onclick = jamLock; $('jEnd').onclick = () => { const nx = { loop:'shuffle', shuffle:'stop', stop:'loop' }[d.endMode || 'loop']; jamSet(() => ({ endMode:nx })); toast({ loop:'Quando a fila acabar, ela recomeça do início', shuffle:'Quando a fila acabar, toca músicas da fila em ordem aleatória', stop:'Quando a fila acabar, a jam para' }[nx]); }; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
+$('jShare').onclick = jamInvite; $('jOut').onclick = jamLeave; main.querySelectorAll('[data-jm]').forEach(b => b.onclick = () => { const v = b.dataset.jm; if(v === 'sc') return toast('SoundCloud ainda não está disponível no Onda'); const wasSp = String(J.loaded || '').startsWith('sp:'); store.set('jammode', v); store.set('jamsp', v === 'yt' ? '0' : null); J.spFail = 0; J.spSig = ''; if(v === 'yt' && wasSp) api('/me/player/pause', { method:'PUT' }).catch(()=>{}); J.loaded = null; toast({ auto:'Modo automático: Spotify quando der, senão YouTube', yt:'Você vai ouvir a jam pelo YouTube', sp:'Músicas do Spotify vão tocar pelo seu Spotify' }[v]); jamApply(); viewJam(); }); if(host){ $('jLock').onclick = jamLock; $('jEnd').onclick = () => { const nx = { loop:'shuffle', shuffle:'stop', stop:'loop' }[d.endMode || 'loop']; jamSet(() => ({ endMode:nx })); toast({ loop:'Quando a fila acabar, ela recomeça do início', shuffle:'Quando a fila acabar, toca músicas da fila em ordem aleatória', stop:'Quando a fila acabar, a jam para' }[nx]); }; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-jfol]').forEach(b => b.onclick = async () => { if(!signedIn()){ toast('Entre na sua conta para seguir pessoas'); return fbSignIn().then(() => viewJam()).catch(()=>{}); } await myProf(); const on = !PF.me?.following?.includes(b.dataset.jfol); await follow(b.dataset.jfol, on); viewJam(); });
 jamCheckProfiles(mem.map(([uid]) => uid).filter(u => u !== me));
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
@@ -3399,7 +3509,7 @@ if(!e.target.closest('#ntWrap')){ $('ntMenu').classList.add('hide'); $('ntBtn').
 const b = e.target.closest('[data-like]'); if(b){ e.stopPropagation(); toggleLike(b.dataset.like); return; }
 const y = e.target.closest('[data-ytsave]'); if(y){ e.stopPropagation(); toggleYtSave(y.dataset.ytsave); return; }
 const a = e.target.closest('[data-ytadd]'); if(a){ e.stopPropagation(); addMenu(a.dataset.ytadd); return; }
-const rm = e.target.closest('[data-ytrm]'); if(rm){ e.stopPropagation(); const pid = S.cur.split(':')[1]; rmFromPl(pid, rm.dataset.ytrm); open('pl', pid); }
+const rm = e.target.closest('[data-ytrm]'); if(rm){ e.stopPropagation(); const [kd, pid] = S.cur.split(':'); if(kd === 'cpl') cplRm(pid, rm.dataset.ytrm); else { rmFromPl(pid, rm.dataset.ytrm); open('pl', pid); } }
 }, true);
 document.addEventListener('keydown', e => {
 if(R.open && $('modal').classList.contains('hide') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); reelStep(e.key === 'ArrowDown' ? 1 : -1); }
