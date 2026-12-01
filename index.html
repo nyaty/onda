@@ -470,11 +470,12 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .ytmb .ic{width:34px;height:34px;flex:none}.ytmb .ic svg{width:18px;height:18px}
 #ytPin.on{color:var(--acc)}.yt.pinned .ytgrip{cursor:default;opacity:.55}
 .yt.moved:not(.big):not(.reel){left:var(--ytx)!important;top:var(--yty)!important;right:auto!important;bottom:auto!important}
+.yt:not(.big):not(.reel){box-shadow:0 6px 18px #0008}
 .yt.dragging{transition:none!important;box-shadow:0 24px 60px #000e;opacity:.92}
 }
 /* barrinha do player no celular (fora da tela cheia): compacta, com a cor da capa */
 @media(max-width:760px){
-.app:not(.ytbig) .bar{z-index:10;margin:0 8px 6px;padding:7px 6px 9px 7px;border-radius:12px;gap:4px;background:color-mix(in srgb,var(--tint,#2b2733) 62%,#16141a);box-shadow:0 8px 24px #0007;transition:background .6s}
+.app:not(.ytbig) .bar{margin:0 8px 6px;padding:7px 6px 9px 7px;border-radius:12px;gap:4px;background:color-mix(in srgb,var(--tint,#2b2733) 62%,#16141a);box-shadow:0 8px 24px #0007;transition:background .6s}
 .app:not(.ytbig) .np{gap:10px}
 .app:not(.ytbig) .np img,.app:not(.ytbig) .np .ph{width:42px;height:42px;border-radius:6px}
 .app:not(.ytbig) .np .t b{font-size:15px;font-weight:600;line-height:1.25}
@@ -724,22 +725,24 @@ renderBar();
 }catch(e){ /* silencioso */ }
 }
 const heart = on => on ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
+/* só reescreve se mudou: evita recriar a capa e os botões a cada 5 s */
+function setHTML(el, h){ if(el && el._h !== h){ el._h = h; el.innerHTML = h; } }
 function renderBar(){
 if(S.src === 'youtube'){
 const v = S.ytQueue[S.ytI]; if(!v) return;
 const on = isYtSaved(v.id);
-$('np').innerHTML = `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`;
-$('ppi').innerHTML = S.ytPlaying ? PAUSEI.replace(/<\/?svg[^>]*>/g,'') : PLAYI.replace(/<\/?svg[^>]*>/g,'');
+setHTML($('np'), `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`);
+setHTML($('ppi'), S.ytPlaying ? PAUSEI.replace(/<\/?svg[^>]*>/g,'') : PLAYI.replace(/<\/?svg[^>]*>/g,''));
 $('shuf').classList.toggle('on', S.ytShuffle); $('rep').classList.toggle('on', S.ytRepeat !== 'off');
 $('rep').title = { off:'Repetir: desligado', all:'Repetir: fila toda', one:'Repetir: esta música' }[S.ytRepeat];
 document.querySelectorAll('.row[data-uri]').forEach(r => r.classList.toggle('playing', r.dataset.uri === 'yt:' + v.id));
 updateProg(); renderNow(); return;
 }
 const pb = S.pb, it = pb?.item;
-$('np').innerHTML = it
+setHTML($('np'), it
 ? `${img(it.album?.images || it.images)}<div class="t"><b>${esc(it.name)}</b><span>${esc(artists(it.artists) || it.show?.name)}</span></div><button class="heart ${S.liked.has(it.id)?'on':''}" data-like="${esc(it.id)}" aria-label="Curtir">${heart(S.liked.has(it.id))}</button>`
-: `<span class="ph"></span><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div>`;
-$('ppi').innerHTML = (pb?.is_playing ? PAUSEI : PLAYI).replace(/<\/?svg[^>]*>/g,'');
+: `<span class="ph"></span><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div>`);
+setHTML($('ppi'), (pb?.is_playing ? PAUSEI : PLAYI).replace(/<\/?svg[^>]*>/g,''));
 $('shuf').classList.toggle('on', !!pb?.shuffle_state);
 $('rep').classList.toggle('on', !!(pb?.repeat_state && pb.repeat_state !== 'off'));
 if(pb?.device?.volume_percent != null && document.activeElement !== $('vol')){ $('vol').value = pb.device.volume_percent; paintVol(); }
