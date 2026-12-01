@@ -1516,8 +1516,8 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-const jb = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button><button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
-m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b><button data-m="prof">Meu perfil</button>` + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
+const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
+m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b><button data-m="prof">Meu perfil</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
 m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), jam: () => go('jam'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
@@ -1551,7 +1551,8 @@ await checkAdmin();
 renderAvatar();
 if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); }
 PF.me = null; PF.ft = 0; paintFriends(true); PF.lastNow = ''; pushNow();
-if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser();
+if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews();
+rateBox($('nowRate')); rateBox($('qRate'));
 }
 async function fbSignIn(){
 await fbInit();
@@ -1895,7 +1896,9 @@ const [title, channel, thumb] = H.meta[id] || ['Música', '', ''];
 return id.startsWith('s:') ? { sp:id.slice(2), id:spMap()[id.slice(2)] || '', title, channel, thumb } : { id, title, channel, thumb };
 }
 function retroYear(){ const t = today(), m = Number(t.slice(5, 7)), y = Number(t.slice(0, 4)); return m === 12 ? y : m === 1 ? y - 1 : 0; }
+function loginWall(title, text){ setTop('page'); main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">${esc(title)}</h1><p>${esc(text)}</p><button class="btn" id="lwIn">Entrar com Google</button></div>`; $('lwIn').onclick = () => fbSignIn().catch(()=>{}); }
 async function viewStats(per){
+if(!signedIn()){ S.view = 'stats'; return loginWall('Suas estatísticas', 'Entre com o Google para ver quanto você ouviu, suas músicas e artistas favoritos e a sua Retrospectiva do ano.'); }
 setTop('page'); S.view = 'stats'; per = per || S.statPer || 'w'; S.statPer = per;
 main.innerHTML = '<div class="empty">Carregando suas estatísticas…</div>';
 const H = await hAll(); if(S.view !== 'stats') return;
@@ -1981,7 +1984,7 @@ news:['Novidades', 'Lançamentos dos artistas que você mais ouve', '#3b82f6', '
 back:['Relembrar', 'Você ouvia muito e parou faz um tempo', '#a855f7', '#581c87']
 };
 const mixTile = k => `<button class="mix" data-open="mix" data-id="${k}" style="background:linear-gradient(135deg,${MIX[k][2]},${MIX[k][3]})"><b>${MIX[k][0]}</b><span>${MIX[k][1]}</span></button>`;
-function statTeaser(){ const H = hLoad(), A = hAgg(H, dAgo(6), today()); if(A.s < 60) return ''; const tp = topOf(A.t, 1)[0]; return `<button class="steaser" id="stTe"><span class="jk">Suas estatísticas</span><b>${fmtH(A.s)} ouvidos nos últimos 7 dias</b><span>${tp ? 'Mais tocada: ' + esc(H.meta[tp[0]]?.[0] || '') + ' · ' : ''}Ver tudo →</span></button>`; }
+function statTeaser(){ if(!signedIn()) return ''; const H = hLoad(), A = hAgg(H, dAgo(6), today()); if(A.s < 60) return ''; const tp = topOf(A.t, 1)[0]; return `<button class="steaser" id="stTe"><span class="jk">Suas estatísticas</span><b>${fmtH(A.s)} ouvidos nos últimos 7 dias</b><span>${tp ? 'Mais tocada: ' + esc(H.meta[tp[0]]?.[0] || '') + ' · ' : ''}Ver tudo →</span></button>`; }
 function mixHome(){ const H = hLoad(), n = Object.keys(H.meta).length; return '<h2>Feitas para você</h2><div class="mixes">' + ['rand', ...(n >= 5 ? ['fav'] : []), 'disc', ...(n >= 3 ? ['news'] : []), ...(Object.keys(H.days).length > 30 ? ['back'] : [])].map(mixTile).join('') + '</div>'; }
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 async function mixItems(k){
@@ -2108,6 +2111,7 @@ return true;
 /* bloco de nota do que está tocando (painel e fila) */
 async function rateBox(box){
 const it = curItem(); if(!box || !it) return;
+if(!signedIn()){ box.innerHTML = '<div class="rbox"><span class="ravg">Entre com o Google para dar nota e escrever resenhas.</span><button class="chip" data-rin="1">Entrar</button></div>'; box.querySelector('[data-rin]').onclick = () => fbSignIn().catch(()=>{}); return; }
 const me = RV.mine[it.id]?.r || 0;
 box.innerHTML = `<div class="rbox"><div><small>Sua nota</small>${dots(me, 'big')}</div><div class="ravg" id="rAvg">…</div><button class="chip" data-review="1">${RV.mine[it.id]?.text ? 'Editar resenha' : 'Escrever resenha'}</button></div>`;
 box.querySelectorAll('[data-rv]').forEach(d => d.onclick = async () => { const v = Number(d.dataset.rv), nv = v === me ? 0 : v; if(await saveRate(it, nv, RV.mine[it.id]?.text)) { toast(nv ? `Nota ${nv} salva` : 'Nota removida'); rateBox(box); } });
@@ -2131,6 +2135,7 @@ $('mcancel').onclick = closeModal;
 const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
 /* página de avaliações */
 async function viewReviews(tab){
+if(!signedIn()){ S.view = 'reviews'; return loginWall('Avaliações', 'Entre com o Google para ver as notas e resenhas da comunidade e avaliar suas músicas.'); }
 setTop('page'); S.view = 'reviews'; tab = tab || 'all';
 main.innerHTML = `<h1 class="vtitle" style="margin-bottom:4px">Avaliações</h1><p class="hsub" style="margin:0 0 14px">Notas e resenhas de quem usa o Onda</p><div class="chips">${[['all','Comunidade'],['top','Mais bem avaliadas'],['mine','Minhas notas']].map(([k, l]) => `<button class="chip ${k === tab ? 'on' : ''}" data-rvt="${k}">${l}</button>`).join('')}</div><div id="rvBody"><div class="empty">Carregando…</div></div>`;
 main.querySelectorAll('[data-rvt]').forEach(b => b.onclick = () => viewReviews(b.dataset.rvt));
@@ -2186,7 +2191,7 @@ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.dow
 }
 function wrapText(g, t, x, y, w, lh, max){ const ws = String(t).split(' '); let line = '', n = 0; for(const wd of ws){ const tt = line ? line + ' ' + wd : wd; if(g.measureText(tt).width > w && line){ g.fillText(line, x, y); y += lh; line = wd; if(++n >= max - 1) break; } else line = tt; } g.fillText(line, x, y); }
 function rateChips(items, title){
-const a = main.querySelector('.acts'); if(!a) return;
+const a = main.querySelector('.acts'); if(!a || !signedIn()) return;
 a.insertAdjacentHTML('beforeend', `<button class="chip${S.rateMode ? ' on' : ''}" id="aRate">${S.rateMode ? 'Pronto' : 'Dar notas'}</button><button class="chip" id="aShareR" title="Imagem com suas notas">Compartilhar notas</button>`);
 $('aRate').onclick = () => { S.rateMode = !S.rateMode; const k = S.cur.split(':'); open(k[0], k.slice(1).join(':')); };
 $('aShareR').onclick = () => shareRatings(title, items);
