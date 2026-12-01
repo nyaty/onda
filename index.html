@@ -462,6 +462,15 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 }
 @media(min-width:761px){.mprog{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ytmb{display:none}
+@media(max-width:760px){
+.yt:not(.big):not(.reel) .ytmb{display:flex;align-items:center;gap:2px;height:34px;padding:0 2px 0 6px;background:var(--panel2);touch-action:none;user-select:none;-webkit-user-select:none}
+.ytgrip{flex:1;display:flex;align-items:center;gap:6px;height:100%;color:var(--mute);cursor:grab;min-width:0}.ytgrip svg{width:18px;height:18px;flex:none}.ytgrip small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytmb .ic{width:34px;height:34px;flex:none}.ytmb .ic svg{width:18px;height:18px}
+#ytPin.on{color:var(--acc)}.yt.pinned .ytgrip{cursor:default;opacity:.55}
+.yt.moved:not(.big):not(.reel){left:var(--ytx)!important;top:var(--yty)!important;right:auto!important;bottom:auto!important}
+.yt.dragging{transition:none!important;box-shadow:0 24px 60px #000e;opacity:.92}
+}
 </style>
 </head>
 <body>
@@ -549,6 +558,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 <button class="ic" id="ytBig" aria-label="Expandir clipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
 <button class="ic" id="ytClose" aria-label="Fechar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
+<div class="ytmb" id="ytMb"><span class="ytgrip" id="ytGrip" aria-label="Arrastar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><small id="ytMbT">Arraste para mover</small></span><button class="ic" id="ytPin" aria-label="Fixar posição"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v6"/></svg></button><button class="ic" id="ytX" aria-label="Fechar e pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="ytv"><div id="ytp"></div></div>
 <div class="ytq" id="ytq"></div>
 </div>
@@ -2718,6 +2728,30 @@ setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); }, 6000
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
+/* miniplayer no celular: X (pausa e esconde), arrastar e fixar */
+(() => {
+const el = $('yt'), K = 'ytpos';
+const clamp = (x, y) => { const w = el.offsetWidth, h = el.offsetHeight, top = 8 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safeT')) || 0); return [Math.min(Math.max(8, x), innerWidth - w - 8), Math.min(Math.max(top, y), innerHeight - h - 8)]; };
+const place = (x, y) => { [x, y] = clamp(x, y); el.style.setProperty('--ytx', x + 'px'); el.style.setProperty('--yty', y + 'px'); el.classList.add('moved'); return [x, y]; };
+const paintPin = () => { const on = el.classList.contains('pinned'); $('ytPin').classList.toggle('on', on); $('ytPin').setAttribute('aria-label', on ? 'Soltar posição' : 'Fixar posição'); $('ytMbT').textContent = on ? 'Posição fixada' : 'Arraste para mover'; };
+try{ const sv = JSON.parse(store.get(K) || 'null'); if(sv){ if(sv.pin) el.classList.add('pinned'); if(sv.x != null) requestAnimationFrame(() => { if(innerWidth <= 760) place(sv.x * innerWidth, sv.y * innerHeight); }); } }catch{}
+paintPin();
+const save = () => { const r = el.classList.contains('moved') ? { x:parseFloat(el.style.getPropertyValue('--ytx')) / innerWidth, y:parseFloat(el.style.getPropertyValue('--yty')) / innerHeight } : {}; store.set(K, JSON.stringify({ ...r, pin:el.classList.contains('pinned') })); };
+let st = null;
+$('ytGrip').addEventListener('pointerdown', e => {
+if(el.classList.contains('pinned')){ toast('O miniplayer está fixado. Toque no alfinete para soltar.'); return; }
+const r = el.getBoundingClientRect(); st = { dx:e.clientX - r.left, dy:e.clientY - r.top, id:e.pointerId };
+el.classList.add('dragging'); $('ytGrip').setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('ytGrip').addEventListener('pointermove', e => { if(st && e.pointerId === st.id) place(e.clientX - st.dx, e.clientY - st.dy); });
+const end = e => { if(!st || e.pointerId !== st.id) return; st = null; el.classList.remove('dragging'); save(); };
+$('ytGrip').addEventListener('pointerup', end); $('ytGrip').addEventListener('pointercancel', end);
+$('ytPin').addEventListener('click', () => { el.classList.toggle('pinned'); paintPin(); save(); toast(el.classList.contains('pinned') ? 'Miniplayer fixado nesse lugar' : 'Agora dá para arrastar o miniplayer'); });
+$('ytPin').addEventListener('dblclick', e => e.preventDefault());
+$('ytX').addEventListener('click', () => { if(jamOn()){ if(J.d?.playing) jamToggle(); ytHide(true); return; } try{ ytp?.pauseVideo(); }catch{} ytHide(true); });
+addEventListener('resize', () => { if(el.classList.contains('moved')){ if(innerWidth > 760){ el.classList.remove('moved'); return; } place(parseFloat(el.style.getPropertyValue('--ytx')), parseFloat(el.style.getPropertyValue('--yty'))); } });
+window.ytMini = { place, save };
+})();
 $('ytClose').addEventListener('click', () => { if(jamOn()) return toast('Para parar, saia da jam'); try{ ytp?.stopVideo(); }catch{} leaveYT(); if(!S.ytOnly) poll(); else renderBar(); });
 $('ytBig').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
 $('ytt').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
