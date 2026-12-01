@@ -815,16 +815,27 @@ const decode = s => new DOMParser().parseFromString(String(s ?? ''), 'text/html'
 const isoMs = d => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || '') || []; return ((+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0)) * 1000; };
 function ytErr(j){
 const reason = j?.error?.errors?.[0]?.reason || '';
-if(/quota|rateLimit/i.test(reason) || /quota exceeded/i.test(j?.error?.message || '')) return 'Limite diário de buscas do YouTube atingido. Ele renova todo dia por volta das 4h/5h (horário de Brasília).';
+if(/quota|rateLimit/i.test(reason) || /quota exceeded/i.test(j?.error?.message || '')){ if(!store.get('ytkey')) keyAsk('quota'); return 'Limite diário de buscas do YouTube atingido. Ele renova todo dia por volta das 4h/5h (horário de Brasília).' + (store.get('ytkey') ? '' : ' Com sua própria chave você não depende dele: Perfil → Configurações → Chave do YouTube.'); }
 if(/keyInvalid|badRequest/i.test(reason) || /API key not valid/i.test(j?.error?.message||'')) return 'Chave do YouTube inválida. Confira no seu perfil → Chave do YouTube.';
 if(/accessNotConfigured|SERVICE_DISABLED/i.test(reason + JSON.stringify(j?.error?.details||''))) return 'Ative a “YouTube Data API v3” no Google Cloud para essa chave.';
 if(/referer|forbidden/i.test(reason)) return 'A chave está restrita a outro site. Adicione o endereço do Onda nas restrições da chave.';
 return j?.error?.message || 'Erro na busca do YouTube';
 }
+/* Cada busca custa 100 das 10.000 unidades do dia. Buscas repetidas vêm do cache: deste aparelho (24 h) ou de outra pessoa (3 dias, coleção ytcache) */
+const qNorm = q => String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+const qHash = s => { let h1 = 5381, h2 = 52711; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 31) ^ c; } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); };
+function qcLoad(){ try{ return JSON.parse(store.get('qcache') || '{}'); }catch{ return {}; } }
+function qcSave(ck, items){ const c = qcLoad(); c[ck] = { at:Date.now(), items }; const ks = Object.keys(c).sort((a, b) => c[b].at - c[a].at); ks.slice(80).forEach(k => delete c[k]); try{ store.set('qcache', JSON.stringify(c)); }catch{} }
+async function qcShared(ck){
+try{ await Promise.race([fbInit(), new Promise(r => setTimeout(r, 1500))]); const F = FB.F; if(!F || !FB.db || !FB.user) return null; const d = await F.getDoc(F.doc(FB.db, 'ytcache', qHash(ck))); if(!d.exists()) return null; const x = d.data(); if(x.q !== ck || Date.now() - (x.t || 0) > 3 * 864e5) return null; return JSON.parse(x.items); }catch{ return null; }
+}
+async function qcPut(ck, items){ try{ if(!items.length || ck.length > 200) return; await Promise.race([fbInit(), new Promise(r => setTimeout(r, 3000))]); const F = FB.F; if(!F || !FB.db || !FB.user) return; F.setDoc(F.doc(FB.db, 'ytcache', qHash(ck)), { q:ck, items:JSON.stringify(items).slice(0, 19000), t:Date.now() }).catch(() => {}); }catch{} }
 async function ytSearch(q, music){
-const key = ytKey();
-const ck = (music ? 'm|' : 'v|') + q;
+const ck = (music ? 'm|' : 'v|') + qNorm(q);
 if(ytCache.has(ck)) return ytCache.get(ck);
+const lc = qcLoad()[ck]; if(lc && Date.now() - lc.at < 864e5 && lc.items?.length){ ytCache.set(ck, lc.items); return lc.items; }
+const sh = await qcShared(ck); if(sh?.length){ ytCache.set(ck, sh); qcSave(ck, sh); return sh; }
+const key = ytKey();
 const p = new URLSearchParams({ part:'snippet', type:'video', videoEmbeddable:'true', maxResults:'15', regionCode:'BR', q, key });
 if(music) p.set('videoCategoryId', '10');
 const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + p);
@@ -837,11 +848,25 @@ const dur = new Map((d.items||[]).map(v => [v.id, isoMs(v.contentDetails?.durati
 items.forEach(i => i.ms = dur.get(i.id) || 0);
 }catch{}
 }
-ytCache.set(ck, items); return items;
+ytCache.set(ck, items); if(items.length){ qcSave(ck, items); qcPut(ck, items); } return items;
 }
 /* ---------- Salvos e playlists (ficam neste aparelho) ---------- */
 if(store.get('ytkey') === YT_KEY_DEFAULT) store.set('ytkey', null);
-const ytKey = () => store.get('ytkey') || YT_KEY_DEFAULT;
+/* Chave própria obrigatória depois de um tempo: a cota padrão é dividida por todo mundo.
+Período de teste: 7 dias ou 50 músicas (o que vier primeiro). Admins não precisam. Músicas salvas continuam tocando sem chave. */
+const KEY_GRACE = { days:7, plays:50 };
+function keyGate(){
+if(store.get('ytkey') || isAdmin()) return false;
+let days = 0, plays = 0; try{ const H = hLoad(); days = (Date.parse(today()) - Date.parse(H.first || today())) / 864e5; plays = hAgg(H, '0000', today()).p; }catch{}
+return days >= KEY_GRACE.days || plays >= KEY_GRACE.plays;
+}
+let keyAsked = 0;
+function keyAsk(why){ if(Date.now() - keyAsked < 6e5 || !$('modal').classList.contains('hide')) return; keyAsked = Date.now(); setTimeout(() => keyModal(why), 0); }
+const ytKey = () => {
+if(store.get('ytkey')) return store.get('ytkey');
+if(keyGate()){ keyAsk('req'); throw new Error('Configure sua chave do YouTube para continuar buscando (Perfil → Configurações)'); }
+return YT_KEY_DEFAULT;
+};
 const ytSaved = () => { try { return JSON.parse(store.get('ytsaved') || '[]'); } catch { return []; } };
 const isYtSaved = id => ytSaved().some(x => x.id === id);
 function toggleYtSave(id){
@@ -920,22 +945,34 @@ $('mcancel').onclick = closeModal;
 b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { x.dataset.has ? rmFromPl(x.dataset.pl, vid) : addToPl(x.dataset.pl, it); closeModal(); });
 b.querySelector('[data-new]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (l.length + 1), n => { newPl(n, it); toast('Playlist “' + n + '” criada'); });
 }
-function keyModal(){
-modal('<h3>Chave do YouTube</h3>' + keyForm() + '<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>');
+function keyModal(req){
+modal((req === 'quota' ? '<h3>As buscas do Onda acabaram por hoje</h3><p class="muted">O limite diário do YouTube é dividido entre todo mundo e acabou. Ele volta por volta das 4h/5h. Quer continuar agora? Crie sua própria chave: é grátis, leva uns 3 minutos e só precisa fazer uma vez.</p>' : req ? '<h3>Hora de configurar sua chave do YouTube</h3><p class="muted">O Onda é de graça, mas as buscas do YouTube têm um limite por dia dividido entre todo mundo. Para continuar buscando, crie sua própria chave: é grátis, leva uns 3 minutos e só precisa fazer uma vez. Suas curtidas e playlists continuam tocando normalmente.</p>' : '<h3>Chave do YouTube</h3>') + keyForm() + `<div class="mrow"><button class="btn ghost" id="mcancel">${req ? 'Agora não' : 'Fechar'}</button></div>`);
 $('mcancel').onclick = closeModal;
 bindKeyForm(() => { closeModal(); if(S.view === 'home') viewHome(); });
 }
 function keyForm(){
-return `<div class="keybox"><p>O Onda já vem com uma chave do YouTube pronta para usar. Se quiser uma cota de buscas só sua, cole aqui a sua chave da YouTube Data API (ela fica guardada só neste aparelho). Por segurança, a chave nunca é mostrada aqui.</p>
-<p class="keyst">${store.get('ytkey') ? 'Usando a sua chave (termina em …' + esc(store.get('ytkey').slice(-4)) + '). <button class="lnk" id="ytkeyDel" type="button">Voltar à chave padrão</button>' : 'Usando a chave padrão do Onda.'}</p>
+return `<div class="keybox"><p>${keyGate() || store.get('ytkey') ? 'Com a sua própria chave, você tem 10.000 unidades de busca por dia só para você (cerca de 100 buscas).' : 'Por enquanto você usa a chave do Onda. Depois de 7 dias ou 50 músicas, vai precisar da sua própria chave para continuar buscando.'} ${signedIn() ? 'A chave fica guardada na sua conta e funciona em todos os seus aparelhos.' : 'Ela fica guardada neste aparelho (entre na sua conta para levar a outros aparelhos).'} Por segurança, a chave nunca é mostrada aqui.</p>
+<p class="keyst">${store.get('ytkey') ? 'Usando a sua chave (termina em …' + esc(store.get('ytkey').slice(-4)) + '). <button class="lnk" id="ytkeyDel" type="button">Voltar à chave padrão</button>' : keyGate() ? 'Você ainda não tem uma chave.' : 'Usando a chave padrão do Onda.'}</p>
 <div class="keyrow"><input class="field" id="ytkey" type="password" placeholder="Colar nova chave" autocomplete="off" spellcheck="false"><button class="btn" id="ytkeySave" type="button">Salvar</button></div>
-<ol><li>Abra <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">console.cloud.google.com</a>, crie um projeto e toque em “Ativar” na YouTube Data API v3.</li>
-<li>Vá em “Credenciais” → “Criar credenciais” → “Chave de API”.</li>
-<li>Em “Restrições do aplicativo”, escolha “Sites” e adicione <code>${esc(location.origin)}/*</code>. Copie a chave para cá.</li></ol></div>`;
+<ol><li>Abra <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com/projectcreate</a> e entre com sua conta Google. Dê um nome qualquer (ex.: “onda”) e toque em “Criar”.</li>
+<li>Com esse projeto selecionado, abra a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> e toque em “Ativar”.</li>
+<li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> → “Criar credenciais” → “Chave de API”. Não precisa de cartão.</li>
+<li>Recomendado: em “Restrições do aplicativo”, escolha “Sites” e adicione <code>${esc(location.origin)}/*</code>.</li>
+<li>Copie a chave, cole acima e toque em “Salvar”. O Onda testa a chave na hora.</li></ol></div>`;
 }
 function bindKeyForm(after){
-$('ytkeySave')?.addEventListener('click', () => { const v = $('ytkey').value.trim(); if(!v) return toast('Cole uma chave para salvar'); store.set('ytkey', v === YT_KEY_DEFAULT ? null : v); ytCache.clear(); toast('Chave do YouTube salva'); after && after(); });
-$('ytkeyDel')?.addEventListener('click', () => { store.set('ytkey', null); ytCache.clear(); toast('Voltou para a chave padrão'); after && after(); });
+$('ytkeySave')?.addEventListener('click', async () => { const b = $('ytkeySave'), v = $('ytkey').value.trim(); if(!v) return toast('Cole uma chave para salvar'); if(v === YT_KEY_DEFAULT) return toast('Essa é a chave do Onda. Cole a sua.');
+b.disabled = true; b.textContent = 'Testando…';
+try{ const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'id', id:'dQw4w9WgXcQ', key:v })); if(!r.ok){ const m = ytErr(await r.json().catch(() => ({}))); if(!/Limite diário/.test(m)) throw new Error(m); } }
+catch(e){ b.disabled = false; b.textContent = 'Salvar'; return toast(e.message === 'Failed to fetch' ? 'Sem internet para testar a chave' : e.message); }
+store.set('ytkey', v); ytCache.clear(); keySync(v); toast('Chave do YouTube salva e funcionando ✓'); after && after(); });
+$('ytkeyDel')?.addEventListener('click', () => { store.set('ytkey', null); ytCache.clear(); keySync(''); toast(keyGate() ? 'Chave removida. As buscas vão precisar de uma chave.' : 'Voltou para a chave padrão'); after && after(); });
+}
+/* a chave fica num documento só do dono (users/{uid}/lib/key) para funcionar em todos os aparelhos */
+function keySync(v){ if(!signedIn()) return; const F = FB.F; F.setDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'key'), { k:v || '', at:F.serverTimestamp() }).catch(() => {}); }
+async function keyPull(){
+if(!signedIn() || store.get('ytkey')) return; const F = FB.F;
+try{ const d = await F.getDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'key')); const k = d.exists() && d.data().k; if(k){ store.set('ytkey', k); ytCache.clear(); } }catch{}
 }
 /* ---------- Linhas de vídeos do YouTube ---------- */
 function ytRows(items, opt={}){
@@ -1782,6 +1819,7 @@ const SY = { t:0, applying:false, keys:['ytsaved', 'pls', 'gshow'] };
 window.__onStore = k => { if(SY.applying || !SY.keys.includes(k)) return; store.set('dirty', '1'); if(signedIn()) syncPush(); };
 async function syncPull(){
 if(!signedIn()) return;
+keyPull();
 const F = FB.F, ref = F.doc(FB.db, 'users', FB.user.uid, 'lib', 'main');
 let cloud; try{ const snap = await F.getDoc(ref); cloud = snap.exists() ? snap.data() : null; }catch(e){ return; }
 if(!cloud) return syncPush(true);
@@ -1866,7 +1904,7 @@ function settingsHTML(){
 const o = (k, t, sub) => `<button class="opt" data-st="${k}"><span class="ph cover">${NOTE}</span><span><b>${t}</b>${sub ? `<br><span>${sub}</span>` : ''}</span><span></span></button>`;
 return connHTML() + '<h2>Configurações</h2><div class="sets">'
 + (gOn() ? o('gsel', 'Escolher playlists do YouTube', 'O que aparece na sua biblioteca') : '')
-+ themeHTML() + o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>' + persHTML();
++ themeHTML() + o('key', 'Chave do YouTube', store.get('ytkey') ? 'Usando a sua chave ✓' : keyGate() ? 'Configure para continuar buscando' : 'Sua própria cota de buscas') + '</div>' + persHTML();
 }
 function bindSettings(){
 bindPers();
