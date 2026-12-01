@@ -323,7 +323,8 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .btn.danger{background:#e5484d;color:#fff}.rvdel{margin-left:auto;font-size:12px;color:#ff8a7a;padding:2px 8px;border-radius:999px}.rvdel:hover{background:#ff8a7a22}
 .jadd{margin:4px 0 22px;max-width:720px}.jsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:10px;background:var(--panel);color:var(--mute);margin-bottom:8px}.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.jsearch:focus-within{outline:2px solid var(--acc)}
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 4px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
-.jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
+.jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.jampill.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:.95}
+.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
 .jk{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}.jcard .jnow{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px;margin:8px 0 14px}.jnow img{width:52px;height:52px;border-radius:6px;object-fit:cover}.jnow span{display:flex;flex-direction:column;min-width:0}.jnow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jnow span span{color:var(--mute);font-size:13px}
 .jhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}.jhead h1{margin:0 0 14px}.jhead .acts{flex-wrap:wrap;gap:10px}
 .jmem{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 26px}.jm{display:flex;flex-direction:column;align-items:center;gap:3px;width:104px;padding:14px 6px;border-radius:14px;background:var(--panel);text-align:center}.jm b{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jm small{font-size:11px;color:var(--mute)}
@@ -2802,11 +2803,24 @@ const jAv = m => m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referre
 function jamPill(){
 let p = $('jamPill');
 if(!jamOn()){ if(p) p.remove(); $('jamBtn')?.classList.remove('on'); return; }
-if(!p){ p = document.createElement('button'); p.id = 'jamPill'; p.className = 'jampill'; document.body.appendChild(p); p.onclick = () => { if(J.blocked){ J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); } else go('jam'); }; }
+if(!p){ p = document.createElement('button'); p.id = 'jamPill'; p.className = 'jampill'; document.body.appendChild(p); pillDrag(p); p.onclick = () => { if(p._moved){ p._moved = false; return; } if(J.blocked){ J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); } else go('jam'); }; }
 const n = Object.values(J.d.members || {}).filter(jOnline).length;
 p.classList.toggle('tap', J.blocked);
 p.innerHTML = J.blocked ? '<i></i>Toque para ouvir a jam' : `<i></i>Jam · ${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
 $('jamBtn')?.classList.add('on');
+}
+/* o botão da jam pode ser arrastado pela tela; a posição fica salva neste aparelho */
+function pillDrag(p){
+const K = 'jampos';
+const place = (x, y) => { const w = p.offsetWidth, h = p.offsetHeight; x = Math.min(Math.max(6, x), innerWidth - w - 6); y = Math.min(Math.max(6, y), innerHeight - h - 6); p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.bottom = 'auto'; p.style.transform = 'none'; p.classList.add('moved'); };
+try{ const sv = JSON.parse(store.get(K) || 'null'); if(sv) requestAnimationFrame(() => place(sv.x * innerWidth, sv.y * innerHeight)); }catch{}
+let st = null;
+p.addEventListener('pointerdown', e => { const r = p.getBoundingClientRect(); st = { x0:e.clientX, y0:e.clientY, dx:e.clientX - r.left, dy:e.clientY - r.top, id:e.pointerId, go:false }; try{ p.setPointerCapture(e.pointerId); }catch{} });
+p.addEventListener('pointermove', e => { if(!st || e.pointerId !== st.id) return; if(!st.go && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 8) return; if(!st.go){ st.go = true; p.classList.add('drag'); } e.preventDefault(); place(e.clientX - st.dx, e.clientY - st.dy); });
+const end = e => { if(!st || e.pointerId !== st.id) return; if(st.go){ p._moved = true; setTimeout(() => { p._moved = false; }, 400); const r = p.getBoundingClientRect(); store.set(K, JSON.stringify({ x:r.left / innerWidth, y:r.top / innerHeight })); } p.classList.remove('drag'); st = null; };
+p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
+p.addEventListener('dblclick', () => { store.set(K, null); p.removeAttribute('style'); p.classList.remove('moved'); toast('Botão da jam voltou para o lugar'); });
+addEventListener('resize', () => { if(p.classList.contains('moved')){ const r = p.getBoundingClientRect(); place(r.left, r.top); } });
 }
 function jamPaint(){ jamPill(); if(S.view === 'jam') viewJam(); }
 /* adicionar músicas pela própria sala */
