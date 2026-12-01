@@ -728,13 +728,38 @@ function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().to
 function addToPl(pid, it){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name); p.items.push(it); savePls(l); toast('Adicionado a ' + p.name); }
 function rmFromPl(pid, vid){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; p.items = p.items.filter(x => x.id !== vid); savePls(l); toast('Removido de ' + p.name); }
 const cov = (p, cls='') => { const u = p.cover || p.items[0]?.thumb; return u ? `<img src="${esc(u)}" alt="" class="${cls}">` : `<span class="ph cover ${cls}">${NOTE}</span>`; };
-function setCover(pid, url){ const l = pls(); const x = l.find(y => y.id === pid); if(!x) return; if(url) x.cover = url; else delete x.cover; try{ savePls(l); }catch{ return toast('Imagem grande demais, tente outra'); } closeModal(); toast(url ? 'Capa atualizada' : 'Capa removida'); if(S.cur === 'pl:' + pid) open('pl', pid); }
+function setCover(pid, url){ const l = pls(); const x = l.find(y => y.id === pid); if(!x) return; if(url) x.cover = url; else delete x.cover; savePls(l); if(url && pls().find(y => y.id === pid)?.cover !== url){ closeModal(); return toast('Sem espaço para salvar essa imagem no aparelho'); } closeModal(); toast(url ? 'Capa atualizada' : 'Capa removida'); if(S.cur === 'pl:' + pid) open('pl', pid); }
 function pickCoverFile(pid){
-const inp = Object.assign(document.createElement('input'), { type:'file', accept:'image/*' });
-inp.onchange = () => { const f = inp.files[0]; if(!f) return; const im = new Image(); const url = URL.createObjectURL(f);
-im.onload = () => { const n = 400, c = document.createElement('canvas'); c.width = c.height = n; const k = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, n, n); URL.revokeObjectURL(url); setCover(pid, c.toDataURL('image/jpeg', 0.82)); };
-im.onerror = () => toast('Não consegui abrir essa imagem'); im.src = url; };
+document.getElementById('cvInp')?.remove();
+/* o input fica na página: no iPhone, um input solto às vezes não avisa quando a foto é escolhida */
+const inp = Object.assign(document.createElement('input'), { type:'file', accept:'image/*', id:'cvInp' });
+inp.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+document.body.appendChild(inp);
+let done = false;
+const go = async () => {
+const f = inp.files && inp.files[0]; if(!f || done) return; done = true;
+toast('Carregando imagem…');
+try{ setCover(pid, await coverData(f)); }
+catch(e){ console.warn('capa', e); toast('Não consegui abrir essa imagem. Tente outra (JPG ou PNG).'); }
+inp.remove();
+};
+inp.addEventListener('change', go); inp.addEventListener('input', go);
 inp.click();
+}
+async function coverData(f){
+const n = 400, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+let src, w, h, close = () => {};
+try{ src = await createImageBitmap(f); w = src.width; h = src.height; close = () => src.close?.(); }
+catch{
+const url = URL.createObjectURL(f);
+src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+w = src.naturalWidth; h = src.naturalHeight; close = () => URL.revokeObjectURL(url);
+}
+if(!w || !h) throw new Error('imagem vazia');
+const k = Math.min(w, h); g.drawImage(src, (w - k) / 2, (h - k) / 2, k, k, 0, 0, n, n); close();
+const d = c.toDataURL('image/jpeg', 0.8);
+if(d.length < 1000) throw new Error('falhou');
+return d;
 }
 function coverModal(p){
 const th = [...new Map(p.items.filter(x => x.thumb).map(x => [x.thumb, x])).values()].slice(0, 24);
@@ -1507,7 +1532,7 @@ let ns = cs, np = cp, ng = cloud.gshow ?? null;
 if(merge){
 const ls = ytSaved(), lp = pls();
 ns = [...cs, ...ls.filter(x => !cs.some(y => y.id === x.id))];
-np = cp.map(c => { const l = lp.find(q => q.id === c.id); return l ? { ...c, cover:c.cover || l.cover, items:[...c.items, ...l.items.filter(x => !c.items.some(y => y.id === x.id))] } : c; }).concat(lp.filter(l => !cp.some(c => c.id === l.id)));
+np = cp.map(c => { const l = lp.find(q => q.id === c.id); return l ? { ...c, cover:l.cover || c.cover, items:[...c.items, ...l.items.filter(x => !c.items.some(y => y.id === x.id))] } : c; }).concat(lp.filter(l => !cp.some(c => c.id === l.id)));
 ng = cloud.gshow ?? store.get('gshow');
 }
 SY.applying = true; store.set('ytsaved', JSON.stringify(ns)); store.set('pls', JSON.stringify(np)); store.set('gshow', ng); SY.applying = false;
