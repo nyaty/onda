@@ -1376,8 +1376,10 @@ try{ await api('/me/player', { method:'PUT', body:{ device_ids:[b.dataset.dev], 
 }
 /* ---------- Perfil ---------- */
 function renderAvatar(){
-const gm = gMe(), fu = signedIn() ? FB.user : null; const im = fu?.photoURL || S.me?.images?.[0]?.url || gm?.img;
-$('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-referrer">` : esc((fu?.displayName || S.me?.display_name || gm?.name || '♪').trim().charAt(0).toUpperCase());
+const fu = signedIn() ? FB.user : null;
+if(!fu){ $('avBtn').innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-label="Sem perfil"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>'; return; }
+const im = fu.photoURL;
+$('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-referrer">` : esc((fu.displayName || 'V').trim().charAt(0).toUpperCase());
 }
 function avMenu(){
 const m = $('avMenu');
