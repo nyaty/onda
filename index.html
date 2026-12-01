@@ -2677,21 +2677,40 @@ if(J.spSig !== sig){
 J.spSig = sig;
 try{
 if(J.loaded !== key){ J.loaded = key; statPlay(it); if(d.playing) await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); else { await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); await jamSpCmd('pause'); } }
-else if(d.playing){ await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(jPos(J.d || d) * 1000)) }); }
+else if(d.playing){
+/* voltou do pause ou alguém mudou o ponto: só continua; pula de ponto só se estiver longe (evita recomeçar a música) */
+let pb = null; try{ pb = await api('/me/player'); }catch{}
+const want2 = jPos(J.d || d) * 1000, far = !pb?.item || Math.abs((pb.progress_ms || 0) - want2) > 2500;
+if(!pb?.is_playing) await jamSpCmd('play');
+if(far) await jamSpCmd('seek?position_ms=' + Math.max(0, Math.round(jPos(J.d || d) * 1000)));
+}
 else await jamSpCmd('pause');
 }catch(e){ return jamSpFail(e); }
 setTimeout(poll, 900); jamPill(); return;
 }
-/* a cada 4 s: confere se o Spotify desta pessoa está no ponto certo */
-if(!soft || Date.now() - J.lt < 8000) return;
-const pb = S.pb; if(!pb?.item) return;
-if(pb.item.id !== it.sp){ J.spSig = ''; J.loaded = null; return jamSpApply(d, it, jPos(d), false); }
-const pos = (pb.progress_ms || 0) + (pb.is_playing ? Date.now() - (S.pbAt || Date.now()) : 0);
+/* a cada 4 s: confere se o Spotify desta pessoa está no ponto certo.
+Só corrige quando o problema aparece em duas conferências seguidas, e no máximo uma correção a cada 30 s (cada correção dá um cortezinho) */
+if(!soft || Date.now() - J.lt < 8000 || J.spBusy) return;
+J.spBusy = true;
 try{
-if(d.playing && !pb.is_playing) await jamSpCmd('play');
-else if(!d.playing && pb.is_playing) await jamSpCmd('pause');
-else if(d.playing && Math.abs(pos - want * 1000) > 3000) await jamSpCmd('seek?position_ms=' + Math.max(0, Math.round(jPos(d) * 1000)));
-}catch{}
+const t0 = Date.now(), pb = await api('/me/player'), lat = (Date.now() - t0) / 2;
+if(!pb?.item){ J.spBad = 0; return; }
+S.pb = pb; S.pbAt = Date.now();
+const same = pb.item.id === it.sp || pb.item.linked_from?.id === it.sp || (sim(pb.item.name || '', it.title || '') > .8);
+const pos = (pb.progress_ms || 0) + (pb.is_playing ? lat : 0), cur = jPos(J.d || d) * 1000;
+let fix = null;
+if(!same) fix = 'load';
+else if(d.playing && !pb.is_playing) fix = 'play';
+else if(!d.playing && pb.is_playing) fix = 'pause';
+else if(d.playing && Math.abs(pos - cur) > 5000 && Date.now() - (J.spFix || 0) > 30000) fix = 'seek';
+if(!fix || fix !== J.spLast){ J.spLast = fix; J.spBad = fix ? 1 : 0; return; }
+if(++J.spBad < 2) return;
+J.spBad = 0; J.spLast = null; J.spFix = Date.now();
+if(fix === 'load'){ J.spSig = ''; J.loaded = null; J.spBusy = false; return jamSpApply(J.d || d, it, jPos(J.d || d), false); }
+if(fix === 'play') await jamSpCmd('play');
+else if(fix === 'pause') await jamSpCmd('pause');
+else await jamSpCmd('seek?position_ms=' + Math.max(0, Math.round(jPos(J.d || d) * 1000)));
+}catch{}finally{ J.spBusy = false; }
 }
 function jamShare(){
 const url = jamLink(J.code), txt = 'Vem ouvir comigo no Onda 🎧';
