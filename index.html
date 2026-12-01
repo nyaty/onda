@@ -583,7 +583,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 <div class="modal hide" id="modal"></div>
 <script>
 {
-const SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-top-read user-read-recently-played';
+const SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-library-modify playlist-modify-public playlist-modify-private user-top-read user-read-recently-played';
 const REDIRECT = location.origin + location.pathname;
 const $ = id => document.getElementById(id);
 const YT_KEY_DEFAULT = 'AIzaSyCY9DL5HYJlIzuNbdiWrZkL2tuBFoFl-dI';
@@ -1489,8 +1489,10 @@ bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); 
 } else if(kind === 'playlist'){
 const p = await api('/playlists/' + id);
 const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
-main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(false) + trackRows(tr);
+const mine = !!(S.me?.id && p.owner?.id === S.me.id) || p.collaborative;
+main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(true) + (tr.length ? trackRows(tr) : `<div class="empty">${mine ? 'Playlist vazia.' : `Essa playlist é de ${esc(p.owner?.display_name || 'outra pessoa')}. Desde fevereiro de 2026 o Spotify só mostra para apps as músicas de playlists que são suas ou colaborativas. Dá para tocar mesmo assim no botão de play.`}</div>`);
 bindRows(main, tr, p.uri); spActs({ context_uri: p.uri }, tr);
+$('aMore').onclick = () => spPlMenu(p, mine);
 } else if(kind === 'album'){
 const a = await api('/albums/' + id);
 const tr = a.tracks.items.map(t => ({ ...t, album: { images: a.images } }));
@@ -2723,6 +2725,29 @@ todo.forEach(u => J.pf.set(u, null));
 if(signedIn()) await myProf();
 await Promise.all(todo.map(async u => { try{ const s = await FB.F.getDoc(profRef(u)); J.pf.set(u, s.exists()); }catch{ J.pf.set(u, false); } }));
 if(S.view === 'jam' && jamOn()) viewJam();
+}
+/* playlists do Spotify: editar (só as suas) e tirar da biblioteca */
+const spScopeErr = e => /scope|permission|forbidden|403/i.test(e?.message || '');
+function spReconnect(){ ask('Reconectar o Spotify?', 'Para editar playlists o Onda precisa de uma permissão nova do Spotify. Você entra de novo na sua conta e volta para cá.', 'Reconectar').then(ok => ok && login()); }
+function spPlMenu(p, mine){
+const b = modal(`<h3>${esc(p.name)}</h3>${mine ? '<button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Editar nome e descrição</b><span></span></button>' : `<p class="muted" style="margin:0 0 10px">Essa playlist é de ${esc(p.owner?.display_name || 'outra pessoa')}, então só o dono pode editar. Você pode tirá-la da sua biblioteca.</p>`}<button class="opt danger" data-a="rm"><span class="ph cover">${XI}</span><b>${mine ? 'Apagar playlist' : 'Tirar da minha biblioteca'}</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+const ed = b.querySelector('[data-a="ed"]');
+if(ed) ed.onclick = () => {
+modal(`<h3>Editar playlist</h3><p class="muted" style="margin:0 0 6px">Nome</p><input class="field" id="spN" maxlength="100" value="${esc(p.name)}"><p class="muted" style="margin:14px 0 6px">Descrição</p><input class="field" id="spD" maxlength="300" value="${esc(p.description ? new DOMParser().parseFromString(p.description, 'text/html').body.textContent : '')}"><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+$('mcancel').onclick = closeModal;
+$('mok').onclick = async () => { const name = $('spN').value.trim(); if(!name) return toast('Digite um nome');
+try{ await api('/playlists/' + p.id, { method:'PUT', body:{ name, description:$('spD').value.trim() } }); closeModal(); toast('Playlist atualizada'); const x = S.spPls.find(y => y.id === p.id); if(x) x.name = name; renderLib(); open('playlist', p.id); }
+catch(e){ closeModal(); spScopeErr(e) ? spReconnect() : toast('Não consegui salvar: ' + e.message); } };
+};
+b.querySelector('[data-a="rm"]').onclick = async () => {
+if(!await ask(mine ? `Apagar “${p.name}”?` : `Tirar “${p.name}” da biblioteca?`, mine ? 'No Spotify, apagar uma playlist sua é deixar de segui-la: ela some da sua biblioteca no Spotify e no Onda.' : 'Ela some da sua biblioteca no Spotify e no Onda. Dá para seguir de novo depois pelo Spotify.', mine ? 'Apagar' : 'Tirar', true)) return;
+try{
+try{ await api('/me/library?uris=' + encodeURIComponent(p.uri), { method:'DELETE' }); }
+catch(e1){ await api('/playlists/' + p.id + '/followers', { method:'DELETE' }); }
+S.spPls = S.spPls.filter(x => x.id !== p.id); renderLib(); toast(mine ? 'Playlist apagada' : 'Tirada da biblioteca'); go('library');
+}catch(e){ spScopeErr(e) ? spReconnect() : toast('Não consegui: ' + e.message); }
+};
 }
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
