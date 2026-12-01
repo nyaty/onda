@@ -410,7 +410,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .gen{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gtile{font-size:18px;aspect-ratio:auto;height:96px}.gtile i{font-size:72px}
 .hero{align-items:center;text-align:center}.hero .hc{width:min(62vw,260px);margin:0 auto}.hero>div{align-self:stretch;text-align:left}.hero h1{font-size:30px}
 .bar{position:relative;margin:0 8px 6px;border-radius:10px;background:#2b2733;padding:8px 8px 10px;grid-template-columns:minmax(0,1fr) auto}
-.app:not(.ytbig) .bar .right,.app:not(.ytbig) #next{display:none}
+.app:not(.ytbig) .bar .right{display:none}
 .mprog{position:absolute;left:10px;right:10px;bottom:0;height:2px;order:9}
 .tabs{background:linear-gradient(180deg,#05040700,var(--base) 30%);border-top:0;padding-top:4px}
 .tabs .nav{font-size:11px}.tabs .nav.on{color:var(--ink)}.tabs .nav svg{width:26px;height:26px}
@@ -440,6 +440,20 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .app.ytbig .ctl .sm,.app.ytbig #next,.app.ytbig #prev{color:var(--ink)}
 .app.ytbig .ctl .sm.on{color:var(--acc)}
 .app.ytbig .play{background:var(--ink)}
+.app:not(.ytbig) .btns{gap:0}.app:not(.ytbig) #next{width:44px;height:44px;color:var(--ink)}.app:not(.ytbig) #next svg{width:24px;height:24px}
+.app:not(.ytbig) .play{width:44px;height:44px}
+.app.ytbig .bar{grid-template-columns:minmax(0,1fr);grid-template-areas:"np" "ctl" "right";row-gap:12px;padding:6px 22px calc(12px + env(safe-area-inset-bottom))}
+.app.ytbig .np{display:flex;width:100%;justify-self:stretch;gap:12px}.app.ytbig .np .t{flex:1;min-width:0}
+.app.ytbig .np .t b{font-size:22px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.app.ytbig .np .t span{font-size:15px;margin-top:2px}.app.ytbig .np .heart{width:44px;height:44px;flex:none}.app.ytbig .np .heart svg{width:26px;height:26px}
+.app.ytbig .ctl{width:100%;gap:4px}.app.ytbig .ctl .prog{order:1;gap:0;flex-wrap:wrap;justify-content:space-between}.app.ytbig .prog input{order:-1;width:100%;flex:none;margin:0 0 4px}
+.app.ytbig .btns{order:2;width:100%;justify-content:space-between;gap:0}.app.ytbig .btns .ic{width:52px;height:52px}.app.ytbig .btns .ic svg{width:28px;height:28px}.app.ytbig .btns .sm svg{width:24px;height:24px}
+.app.ytbig .play{width:72px!important;height:72px!important}.app.ytbig .play svg{width:34px!important;height:34px!important}
+.app.ytbig .right{display:flex;justify-content:space-around;width:100%;padding-top:10px;border-top:1px solid #ffffff14}
+.app.ytbig .right .ic{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;height:auto;padding:4px 0;color:var(--mute);border-radius:10px}.app.ytbig .right .ic::after{content:attr(data-l);font-size:11px;font-weight:600}.app.ytbig .right .ic.on,.app.ytbig .right .tmb.on{color:var(--acc)}
+.app.ytbig .right .tmb[data-left]:not([data-left=""])::after{content:attr(data-l) " · " attr(data-left);position:static;background:none;color:inherit;font-size:11px;padding:0;line-height:normal}
+.app.ytbig .right #devBtn,.app.ytbig .right .volb{display:none!important}
+.yt.big .yth{cursor:grab}
 }
 @media(min-width:761px){.mprog{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -500,9 +514,9 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 <div class="prog"><span id="pos">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição"><span id="dur">0:00</span></div>
 </div>
 <div class="right">
-<button class="ic tmb" id="optBtn" aria-label="Timer e velocidade" title="Timer e velocidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
-<button class="ic" id="jamBtn" aria-label="Ouvir junto (Jam)" title="Ouvir junto (Jam)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg></button>
-<button class="ic" id="lyBtn" aria-label="Letra" title="Letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button class="ic tmb" id="optBtn" data-l="Timer" aria-label="Timer e velocidade" title="Timer e velocidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
+<button class="ic" id="jamBtn" data-l="Jam" aria-label="Ouvir junto (Jam)" title="Ouvir junto (Jam)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg></button>
+<button class="ic" id="lyBtn" data-l="Letra" aria-label="Letra" title="Letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button class="ic" id="devBtn" aria-label="Dispositivos" title="Dispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="12" height="16" rx="2"/><circle cx="9" cy="14" r="2.5"/><path d="M18 8v8M21 6v12"/></svg></button>
 <button class="ic volb" id="volBtn" aria-label="Silenciar" title="Silenciar"></button>
 <input type="range" class="vol" id="vol" min="0" max="100" value="70" aria-label="Volume">
@@ -2576,8 +2590,18 @@ const dur = S.pb?.item?.duration_ms || 0; ctl('seek?position_ms=' + Math.round(e
 });
 $('vol').addEventListener('input', e => setVol(Number(e.target.value)));
 $('volBtn').addEventListener('click', () => { const v = Number($('vol').value); if(v > 0){ S.lastVol = v; setVol(0); } else setVol(S.lastVol || 70); });
-$('lyBtn').addEventListener('click', toggleLyrics);
-$('jamBtn').addEventListener('click', () => go('jam'));
+$('lyBtn').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); toggleLyrics(); });
+$('jamBtn').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); go('jam'); });
+/* gestos no celular: arrastar o mini player para os lados troca de música; para cima abre o player; para baixo fecha */
+(() => {
+const sw = (el, fn) => { let x0 = null, y0 = 0, t0 = 0; el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive:true }); el.addEventListener('touchend', e => { if(x0 == null || !isPhone()) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if(Date.now() - t0 < 700) fn(dx, dy); }, { passive:true }); };
+sw($('np'), (dx, dy) => {
+const big = $('app').classList.contains('ytbig');
+if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? $('next') : $('prev')).click();
+else if(!big && dy < -40 && Math.abs(dy) > Math.abs(dx) && S.src === 'youtube') ytView(true);
+});
+sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) > Math.abs(dx)) ytView(false); });
+})();
 $('optBtn').addEventListener('click', playerOpts);
 setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); }, 60000); addEventListener('pagehide', hPush); document.addEventListener('visibilitychange', () => { if(document.hidden) hPush(); });
 if(ytOnly) $('devBtn').classList.add('hide');
