@@ -267,6 +267,20 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 @media(hover:none){.hcw .hce{opacity:1;inset:auto 8px 8px auto;padding:6px 10px;border-radius:999px;font-size:12px}}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:40vh;overflow:auto}
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
+.rban{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;max-width:720px;margin:4px 0 18px;padding:16px 18px;border-radius:14px;background:linear-gradient(120deg,var(--acc),color-mix(in srgb,var(--acc) 30%,#1c1a22));color:#150c08;text-align:left}.rban .jk{color:#150c08;opacity:.75}.rban b{font-size:20px;line-height:1.2}.rban.off{background:var(--panel);color:var(--ink)}.rban.off .jk{color:var(--acc);opacity:1}.rban.off span:last-child{color:var(--mute);font-size:14px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 8px}.sbig{grid-column:span 2;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 45%,#26232e),#1c1a22);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}.sbig span{font-size:14px}.sbig b{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em;line-height:1.1}.sbig em{font-style:normal;font-size:13px;margin-top:4px}.sbig em.up{color:#7ee2a0}.sbig em.dn{color:#ff9a8a}
+.srow .t{position:relative}.sbar{display:block;height:3px;border-radius:2px;background:var(--acc);margin-top:5px;opacity:.8}.sav{display:grid!important;place-items:center;font-weight:700;border-radius:50%!important;background:var(--panel2)}
+.mixes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}.mix{aspect-ratio:1;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:#fff;box-shadow:inset 0 -60px 60px -30px #0006}.mix b{font-size:18px;line-height:1.1}.mix span{font-size:12px;opacity:.9;margin-top:4px}
+.mixc{display:grid!important;place-items:end start;padding:14px;color:#fff}.mixc b{font-size:22px;line-height:1.1}
+.steaser{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;max-width:720px;margin:10px 0 8px;padding:14px 18px;border-radius:14px;background:var(--panel);text-align:left}.steaser b{font-size:18px}.steaser span:last-child{color:var(--mute);font-size:14px}
+.retro{position:fixed;inset:0;z-index:80;background:#050407;display:flex;flex-direction:column;cursor:pointer;user-select:none}.rprog{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 0}.rprog i{flex:1;height:3px;border-radius:2px;background:#fff3}.rprog i.done,.rprog i.cur{background:#fff}
+.rx{position:absolute;right:14px;top:calc(18px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;background:#0006;color:#fff;font-size:18px;z-index:2}
+.rs{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:32px clamp(24px,8vw,120px);color:#fff;animation:rin .45s ease}.rs h1{font-size:clamp(34px,7vw,72px);line-height:1.05;margin:0;letter-spacing:-.02em}.rs h1.big{font-size:clamp(70px,16vw,170px)}.rs p{font-size:clamp(17px,2.4vw,24px);margin:0;opacity:.9;max-width:640px}
+.rs.c1{background:radial-gradient(circle at 20% 20%,var(--acc),#1c1a22 70%)}.rs.c2{background:linear-gradient(160deg,#ff6b4a,#7a1d4a)}.rs.c3{background:linear-gradient(160deg,#3b82f6,#111a3d)}.rs.c4{background:linear-gradient(160deg,#16a34a,#0b2e19)}.rs.c5{background:linear-gradient(160deg,#a855f7,#2a0f45)}.rs.c6{background:linear-gradient(160deg,#f59e0b,#4a1d05)}
+.rimg{width:min(60vw,300px);aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 20px 50px #0008}
+.rlist{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:12px;counter-reset:r;width:100%;max-width:560px}.rlist li{display:flex;align-items:center;gap:14px;counter-increment:r}.rlist li::before{content:counter(r);font-size:28px;font-weight:800;width:30px}.rlist img{width:60px;height:60px;border-radius:8px;object-fit:cover}.rlist span{display:flex;flex-direction:column;min-width:0}.rlist b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlist small{opacity:.8}.rlist.small{counter-reset:r 1}
+@keyframes rin{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:760px){.sbig{grid-column:1/-1}.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vcard{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:720px;margin:0 0 20px;padding:18px 20px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 38%,#1c1a22),#1c1a22 75%);overflow:hidden;cursor:pointer}
 .vt{display:flex;flex-direction:column;min-width:0;gap:2px}.vt b{font-size:clamp(18px,2.4vw,24px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vt>span:not(.jk){color:var(--mute);font-size:14px}
 .vpp{margin-top:12px;width:46px;height:46px;border-radius:50%;background:var(--acc);color:#140b07;display:grid;place-items:center}.vpp svg{width:22px;height:22px}
@@ -1259,9 +1273,10 @@ async function viewHome(){
 const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
 const fn = firstName(), name = fn ? ', ' + esc(fn) : '';
 const saved = ytSaved().slice(0, 10), un = unheard();
-main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
+main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
 bindOpen(main); bindKeyForm(viewHome); bindNowCard();
 main.querySelectorAll('[data-un]').forEach(b => b.onclick = () => ytPlay(un, Number(b.dataset.un)));
+if($('stTe')) $('stTe').onclick = () => go('stats');
 const sv = $('svL');
 sv.innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Busque músicas lá em cima e toque no coração para salvar aqui.</div>';
 if(saved.length) bindYtRows(sv, saved);
@@ -1330,6 +1345,7 @@ document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.remove('on'))
 if($('yt').classList.contains('big')) ytView(false);
 loading(); main.scrollTop = 0;
 try{
+if(kind === 'mix'){ await viewMix(id); return; }
 if(kind === 'ytliked' || kind === 'ytpl'){
 const ck = 'gc_' + kind + (id || ''), key = kind + ':' + (id || '');
 let title = 'Curtidos no YouTube';
@@ -1426,7 +1442,7 @@ document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', 
 $('homeBtn').classList.toggle('on', v === 'home');
 if($('yt').classList.contains('big')) ytView(false);
 main.scrollTop = 0;
-({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam })[v]();
+({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam, stats: () => viewStats() })[v]();
 }
 /* ---------- Dispositivos ---------- */
 async function showDevices(){
@@ -1451,10 +1467,10 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-const jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
+const jb = `<button data-m="stats">Estatísticas</button><button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
 m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b><button data-m="prof">Meu perfil</button>` + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), jam: () => go('jam'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), jam: () => go('jam'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
 /* ---------- Conta (Firebase): perfil, sincronização e estatísticas ---------- */
 const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
@@ -1776,7 +1792,7 @@ $('mcancel').onclick = closeModal;
 m.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { setTimer(b.dataset.tm === 'eot' ? 'eot' : Number(b.dataset.tm)); closeModal(); });
 m.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { PO.rate = Number(b.dataset.rt); store.set('rate', PO.rate === 1 ? null : String(PO.rate)); poApplyRate(); toast('Velocidade ' + String(PO.rate).replace('.', ',') + 'x'); closeModal(); });
 }
-window.ONDA = { HS, PO, TH, hTick:() => hTick(), hAll:() => hAll() };
+window.ONDA = { HS, PO, TH, hTick:() => hTick(), hAll:() => hAll(), openRetro:() => openRetro(), mixItems:k => mixItems(k) };
 const TMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
 /* ---------- Início ---------- */
 function firstName(){ const n = (signedIn() && FB.user.displayName) || S.me?.display_name || gMe()?.name || ''; return String(n).trim().split(' ')[0]; }
@@ -1798,6 +1814,155 @@ const seen = everPlayed(), pool = [...ytSaved(), ...pls().flatMap(p => p.items)]
 const m = new Map(); pool.forEach(x => { if(x?.id && !seen.has(x.id) && !m.has(x.id)) m.set(x.id, x); });
 const seed = Number(today().replace(/-/g, '')); const arr = [...m.values()];
 return arr.map((x, i) => [((i + 1) * 9301 + seed * 49297) % 233280, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 12);
+}
+/* ---------- Estatísticas ---------- */
+const fmtH = s => { s = Math.round(s || 0); const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min` : s ? '<1 min' : '0 min'; };
+const dAgo = n => { const d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
+const dBr = k => { const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; };
+const PER = { d:['Hoje', 0, 1], w:['Semana', 6, 7], m:['Mês', 29, 30], y:['Ano', 0, 0], a:['Sempre', 0, 0] };
+function hRange(per){
+const t = today();
+if(per === 'y') return [t.slice(0, 4) + '-01-01', t, String(Number(t.slice(0, 4)) - 1) + '-01-01', String(Number(t.slice(0, 4)) - 1) + t.slice(4)];
+if(per === 'a') return ['0000', t, null, null];
+const [, back, len] = PER[per]; return [dAgo(back), t, dAgo(back + len), dAgo(back + 1)];
+}
+function hAgg(H, from, to){
+const A = { s:0, p:0, h:Array(24).fill(0), t:{}, n:{}, art:{}, days:{}, active:0 };
+for(const [k, D] of Object.entries(H.days)){
+if(k < from || k > to) continue;
+A.s += D.s || 0; A.p += D.p || 0; A.days[k] = D.s || 0; if((D.s || 0) > 60) A.active++;
+(D.h || []).forEach((v, i) => A.h[i] += v || 0);
+for(const [id, v] of Object.entries(D.t || {})){ A.t[id] = (A.t[id] || 0) + v; const a = H.meta[id]?.[1] || '—'; A.art[a] = (A.art[a] || 0) + v; }
+for(const [id, v] of Object.entries(D.n || {})) A.n[id] = (A.n[id] || 0) + v;
+}
+return A;
+}
+const topOf = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+function hItem(H, id){
+const [title, channel, thumb] = H.meta[id] || ['Música', '', ''];
+return id.startsWith('s:') ? { sp:id.slice(2), id:spMap()[id.slice(2)] || '', title, channel, thumb } : { id, title, channel, thumb };
+}
+function retroYear(){ const t = today(), m = Number(t.slice(5, 7)), y = Number(t.slice(0, 4)); return m === 12 ? y : m === 1 ? y - 1 : 0; }
+async function viewStats(per){
+setTop('page'); S.view = 'stats'; per = per || S.statPer || 'w'; S.statPer = per;
+main.innerHTML = '<div class="empty">Carregando suas estatísticas…</div>';
+const H = await hAll(); if(S.view !== 'stats') return;
+const [from, to, pf, pt] = hRange(per), A = hAgg(H, from, to), P = pf ? hAgg(H, pf, pt) : null;
+const nDays = per === 'd' ? 1 : per === 'a' || per === 'y' ? Math.max(1, Object.keys(A.days).length) : PER[per][2];
+const diff = P && P.s > 60 ? Math.round((A.s - P.s) / P.s * 100) : null;
+const ry = retroYear(), y = today().slice(0, 4);
+const banner = ry ? `<button class="rban" id="rGo"><span class="jk">Retrospectiva</span><b>Sua Retrospectiva ${ry} chegou</b><span>Veja suas músicas e artistas do ano →</span></button>` : `<div class="rban off"><span class="jk">Retrospectiva</span><b>Sua Retrospectiva ${y} chega em 1º de dezembro</b><span>Continue ouvindo: tudo que tocar até lá entra no resumo do ano.</span></div>`;
+let bars = [];
+if(per === 'y' || per === 'a'){
+const months = {}; Object.entries(A.days).forEach(([k, v]) => { const mk = k.slice(0, 7); months[mk] = (months[mk] || 0) + v; });
+const keys = Object.keys(months).sort().slice(-12); bars = keys.map(k => [k, months[k], ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][Number(k.slice(5)) - 1]]);
+} else if(per !== 'd'){ for(let i = PER[per][1]; i >= 0; i--){ const k = dAgo(i); bars.push([k, A.days[k] || 0, per === 'w' ? ['dom','seg','ter','qua','qui','sex','sáb'][new Date(k + 'T12:00:00').getDay()] : (i % 5 === 0 ? k.slice(8) : '')]); } }
+const mx = Math.max(1, ...bars.map(b => b[1]));
+const mxh = Math.max(1, ...A.h), peak = A.h.indexOf(Math.max(...A.h));
+const tops = topOf(A.t, 10), arts = topOf(A.art, 10), mt = tops[0]?.[1] || 1, ma = arts[0]?.[1] || 1;
+main.innerHTML = `<h1 class="vtitle" style="margin-bottom:4px">Estatísticas</h1><p class="hsub" style="margin:0 0 14px">Desde ${dBr(H.first)} · conta só o que você ouviu no Onda${signedIn() ? ', somando todos os seus aparelhos' : ' neste aparelho'}</p>
+<div class="chips">${Object.entries(PER).map(([k, v]) => `<button class="chip ${k === per ? 'on' : ''}" data-per="${k}">${v[0]}</button>`).join('')}</div>${banner}
+<div class="sgrid"><div class="sbig"><span>Tempo ouvido</span><b>${fmtH(A.s)}</b>${diff != null ? `<em class="${diff >= 0 ? 'up' : 'dn'}">${diff >= 0 ? '+' : ''}${diff}% vs período anterior</em>` : ''}</div>
+<div class="kc"><b>${A.p}</b><span>músicas tocadas</span></div><div class="kc"><b>${fmtH(A.s / nDays)}</b><span>média por dia</span></div><div class="kc"><b>${A.active}</b><span>dias ouvindo</span></div><div class="kc"><b>${Object.keys(A.t).length}</b><span>músicas diferentes</span></div><div class="kc"><b>${Object.keys(A.art).length}</b><span>artistas diferentes</span></div></div>
+${bars.length ? `<h2>Tempo por ${per === 'y' || per === 'a' ? 'mês' : 'dia'}</h2><div class="chart">${bars.map(([k, v, l]) => `<div class="cb" title="${k.length > 7 ? dBr(k) : l}: ${fmtH(v)}"><em style="height:${v / mx * 100}%;left:12%;right:12%"></em><small>${l}</small></div>`).join('')}</div>` : ''}
+<h2>Seu ritmo</h2><p class="hsub">${A.s ? `Você ouve mais por volta das <b>${peak}h</b>` : 'Ainda sem dados nesse período'}</p><div class="chart hrs">${A.h.map((v, i) => `<div class="cb" title="${i}h: ${fmtH(v)}"><i style="height:${v / mxh * 100}%"></i><small>${i % 3 ? '' : i}</small></div>`).join('')}</div>
+<h2>Músicas mais ouvidas</h2>${tops.length ? '<div class="list">' + tops.map(([id, v], i) => { const it = hItem(H, id); return `<div class="row srow" data-tk="${i}" role="button" tabindex="0"><span class="n">${i + 1}</span>${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(it.title)}</b><span>${esc(it.channel)} · ${A.n[id] || 0}x</span><i class="sbar" style="width:${v / mt * 100}%"></i></span><span class="d">${fmtH(v)}</span></div>`; }).join('') + '</div>' : '<div class="empty">Toque umas músicas que elas aparecem aqui.</div>'}
+<h2>Artistas mais ouvidos</h2>${arts.length ? '<div class="list">' + arts.map(([a, v], i) => `<div class="row srow"><span class="n">${i + 1}</span><span class="ph sav">${esc(a.charAt(0).toUpperCase())}</span><span class="t"><b>${esc(a)}</b><i class="sbar" style="width:${v / ma * 100}%"></i></span><span class="d">${fmtH(v)}</span></div>`).join('') + '</div>' : '<div class="empty">Sem artistas nesse período ainda.</div>'}`;
+main.querySelectorAll('[data-per]').forEach(b => b.onclick = () => viewStats(b.dataset.per));
+if($('rGo')) $('rGo').onclick = () => openRetro();
+const list = tops.map(([id]) => hItem(H, id));
+main.querySelectorAll('[data-tk]').forEach(r => r.onclick = () => ytPlay(list, Number(r.dataset.tk)));
+}
+/* ---------- Retrospectiva ---------- */
+async function openRetro(){
+const ry = retroYear(); if(!ry) return toast('A Retrospectiva chega em 1º de dezembro');
+const H = await hAll(), A = hAgg(H, ry + '-01-01', ry + '-12-31');
+if(A.s < 60) return toast('Ainda não tem música suficiente no Onda para montar sua Retrospectiva');
+const tops = topOf(A.t, 5).map(([id, v]) => ({ ...hItem(H, id), v, n:A.n[id] || 0 })), arts = topOf(A.art, 5);
+const peak = A.h.indexOf(Math.max(...A.h)), bestDay = topOf(A.days, 1)[0];
+const part = peak < 6 ? 'madrugada' : peak < 12 ? 'manhã' : peak < 18 ? 'tarde' : 'noite';
+const slides = [
+`<div class="rs c1"><span class="jk">Onda</span><h1>Sua Retrospectiva ${ry}</h1><p>Tudo que você ouviu no Onda${H.first > ry + '-01-01' ? ` desde ${dBr(H.first)}` : ' este ano'}. Toque para continuar.</p></div>`,
+`<div class="rs c2"><p>Você passou</p><h1 class="big">${Math.round(A.s / 60).toLocaleString('pt-BR')}</h1><p>minutos ouvindo música.<br>Isso dá ${fmtH(A.s)}${A.active > 1 ? `, em ${A.active} dias diferentes` : ''}.</p></div>`,
+tops[0] ? `<div class="rs c3"><p>Sua música do ano</p>${tops[0].thumb ? `<img class="rimg" src="${esc(tops[0].thumb)}" alt="">` : ''}<h1>${esc(tops[0].title)}</h1><p>${esc(tops[0].channel)} · ${tops[0].n} vezes · ${fmtH(tops[0].v)}</p></div>` : '',
+tops.length > 1 ? `<div class="rs c4"><p>Seu top ${tops.length}</p><ol class="rlist">${tops.map(t => `<li>${t.thumb ? `<img src="${esc(t.thumb)}" alt="">` : ''}<span><b>${esc(t.title)}</b><small>${esc(t.channel)}</small></span></li>`).join('')}</ol></div>` : '',
+arts[0] ? `<div class="rs c5"><p>Artista do ano</p><h1>${esc(arts[0][0])}</h1><p>${fmtH(arts[0][1])} juntos</p>${arts.length > 1 ? `<ol class="rlist small">${arts.slice(1).map(([a, v]) => `<li><span><b>${esc(a)}</b><small>${fmtH(v)}</small></span></li>`).join('')}</ol>` : ''}</div>` : '',
+`<div class="rs c6"><p>Você é da</p><h1>${part}</h1><p>Seu horário favorito é por volta das ${peak}h.${bestDay ? `<br>Seu dia mais intenso foi ${dBr(bestDay[0])}, com ${fmtH(bestDay[1])}.` : ''}</p></div>`,
+`<div class="rs c1"><h1>Valeu por ouvir com o Onda 🎧</h1><p>Mostra pros amigos:</p><button class="btn" id="rShare">Compartilhar imagem</button></div>`
+].filter(Boolean);
+let i = 0;
+const box = document.createElement('div'); box.className = 'retro'; document.body.appendChild(box);
+const paint = () => { box.innerHTML = `<div class="rprog">${slides.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('')}</div><button class="rx" aria-label="Fechar">✕</button>${slides[i]}`; box.querySelector('.rx').onclick = e => { e.stopPropagation(); box.remove(); }; const sh = box.querySelector('#rShare'); if(sh) sh.onclick = e => { e.stopPropagation(); retroShare(ry, A, tops, arts, part); }; };
+box.onclick = e => { if(e.target.closest('button')) return; const back = e.clientX < innerWidth * .3; i = Math.max(0, Math.min(slides.length - 1, i + (back ? -1 : 1))); paint(); };
+paint();
+}
+async function retroShare(ry, A, tops, arts, part){
+const W = 1080, Hh = 1920, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
+const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff6b4a';
+const gr = g.createLinearGradient(0, 0, W, Hh); gr.addColorStop(0, acc); gr.addColorStop(.55, '#1c1a22'); gr.addColorStop(1, '#050407'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+g.fillStyle = '#fff'; g.font = '700 54px Outfit, system-ui, sans-serif'; g.fillText('Minha Retrospectiva ' + ry, 80, 170);
+g.font = '600 40px Outfit, system-ui, sans-serif'; g.globalAlpha = .8; g.fillText('no Onda', 80, 230); g.globalAlpha = 1;
+g.font = '800 160px Outfit, system-ui, sans-serif'; g.fillText(Math.round(A.s / 60).toLocaleString('pt-BR'), 80, 470);
+g.font = '500 44px Outfit, system-ui, sans-serif'; g.fillText('minutos ouvindo música', 80, 540);
+const load = u => new Promise(r => { if(!u) return r(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = u; });
+g.font = '700 46px Outfit, system-ui, sans-serif'; g.fillText('Músicas mais ouvidas', 80, 680);
+let yy = 730;
+for(const [k, t] of tops.entries()){
+const im = await load(t.thumb); if(im){ const s = Math.min(im.width, im.height); g.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 80, yy, 130, 130); }
+g.fillStyle = '#fff'; g.font = '700 40px Outfit, system-ui, sans-serif'; g.fillText(`${k + 1}. ` + String(t.title).slice(0, 34), 240, yy + 58);
+g.globalAlpha = .75; g.font = '400 32px Outfit, system-ui, sans-serif'; g.fillText(String(t.channel).slice(0, 40), 240, yy + 105); g.globalAlpha = 1;
+yy += 160;
+}
+yy += 40; g.font = '700 46px Outfit, system-ui, sans-serif'; g.fillText('Artista do ano', 80, yy); g.font = '800 72px Outfit, system-ui, sans-serif'; g.fillText(String(arts[0]?.[0] || '—').slice(0, 24), 80, yy + 90);
+g.font = '600 40px Outfit, system-ui, sans-serif'; g.fillText('Ouço mais de ' + part, 80, yy + 180);
+g.globalAlpha = .7; g.font = '500 34px Outfit, system-ui, sans-serif'; g.fillText('nyaty.github.io/onda', 80, Hh - 90); g.globalAlpha = 1;
+const blob = await new Promise(r => c.toBlob(r, 'image/png')); const file = new File([blob], `retrospectiva-${ry}.png`, { type:'image/png' });
+if(navigator.canShare?.({ files:[file] })){ try{ await navigator.share({ files:[file], title:'Minha Retrospectiva ' + ry }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Imagem salva');
+}
+/* ---------- Mixes feitos pelo Onda ---------- */
+const MIX = {
+rand:['Aleatório', 'Tudo que você salvou, embaralhado', '#f5a524', '#c2410c'],
+fav:['Suas favoritas', 'O que você mais ouviu nos últimos 3 meses', '#ec4899', '#9d174d'],
+disc:['Descobertas', 'Em alta no Brasil que você ainda não ouviu', '#22c55e', '#166534'],
+news:['Novidades', 'Lançamentos dos artistas que você mais ouve', '#3b82f6', '#1e3a8a'],
+back:['Relembrar', 'Você ouvia muito e parou faz um tempo', '#a855f7', '#581c87']
+};
+const mixTile = k => `<button class="mix" data-open="mix" data-id="${k}" style="background:linear-gradient(135deg,${MIX[k][2]},${MIX[k][3]})"><b>${MIX[k][0]}</b><span>${MIX[k][1]}</span></button>`;
+function statTeaser(){ const H = hLoad(), A = hAgg(H, dAgo(6), today()); if(A.s < 60) return ''; const tp = topOf(A.t, 1)[0]; return `<button class="steaser" id="stTe"><span class="jk">Suas estatísticas</span><b>${fmtH(A.s)} ouvidos nos últimos 7 dias</b><span>${tp ? 'Mais tocada: ' + esc(H.meta[tp[0]]?.[0] || '') + ' · ' : ''}Ver tudo →</span></button>`; }
+function mixHome(){ const H = hLoad(), n = Object.keys(H.meta).length; return '<h2>Feitas para você</h2><div class="mixes">' + ['rand', ...(n >= 5 ? ['fav'] : []), 'disc', ...(n >= 3 ? ['news'] : []), ...(Object.keys(H.days).length > 30 ? ['back'] : [])].map(mixTile).join('') + '</div>'; }
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function mixItems(k){
+const H = await hAll(), seen = new Set(Object.keys(H.meta));
+if(k === 'rand'){ const m = new Map(); [...ytSaved(), ...pls().flatMap(p => p.items)].forEach(x => x?.id && m.set(x.id, x)); return shuffle([...m.values()]).slice(0, 100); }
+if(k === 'fav'){ const A = hAgg(H, dAgo(89), today()); return topOf(A.t, 30).map(([id]) => hItem(H, id)); }
+if(k === 'back'){ const old = hAgg(H, '0000', dAgo(31)), rec = hAgg(H, dAgo(30), today()); return topOf(old.t, 80).filter(([id]) => !rec.t[id]).slice(0, 30).map(([id]) => hItem(H, id)); }
+const ck = 'mix_' + k + '_' + today(); try{ const c = JSON.parse(sessionStorage.getItem(ck) || 'null'); if(c) return c; }catch{}
+let out = [];
+if(k === 'disc'){
+const p = new URLSearchParams({ part:'snippet,contentDetails,status', chart:'mostPopular', videoCategoryId:'10', regionCode:'BR', maxResults:'50', key:ytKey() });
+const j = await (await fetch('https://www.googleapis.com/youtube/v3/videos?' + p)).json();
+const saved = new Set(ytSaved().map(x => x.id));
+out = (j.items || []).filter(v => v.status?.embeddable !== false).map(vidItem).filter(v => !seen.has(v.id) && !saved.has(v.id)).slice(0, 40);
+}
+if(k === 'news'){
+const A = hAgg(H, dAgo(89), today()); const arts = topOf(A.art, 4).map(x => x[0]).filter(a => a && a !== '—');
+if(!arts.length) return [];
+const p = new URLSearchParams({ part:'snippet', type:'video', videoEmbeddable:'true', videoCategoryId:'10', order:'date', maxResults:'30', regionCode:'BR', q:arts.map(a => '"' + a + '"').join('|'), key:ytKey(), publishedAfter:new Date(Date.now() - 60 * 864e5).toISOString() });
+const j = await (await fetch('https://www.googleapis.com/youtube/v3/search?' + p)).json();
+const ids = (j.items || []).map(x => x.id?.videoId).filter(Boolean);
+if(ids.length){ const d = await (await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'snippet,contentDetails,status', id:ids.join(','), key:ytKey() }))).json(); out = (d.items || []).filter(v => v.status?.embeddable !== false).map(vidItem).filter(v => v.ms > 60000); }
+}
+try{ sessionStorage.setItem(ck, JSON.stringify(out)); }catch{}
+return out;
+}
+async function viewMix(k){
+const M = MIX[k]; if(!M) return;
+let items = []; try{ items = await mixItems(k); }catch(e){ console.warn('mix', e); }
+if(S.cur !== 'mix:' + k) return;
+const cover = `<span class="ph cover hc mixc" style="background:linear-gradient(135deg,${M[2]},${M[3]})"><b>${esc(M[0])}</b></span>`;
+main.innerHTML = hero('Feita pelo Onda', M[0], esc(M[1]) + ` · ${items.length} músicas`, cover) + acts(false) + (items.length ? ytRows(items) : `<div class="empty">${k === 'news' ? 'Não achei lançamentos recentes dos seus artistas.' : k === 'disc' ? 'Não deu pra carregar agora. Tente mais tarde.' : 'Ouça mais umas músicas que esse mix se monta sozinho.'}</div>`);
+ytActs(items); bindYtRows(main, items);
 }
 /* ---------- Jam: ouvir junto com amigos ---------- */
 const J = { code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
