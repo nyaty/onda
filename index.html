@@ -16,8 +16,11 @@
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-button{display:none;width:0;height:0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:40px}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3);background-clip:padding-box}::-webkit-scrollbar-thumb:active{background:var(--acc);background-clip:padding-box}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 *{box-sizing:border-box;min-width:0}
+@property --tint{syntax:'<color>';inherits:true;initial-value:#121117}
+@property --tint2{syntax:'<color>';inherits:true;initial-value:#050407}
+:root{transition:--tint .9s ease,--tint2 .9s ease}
 html,body{height:100%}
-body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--tint2);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 body{caret-color:transparent}input,textarea{caret-color:auto}
 button{cursor:pointer;border:0;background:none}
@@ -79,7 +82,7 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .cover.lk{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a0d08}
 .cover.yts{background:linear-gradient(135deg,#ff3b30,#7a1020)}
 .pin{color:var(--acc);vertical-align:-1px;margin-right:4px}
-.main{grid-row:2;background:var(--bg);border-radius:10px;overflow-y:auto;padding:24px clamp(16px,2.5vw,32px) 40px;min-height:0}
+.main{grid-row:2;background:linear-gradient(180deg,var(--tint) 0,var(--bg) 340px) var(--bg);border-radius:10px;overflow-y:auto;padding:24px clamp(16px,2.5vw,32px) 40px;min-height:0}
 .now{grid-row:2;grid-column:3;background:var(--bg);border-radius:10px;padding:16px 12px 8px;display:none;min-height:0;flex-direction:column}
 .app.nowon .now{display:flex}
 .app.idle .bar{display:none}.app.idle{padding-bottom:8px}
@@ -264,6 +267,16 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 @media(hover:none){.hcw .hce{opacity:1;inset:auto 8px 8px auto;padding:6px 10px;border-radius:999px;font-size:12px}}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:40vh;overflow:auto}
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
+.vcard{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:720px;margin:0 0 20px;padding:18px 20px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 38%,#1c1a22),#1c1a22 75%);overflow:hidden;cursor:pointer}
+.vt{display:flex;flex-direction:column;min-width:0;gap:2px}.vt b{font-size:clamp(18px,2.4vw,24px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vt>span:not(.jk){color:var(--mute);font-size:14px}
+.vpp{margin-top:12px;width:46px;height:46px;border-radius:50%;background:var(--acc);color:#140b07;display:grid;place-items:center}.vpp svg{width:22px;height:22px}
+.vinyl{position:relative;flex:none;width:132px;height:132px}.disc{width:100%;height:100%;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1b1b1b 2px 4px);display:grid;place-items:center;box-shadow:0 8px 24px #0008;animation:spin 6s linear infinite;animation-play-state:paused}.disc img{width:44%;height:44%;border-radius:50%;object-fit:cover;border:3px solid #0b0b0b}
+.vcard.spin .disc{animation-play-state:running}.arm{position:absolute;right:-6px;top:-4px;width:8px;height:70px;border-radius:4px;background:linear-gradient(#ddd,#888);transform-origin:top center;transform:rotate(18deg);transition:transform .5s}.vcard.spin .arm{transform:rotate(30deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.uh{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:14px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scroll-snap-type:x mandatory}.uh button{display:flex;flex-direction:column;gap:6px;text-align:left;scroll-snap-align:start;padding:8px;border-radius:10px}.uh button:hover{background:var(--panel)}.uh img,.uh .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.uh b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uh span{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsub{color:var(--mute);font-size:14px;margin:-8px 0 12px}
+.tmb{position:relative}.tmb.on{color:var(--acc)}.tmb[data-left]:not([data-left=""])::after{content:attr(data-left);position:absolute;right:-4px;top:-2px;font-size:9px;font-weight:700;background:var(--acc);color:#140b07;border-radius:6px;padding:0 3px;line-height:14px}
+@media (max-width:760px){.vinyl{width:96px;height:96px}.vcard{padding:14px 16px}.arm{height:52px}}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 10px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
 .jk{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}.jcard .jnow{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px;margin:8px 0 14px}.jnow img{width:52px;height:52px;border-radius:6px;object-fit:cover}.jnow span{display:flex;flex-direction:column;min-width:0}.jnow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jnow span span{color:var(--mute);font-size:13px}
 .jhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}.jhead h1{margin:0 0 14px}.jhead .acts{flex-wrap:wrap;gap:10px}
@@ -450,6 +463,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 <div class="prog"><span id="pos">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição"><span id="dur">0:00</span></div>
 </div>
 <div class="right">
+<button class="ic tmb" id="optBtn" aria-label="Timer e velocidade" title="Timer e velocidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
 <button class="ic" id="jamBtn" aria-label="Ouvir junto (Jam)" title="Ouvir junto (Jam)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg></button>
 <button class="ic" id="lyBtn" aria-label="Letra" title="Letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button class="ic" id="devBtn" aria-label="Dispositivos" title="Dispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="12" height="16" rx="2"/><circle cx="9" cy="14" r="2.5"/><path d="M18 8v8M21 6v12"/></svg></button>
@@ -838,7 +852,7 @@ if(ytp){ try{ ytp.destroy(); }catch{} $('yt').querySelector('.ytv').innerHTML = 
 ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars: ctrl ? { playsinline:1, rel:0, iv_load_policy:3 } : { playsinline:1, rel:0, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0 },
 events:{
 onReady: () => { ytReady = true; try{ ytp.setVolume(Number($('vol').value)); }catch{} if(ytPending){ const p = ytPending; ytPending = null; resume = null; ytLoad(p); } else if(resume){ const r = resume; resume = null; r.play ? ytp.loadVideoById({ videoId:r.id, startSeconds:r.t }) : ytp.cueVideoById({ videoId:r.id, startSeconds:r.t }); } },
-onStateChange: e => { S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 0) ytNext(true); renderBar(); },
+onStateChange: e => { S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 1) poApplyRate(); if(e.data === 0){ if(PO.eot) poSleep(); else ytNext(true); } renderBar(); },
 onError: () => { toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => jamOn() ? jamAuto() : ytNext(false), 800); }
 } });
 }
@@ -915,7 +929,7 @@ if(n.dataset.k !== key) n.innerHTML = `${art ? `<img class="nowart" src="${esc(a
 } else { app.classList.remove('nowon','vidon'); app.classList.add('idle'); n.innerHTML = ''; }
 n.dataset.k = key;
 if(!n.contains(RSZR)) n.appendChild(RSZR);
-setBelow(); lyCheck();
+setBelow(); lyCheck(); themeFor(curTrack()?.thumb || ''); paintNowCard();
 }
 /* ---------- Reels ---------- */
 const R = { open:false, items:[], i:0, next:'', loading:false, wheelT:0, vert: store.get('rvert') === '1', chorus: store.get('rcho') !== '0', cho:new Map(), feeds:{} };
@@ -1243,10 +1257,11 @@ $('aShuf').onclick = async () => { if(tracks && tracks.length && spYtMode()){ S.
 function greet(){ const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
 async function viewHome(){
 const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
-const name = S.me?.display_name ? ', ' + esc(S.me.display_name.split(' ')[0]) : '';
-const saved = ytSaved().slice(0, 10);
-main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${sc}` + '' + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
-bindOpen(main); bindKeyForm(viewHome);
+const fn = firstName(), name = fn ? ', ' + esc(fn) : '';
+const saved = ytSaved().slice(0, 10), un = unheard();
+main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
+bindOpen(main); bindKeyForm(viewHome); bindNowCard();
+main.querySelectorAll('[data-un]').forEach(b => b.onclick = () => ytPlay(un, Number(b.dataset.un)));
 const sv = $('svL');
 sv.innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Busque músicas lá em cima e toque no coração para salvar aqui.</div>';
 if(saved.length) bindYtRows(sv, saved);
@@ -1575,10 +1590,10 @@ const o = (k, t, sub) => `<button class="opt" data-st="${k}"><span class="ph cov
 return connHTML() + '<h2>Configurações</h2><div class="sets">'
 + (gOn() ? o('gsel', 'Escolher playlists do YouTube', 'O que aparece na sua biblioteca') : '')
 + (S.ytOnly ? '' : o('spyt', 'Tocar Spotify pelo YouTube: ' + (spYtMode() ? 'ligado' : 'desligado'), 'Útil para conta gratuita'))
-+ o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>';
++ o('dyn', 'Cores acompanham a música: ' + (TH.on() ? 'ligado' : 'desligado'), 'O app muda de cor conforme a capa que está tocando') + o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>';
 }
 function bindSettings(){
-main.querySelectorAll('[data-st]').forEach(b => b.onclick = () => ({ gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); viewProfile(); }, key: keyModal })[b.dataset.st]());
+main.querySelectorAll('[data-st]').forEach(b => b.onclick = () => ({ dyn: () => { store.set('dyn', TH.on() ? '0' : null); TH.url = '-'; themeFor(curTrack()?.thumb || ''); viewProfile(); }, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); viewProfile(); }, key: keyModal })[b.dataset.st]());
 main.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
 const on = b.classList.contains('on'), k = b.dataset.cn;
 if(k === 'sc') return toast('SoundCloud ainda não está disponível no Onda');
@@ -1653,6 +1668,136 @@ main.innerHTML = `<h1 style="margin-bottom:6px">Painel do administrador</h1><p c
 <p class="muted" style="margin-top:24px">“Aberturas” conta cada vez que o Onda é aberto; “aparelhos diferentes” conta cada celular ou PC uma vez por dia. Só administradores conseguem ver esta página.</p>`;
 const items = top.map(([id]) => { const [t, c] = String(titles[id] || id).split(' · '); return { id, title:t, channel:c || '', thumb:`https://i.ytimg.com/vi/${id}/mqdefault.jpg`, ms:0 }; });
 main.querySelectorAll('[data-top]').forEach(r => r.onclick = () => ytPlay(items, Number(r.dataset.top)));
+}
+/* ---------- Cores que acompanham a capa ---------- */
+const TH = { url:'', cache:new Map(), on:() => store.get('dyn') !== '0' };
+function rgbHsl(r, g, b){ r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if(mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
+async function coverColor(url){
+if(TH.cache.has(url)) return TH.cache.get(url);
+const im = new Image(); im.crossOrigin = 'anonymous';
+await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d', { willReadFrequently:true });
+g.drawImage(im, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data;
+const bins = {}; let gray = [0, 0];
+for(let i = 0; i < d.length; i += 4){
+const [h, s, l] = rgbHsl(d[i], d[i + 1], d[i + 2]);
+if(l < .1 || l > .93) continue;
+gray[0] += l; gray[1]++;
+if(s < .18) continue;
+const k = Math.round(h * 18) % 18, w = s * s * (1 - Math.abs(l - .5) * 1.4);
+const b = bins[k] = bins[k] || { w:0, h:0, s:0, l:0 }; b.w += w; b.h += h * w; b.s += s * w; b.l += l * w;
+}
+const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
+const col = best && best.w > 2 ? [best.h / best.w, best.s / best.w, best.l / best.w] : null;
+TH.cache.set(url, col); return col;
+}
+function applyTheme(col){
+const r = document.documentElement.style;
+if(!col || !TH.on()){ r.removeProperty('--acc'); r.removeProperty('--tint'); r.removeProperty('--tint2'); document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#050407'); return; }
+const h = Math.round(col[0] * 360), s = Math.round(Math.min(.95, Math.max(.5, col[1])) * 100);
+r.setProperty('--acc', `hsl(${h} ${s}% 64%)`);
+r.setProperty('--tint', `hsl(${h} ${Math.min(s, 60)}% 26%)`);
+r.setProperty('--tint2', `hsl(${h} ${Math.min(s, 45)}% 12%)`);
+}
+async function themeFor(url){
+if(url === TH.url) return; TH.url = url;
+if(!url || !TH.on()) return applyTheme(null);
+try{ const col = await coverColor(url); if(TH.url === url) applyTheme(col); }catch{ if(TH.url === url) applyTheme(null); }
+}
+/* ---------- Histórico de escuta (fica no aparelho e vai para a nuvem quando há perfil) ---------- */
+const HS = { d:null, last:0, key:'', acc:0, counted:false, dirty:false, pt:0 };
+const hLoad = () => { if(!HS.d){ try{ HS.d = JSON.parse(store.get('hist') || 'null'); }catch{} if(!HS.d || !HS.d.days) HS.d = { v:1, first:today(), days:{}, meta:{} }; } return HS.d; };
+const hSave = () => { if(!HS.d) return; store.set('hist', JSON.stringify(HS.d)); HS.dirty = true; };
+const hHour = () => Number(new Date().toLocaleString('en-US', { timeZone:'America/Sao_Paulo', hour:'2-digit', hour12:false })) % 24;
+function hTick(){
+const now = Date.now(), dt = HS.last ? Math.min(70, (now - HS.last) / 1000) : 0; HS.last = now;
+const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
+const tr = curTrack(); if(!playing || !tr || dt <= 0) return;
+const id = tr.key.startsWith('y:') ? tr.key.slice(2) : tr.key;
+const H = hLoad(), day = today(), D = H.days[day] = H.days[day] || { s:0, p:0, h:Array(24).fill(0), t:{}, n:{} };
+D.s += dt; D.h[hHour()] += dt; D.t[id] = (D.t[id] || 0) + dt;
+H.meta[id] = [String(tr.title || '').slice(0, 90), cleanArtist(tr.artist || '').slice(0, 50), tr.thumb || ''];
+if(HS.key !== id){ if(HS.key && PO.eot) poSleep(); HS.key = id; HS.acc = 0; HS.counted = false; }
+HS.acc += dt;
+if(!HS.counted && HS.acc >= 30){ HS.counted = true; D.p++; D.n[id] = (D.n[id] || 0) + 1; }
+const ks = Object.keys(H.days); if(ks.length > 400) ks.sort().slice(0, ks.length - 400).forEach(k => delete H.days[k]);
+const mk = Object.keys(H.meta); if(mk.length > 4000) mk.slice(0, mk.length - 4000).forEach(k => delete H.meta[k]);
+hSave();
+if(signedIn() && now - HS.pt > 120000) hPush();
+}
+const devId = () => { let d = store.get('devid'); if(!d){ d = Math.random().toString(36).slice(2, 10); store.set('devid', d); } return d; };
+async function hPush(){
+if(!signedIn() || !HS.dirty) return; HS.pt = Date.now(); HS.dirty = false;
+try{ const F = FB.F; await F.setDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'hist_' + devId()), { h:store.get('hist') || '', dev:devInfo().dev, at:F.serverTimestamp() }); }catch(e){ HS.dirty = true; console.warn('hist', e); }
+}
+/* junta o histórico de todos os aparelhos da conta */
+async function hAll(){
+const mine = hLoad(); if(!signedIn()) return mine;
+let docs = [];
+try{ const F = FB.F; const r = await F.getDocs(F.collection(FB.db, 'users', FB.user.uid, 'lib')); docs = r.docs.filter(d => d.id.startsWith('hist_') && d.id !== 'hist_' + devId()).map(d => { try{ return JSON.parse(d.data().h || 'null'); }catch{ return null; } }).filter(Boolean); }catch{}
+if(!docs.length) return mine;
+const out = { v:1, first:mine.first, days:JSON.parse(JSON.stringify(mine.days)), meta:{ ...mine.meta } };
+for(const o of docs){
+if(o.first && o.first < out.first) out.first = o.first;
+Object.assign(out.meta, o.meta || {});
+for(const [k, D] of Object.entries(o.days || {})){
+const T = out.days[k] = out.days[k] || { s:0, p:0, h:Array(24).fill(0), t:{}, n:{} };
+T.s += D.s || 0; T.p += D.p || 0; (D.h || []).forEach((v, i) => T.h[i] += v || 0);
+for(const [id, v] of Object.entries(D.t || {})) T.t[id] = (T.t[id] || 0) + v;
+for(const [id, v] of Object.entries(D.n || {})) T.n[id] = (T.n[id] || 0) + v;
+}
+}
+return out;
+}
+const everPlayed = () => { const H = hLoad(); return new Set(Object.keys(H.meta)); };
+/* ---------- Timer para dormir e velocidade ---------- */
+const PO = { end:0, t:0, eot:false, rate:Number(store.get('rate') || 1) };
+function poApplyRate(){ try{ if(S.src === 'youtube' && ytReady && ytp.getPlaybackRate() !== PO.rate) ytp.setPlaybackRate(PO.rate); }catch{} }
+function poSleep(){
+clearInterval(PO.t); PO.t = 0; PO.end = 0; PO.eot = false; paintTimer();
+toast('Timer: música pausada. Boa noite! 🌙');
+if(jamOn()){ if(jamHost()) jamSet(() => ({ playing:false, pos:jPos(J.d), at:jNow() })); else { jamLeave(); return; } }
+if(S.src === 'youtube'){ try{ ytp.pauseVideo(); }catch{} } else if(S.pb?.is_playing) ctl('pause', 'PUT');
+}
+function setTimer(min){
+clearInterval(PO.t); PO.t = 0; PO.end = 0; PO.eot = false;
+if(min === 'eot') PO.eot = true;
+else if(min > 0){ PO.end = Date.now() + min * 60000; PO.t = setInterval(() => { if(Date.now() >= PO.end) poSleep(); else paintTimer(); }, 15000); }
+paintTimer();
+toast(min === 'eot' ? 'Vai pausar quando esta música acabar' : min > 0 ? `Vai pausar em ${min} min` : 'Timer desligado');
+}
+function paintTimer(){
+const left = PO.end ? Math.max(1, Math.round((PO.end - Date.now()) / 60000)) : 0;
+document.querySelectorAll('.tmb').forEach(b => { b.classList.toggle('on', !!(PO.end || PO.eot)); b.dataset.left = PO.eot ? 'fim' : left ? left + 'm' : ''; });
+}
+function playerOpts(){
+const m = modal(`<h3>Opções do player</h3><p class="muted" style="margin:0 0 8px">Timer para dormir${PO.end ? ` · faltam ${Math.max(1, Math.round((PO.end - Date.now()) / 60000))} min` : PO.eot ? ' · no fim da música' : ''}</p><div class="chips">${[['0','Desligado'],['15','15 min'],['30','30 min'],['45','45 min'],['60','1 hora'],['eot','Fim da música']].map(([k, l]) => `<button class="chip ${(k === 'eot' && PO.eot) || (k === '0' && !PO.end && !PO.eot) ? 'on' : ''}" data-tm="${k}">${l}</button>`).join('')}</div><p class="muted" style="margin:18px 0 8px">Velocidade${S.src === 'youtube' ? '' : ' (só para vídeos do YouTube)'}</p><div class="chips">${[0.75, 1, 1.25, 1.5].map(v => `<button class="chip ${PO.rate === v ? 'on' : ''}" data-rt="${v}">${String(v).replace('.', ',')}x</button>`).join('')}</div><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+m.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { setTimer(b.dataset.tm === 'eot' ? 'eot' : Number(b.dataset.tm)); closeModal(); });
+m.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { PO.rate = Number(b.dataset.rt); store.set('rate', PO.rate === 1 ? null : String(PO.rate)); poApplyRate(); toast('Velocidade ' + String(PO.rate).replace('.', ',') + 'x'); closeModal(); });
+}
+window.ONDA = { HS, PO, TH, hTick:() => hTick(), hAll:() => hAll() };
+const TMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
+/* ---------- Início ---------- */
+function firstName(){ const n = (signedIn() && FB.user.displayName) || S.me?.display_name || gMe()?.name || ''; return String(n).trim().split(' ')[0]; }
+function nowCard(){
+const tr = curTrack(), playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
+if(!tr) return '';
+return `<div class="vcard${playing ? ' spin' : ''}" id="vcard"><div class="vt"><span class="jk">${playing ? 'Tocando agora' : 'Pausado'}</span><b>${esc(tr.title)}</b><span>${esc(cleanArtist(tr.artist))}</span><button class="vpp" id="vpp" aria-label="Tocar ou pausar">${playing ? PAUSEI : PLAYI}</button></div><div class="vinyl"><div class="disc">${tr.thumb ? `<img src="${esc(tr.thumb)}" alt="">` : ''}</div><i class="arm"></i></div></div>`;
+}
+function paintNowCard(){
+const v = $('vcard'); if(!v) return;
+const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing, tr = curTrack();
+if(!tr) return v.remove();
+if(v.dataset.k !== tr.key){ v.outerHTML = nowCard(); bindNowCard(); return; }
+v.classList.toggle('spin', playing); $('vpp').innerHTML = playing ? PAUSEI : PLAYI; v.querySelector('.jk').textContent = playing ? 'Tocando agora' : 'Pausado';
+}
+function bindNowCard(){ const v = $('vcard'); if(!v) return; v.dataset.k = curTrack()?.key || ''; $('vpp').onclick = e => { e.stopPropagation(); $('pp').click(); }; v.onclick = () => { if(S.src === 'youtube') ytView(true); }; }
+function unheard(){
+const seen = everPlayed(), pool = [...ytSaved(), ...pls().flatMap(p => p.items)];
+const m = new Map(); pool.forEach(x => { if(x?.id && !seen.has(x.id) && !m.has(x.id)) m.set(x.id, x); });
+const seed = Number(today().replace(/-/g, '')); const arr = [...m.values()];
+return arr.map((x, i) => [((i + 1) * 9301 + seed * 49297) % 233280, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 12);
 }
 /* ---------- Jam: ouvir junto com amigos ---------- */
 const J = { code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
@@ -1932,6 +2077,8 @@ $('vol').addEventListener('input', e => setVol(Number(e.target.value)));
 $('volBtn').addEventListener('click', () => { const v = Number($('vol').value); if(v > 0){ S.lastVol = v; setVol(0); } else setVol(S.lastVol || 70); });
 $('lyBtn').addEventListener('click', toggleLyrics);
 $('jamBtn').addEventListener('click', () => go('jam'));
+$('optBtn').addEventListener('click', playerOpts);
+setInterval(hTick, 5000); addEventListener('pagehide', hPush); document.addEventListener('visibilitychange', () => { if(document.hidden) hPush(); });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
