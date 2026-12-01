@@ -1035,6 +1035,22 @@ b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { x.dataset.has ?
 b.querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { x.dataset.has ? cplRm(x.dataset.cp, vid) : cplAdd(x.dataset.cp, it); closeModal(); });
 b.querySelector('[data-new]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (l.length + 1), n => { newPl(n, it); toast('Playlist “' + n + '” criada'); });
 }
+/* música do Spotify -> playlist do Onda (só sua ou em grupo) ou playlist sua do Spotify */
+function spAddMenu(tid){
+const t = S.spIndex?.get(tid); if(!t) return;
+const l = pls(), g = cpls(), sp = S.ytOnly ? [] : S.spPls.filter(p => p && (p.owner?.id === S.me?.id || p.collaborative));
+const row = (attr, id, c, n, extra = '') => `<button class="opt" ${attr}="${esc(id)}">${c}<b>${esc(n)}${extra}</b><span class="pk">${PLUS}</span></button>`;
+const b = modal(`<h3>Salvar “${esc(t.name)}”</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist do Onda</b><span></span></button>${l.map(p => row('data-pl', p.id, cov(p), p.name)).join('')}${g.map(p => row('data-cp', p.id, cov(p), p.name, ' <small class="muted">👥 em grupo</small>')).join('')}${sp.length ? '<p class="muted" style="margin:12px 0 4px">Suas playlists do Spotify</p>' + sp.map(p => row('data-spl', p.id, img(p.images), p.name)).join('') : ''}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+/* nas playlists do Onda a música toca pelo YouTube: acha o vídeo uma vez (fica guardado para todo mundo) */
+const asItem = async () => { const it = spItem(t); if(!it.id){ toast('Procurando a música no YouTube…'); try{ await resolveSp(it); }catch{ toast('Não achei essa música no YouTube'); return null; } } return it; };
+b.querySelectorAll('[data-pl]').forEach(x => x.onclick = async () => { closeModal(); const it = await asItem(); if(it) addToPl(x.dataset.pl, it); });
+b.querySelectorAll('[data-cp]').forEach(x => x.onclick = async () => { closeModal(); const it = await asItem(); if(it) cplAdd(x.dataset.cp, it); });
+b.querySelector('[data-new]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (l.length + 1), async n => { const it = await asItem(); if(it){ newPl(n, it); toast('Playlist “' + n + '” criada'); } });
+b.querySelectorAll('[data-spl]').forEach(x => x.onclick = async () => { closeModal(); const p = S.spPls.find(y => y.id === x.dataset.spl);
+try{ try{ await api('/playlists/' + p.id + '/items', { method:'POST', body:{ uris:[t.uri] } }); }catch(e1){ await api('/playlists/' + p.id + '/tracks', { method:'POST', body:{ uris:[t.uri] } }); } toast('Adicionado a ' + p.name); }
+catch(e){ toast('O Spotify não deixou adicionar: ' + e.message); } });
+}
 function keyModal(req){
 modal((req === 'quota' ? '<h3>As buscas do Onda acabaram por hoje</h3><p class="muted">O limite diário do YouTube é dividido entre todo mundo e acabou. Ele volta por volta das 4h/5h. Quer continuar agora? Crie sua própria chave: é grátis, leva uns 3 minutos e só precisa fazer uma vez.</p>' : req ? '<h3>Hora de configurar sua chave do YouTube</h3><p class="muted">O Onda é de graça, mas as buscas do YouTube têm um limite por dia dividido entre todo mundo. Para continuar buscando, crie sua própria chave: é grátis, leva uns 3 minutos e só precisa fazer uma vez. Suas curtidas e playlists continuam tocando normalmente.</p>' : '<h3>Chave do YouTube</h3>') + keyForm() + `<div class="mrow"><button class="btn ghost" id="mcancel">${req ? 'Agora não' : 'Fechar'}</button></div>`);
 $('mcancel').onclick = closeModal;
@@ -1579,11 +1595,12 @@ const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
 function trackRows(tracks){
 if(!tracks.length) return '<div class="empty">Nada por aqui ainda.</div>';
+S.spIndex = S.spIndex || new Map(); tracks.forEach(t => t?.id && S.spIndex.set(t.id, t));
 return '<div class="list">' + tracks.map((t,i) => `
 <div class="row" data-uri="${esc(t.uri)}" data-i="${i}" role="button" tabindex="0">
 <span class="n">${i+1}</span>${img(t.album?.images)}
 <span class="t"><b>${esc(t.name)}</b><span>${esc(artists(t.artists))}</span></span>
-<span class="ra"><button class="heart" data-like="${esc(t.id)}" aria-label="Curtir">${heart(false)}</button></span>
+<span class="ra">${t.id ? `<button class="heart" data-spadd="${esc(t.id)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button>` : ''}<button class="heart" data-like="${esc(t.id)}" aria-label="Curtir">${heart(false)}</button></span>
 <span class="d">${fmt(t.duration_ms)}</span>
 </div>`).join('') + '</div>';
 }
@@ -3515,6 +3532,7 @@ document.addEventListener('click', e => {
 if(!e.target.closest('.prof')) $('avMenu').classList.add('hide');
 if(!e.target.closest('#ntWrap')){ $('ntMenu').classList.add('hide'); $('ntBtn').classList.remove('on'); }
 const b = e.target.closest('[data-like]'); if(b){ e.stopPropagation(); toggleLike(b.dataset.like); return; }
+const sa = e.target.closest('[data-spadd]'); if(sa){ e.stopPropagation(); spAddMenu(sa.dataset.spadd); return; }
 const y = e.target.closest('[data-ytsave]'); if(y){ e.stopPropagation(); toggleYtSave(y.dataset.ytsave); return; }
 const a = e.target.closest('[data-ytadd]'); if(a){ e.stopPropagation(); addMenu(a.dataset.ytadd); return; }
 const rm = e.target.closest('[data-ytrm]'); if(rm){ e.stopPropagation(); const [kd, pid] = S.cur.split(':'); if(kd === 'cpl') cplRm(pid, rm.dataset.ytrm); else { rmFromPl(pid, rm.dataset.ytrm); open('pl', pid); } }
