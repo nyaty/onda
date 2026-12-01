@@ -313,6 +313,8 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .hsub{color:var(--mute);font-size:14px;margin:-8px 0 12px}
 .tmb{position:relative}.tmb.on{color:var(--acc)}.tmb[data-left]:not([data-left=""])::after{content:attr(data-left);position:absolute;right:-4px;top:-2px;font-size:9px;font-weight:700;background:var(--acc);color:#140b07;border-radius:6px;padding:0 3px;line-height:14px}
 @media (max-width:760px){.vinyl{width:96px;height:96px}.vcard{padding:14px 16px}.arm{height:52px}}
+.jadd{margin:4px 0 22px;max-width:720px}.jsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:10px;background:var(--panel);color:var(--mute);margin-bottom:8px}.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.jsearch:focus-within{outline:2px solid var(--acc)}
+.jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 4px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 10px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
 .jk{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}.jcard .jnow{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px;margin:8px 0 14px}.jnow img{width:52px;height:52px;border-radius:6px;object-fit:cover}.jnow span{display:flex;flex-direction:column;min-width:0}.jnow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jnow span span{color:var(--mute);font-size:13px}
 .jhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}.jhead h1{margin:0 0 14px}.jhead .acts{flex-wrap:wrap;gap:10px}
@@ -2504,6 +2506,20 @@ p.innerHTML = J.blocked ? '<i></i>Toque para ouvir a jam' : `<i></i>Jam · ${n} 
 $('jamBtn')?.classList.add('on');
 }
 function jamPaint(){ jamPill(); if(S.view === 'jam') viewJam(); }
+/* adicionar músicas pela própria sala */
+function jamAddBox(){
+const box = $('jAddBox'); if(!box) return;
+box.innerHTML = `<h2>Adicionar à fila</h2><div class="jsearch">${SRCH}<input id="jQ" type="search" placeholder="Buscar música ou artista" autocomplete="off" enterkeyhint="search"></div><div id="jRes"></div>`;
+const res = $('jRes'), q = $('jQ'); let tm = 0, last = '';
+const row = (it, i) => `<div class="jr"><img src="${esc(it.thumb || '')}" alt="" loading="lazy"><span class="t"><b>${esc(it.title)}</b><span>${esc(it.channel || '')}${it.ms ? ' · ' + fmt(it.ms) : ''}</span></span><button class="jaddb" data-ja="${i}" aria-label="Adicionar à fila">${jInQ(it.id) ? '✓' : PLUS}</button></div>`;
+const show = (items, title) => { res.innerHTML = (title ? `<p class="hsub" style="margin:4px 0 6px">${title}</p>` : '') + (items.length ? '<div class="jrl">' + items.map(row).join('') + '</div>' : '<div class="empty">Nada encontrado.</div>'); res.querySelectorAll('[data-ja]').forEach(b => b.onclick = async () => { const it = items[Number(b.dataset.ja)]; if(jInQ(it.id)) return toast('Essa já está na fila'); b.disabled = true; await jamAdd(it); b.disabled = false; b.innerHTML = '✓'; }); };
+const sugg = () => { const sv = ytSaved().slice(0, 8); if(sv.length) show(sv, 'Das suas curtidas'); else res.innerHTML = ''; };
+const run = async () => { const v = q.value.trim(); if(v === last) return; last = v; if(v.length < 2) return sugg(); res.innerHTML = '<div class="empty">Buscando…</div>'; try{ const items = await ytSearch(v, true); if(q.value.trim() === v) show(items.slice(0, 10)); }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } };
+q.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 600); };
+q.onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(tm); run(); q.blur(); } };
+sugg();
+}
+const jInQ = id => !!J.d?.queue?.slice(J.d.i).some(x => x.id === id);
 async function viewJam(){
 setTop('page'); S.view = 'jam';
 if(!jamOn()){
@@ -2526,11 +2542,13 @@ return;
 const d = J.d, me = FB.user.uid, host = jamHost();
 const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort(([a], [b]) => (b === d.host) - (a === d.host));
 const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
-main.innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}</p><h1>Ouvindo junto</h1></div>
+if(!$('jAddBox')){ main.innerHTML = '<div id="jDyn1"></div><div id="jAddBox" class="jadd"></div><div id="jDyn2"></div>'; jamAddBox(); }
+$('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}</p><h1>Ouvindo junto</h1></div>
 <div class="acts"><button class="btn" id="jShare">Convidar</button>${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
 <h2>Na sala (${mem.length})</h2><div class="jmem">${mem.map(([uid, m]) => `<div class="jm"><span class="jav">${jAv(m)}${uid === d.host ? '<em title="Líder">♛</em>' : ''}</span><b>${esc(m.n || 'Convidado')}${uid === me ? ' (você)' : ''}</b><small>${uid === d.host ? 'Líder' : 'Ouvindo'}</small>${host && uid !== me ? `<button class="jkick" data-kick="${esc(uid)}">Remover</button>` : ''}</div>`).join('')}</div>
-<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
-<p class="muted" style="margin-top:16px">Toque em qualquer música do Onda (busca, playlists, curtidas) para ela entrar na fila da jam.</p>`;
+`;
+$('jDyn2').innerHTML = `<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
+<p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
 $('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre com o Google para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; if(confirm('Remover ' + (m?.n || 'esta pessoa') + ' da jam?')) jamKick(b.dataset.kick); });
 main.querySelectorAll('[data-jrm]').forEach(b => b.onclick = e => { e.stopPropagation(); jamRemove(Number(b.dataset.jrm)); });
