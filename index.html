@@ -2094,8 +2094,8 @@ if(RV.avg.has(id)) return RV.avg.get(id);
 try{
 await fbInit(); const F = FB.F;
 const r = await F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('item', '==', rid(id)), F.limit(200)));
-const rs = r.docs.map(d => d.data()).filter(x => x.r > 0);
-const out = { n:rs.length, avg:rs.length ? rs.reduce((a, x) => a + x.r, 0) / rs.length : 0, list:r.docs.map(d => d.data()).filter(x => x.text).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)) };
+const all = r.docs.map(d => d.data()).filter(visRev), rs = all.filter(x => x.r > 0);
+const out = { n:rs.length, avg:rs.length ? rs.reduce((a, x) => a + x.r, 0) / rs.length : 0, list:all.filter(x => x.text).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)) };
 RV.avg.set(id, out); return out;
 }catch(e){ console.warn('notas', e); return { n:0, avg:0, list:[] }; }
 }
@@ -2103,11 +2103,24 @@ async function saveRate(it, r, text){
 if(!signedIn()){ toast('Entre com o Google para dar notas'); fbSignIn().catch(()=>{}); return false; }
 const F = FB.F, id = rid(it.id);
 try{
-await F.setDoc(F.doc(FB.db, 'reviews', id + '__' + FB.user.uid), { item:id, uid:FB.user.uid, name:String(FB.user.displayName || 'Alguém').slice(0, 40), photo:FB.user.photoURL || '', r, text:String(text || '').slice(0, 1000), title:String(it.title || '').slice(0, 120), artist:String(it.artist || '').slice(0, 60), thumb:it.thumb || '', at:F.serverTimestamp() });
+const data = { item:id, uid:FB.user.uid, name:String(FB.user.displayName || 'Alguém').slice(0, 40), photo:FB.user.photoURL || '', r, text:String(text || '').slice(0, 1000), title:String(it.title || '').slice(0, 120), artist:String(it.artist || '').slice(0, 60), thumb:it.thumb || '', at:F.serverTimestamp() };
+await revWrite(id + '__' + FB.user.uid, { ...data, hidden:false }, { ...data, action:'save' });
 RV.mine[it.id] = { r, text:text || '' }; store.set('myrates', JSON.stringify(RV.mine)); RV.avg.delete(it.id);
 return true;
 }catch(e){ console.warn('nota', e); toast('Não consegui salvar a nota agora'); return false; }
 }
+/* toda gravação de nota deixa uma cópia no histórico (reviewlog), que só administradores leem/apagam */
+async function revWrite(docId, review, log){
+const F = FB.F, b = F.writeBatch(FB.db), lr = F.doc(F.collection(FB.db, 'reviewlog'));
+b.set(lr, log); b.set(F.doc(FB.db, 'reviews', docId), { ...review, v:lr.id }); await b.commit();
+}
+/* "apagar" do usuário: some para todo mundo, mas o conteúdo fica guardado no histórico */
+async function revHide(docId){
+const F = FB.F, s = await F.getDoc(F.doc(FB.db, 'reviews', docId)); if(!s.exists()) return;
+const d = s.data(), keep = { item:d.item, uid:d.uid, name:d.name || '', photo:d.photo || '', title:d.title || '', artist:d.artist || '', thumb:d.thumb || '', at:F.serverTimestamp() };
+await revWrite(docId, { ...keep, r:0, text:'', hidden:true }, { ...keep, r:d.r || 0, text:d.text || '', action:'hide' });
+}
+const visRev = x => x && !x.hidden;
 /* bloco de nota do que está tocando (painel e fila) */
 async function rateBox(box){
 const it = curItem(); if(!box || !it) return;
@@ -2132,7 +2145,7 @@ function reviewsModal(it, a){
 modal(`<h3>Resenhas</h3><div class="rvh">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ''}<span><b>${esc(it.title)}</b><small>${esc(it.artist)} · média ${a.avg.toFixed(1).replace('.', ',')}</small></span></div><div class="rvlist">${a.list.map(revCard).join('')}</div><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 }
-const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small>${signedIn() && x.uid && (x.uid === FB.user.uid || isAdmin()) ? `<button class="rvdel" data-rdel="${esc(x.item + '__' + x.uid)}" title="${x.uid === FB.user.uid ? 'Apagar minha nota' : 'Apagar (administrador)'}">Apagar</button>` : ''}</div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
+const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small>${signedIn() && x.uid && (x.uid === FB.user.uid || isAdmin()) ? `<button class="rvdel" data-rdel="${esc(x.item + '__' + x.uid)}" title="${x.uid === FB.user.uid ? 'Apagar minha nota' : 'Apagar de vez (administrador)'}">${x.uid !== FB.user.uid ? 'Apagar de vez' : 'Apagar'}</button>` : ''}</div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
 /* página de avaliações */
 async function viewReviews(tab){
 if(!signedIn()){ S.view = 'reviews'; return loginWall('Avaliações', 'Entre com o Google para ver as notas e resenhas da comunidade e avaliar suas músicas.'); }
@@ -2145,6 +2158,7 @@ await fbInit(); const F = FB.F, col = F.collection(FB.db, 'reviews');
 if(tab === 'mine'){ if(!signedIn()){ $('rvBody').innerHTML = '<div class="empty">Entre com o Google para ver e dar notas.</div>'; return; } docs = (await F.getDocs(F.query(col, F.where('uid', '==', FB.user.uid), F.limit(300)))).docs.map(d => d.data()); }
 else docs = (await F.getDocs(F.query(col, F.orderBy('at', 'desc'), F.limit(300)))).docs.map(d => d.data());
 }catch(e){ console.warn('avaliações', e); }
+docs = docs.filter(visRev);
 if(S.view !== 'reviews') return;
 const box = $('rvBody');
 if(tab === 'top'){
@@ -2164,9 +2178,9 @@ document.addEventListener('click', async e => {
 const b = e.target.closest('[data-rdel]'); if(!b) return;
 e.stopPropagation();
 const id = b.dataset.rdel, mine = id.endsWith('__' + FB.user?.uid);
-if(!await ask(mine ? 'Apagar sua nota?' : 'Apagar esta resenha?', mine ? 'Sua nota e resenha desta música somem para todo mundo.' : 'Você está apagando como administrador. Ela some para todo mundo.', 'Apagar', true)) return;
+if(!await ask(mine ? 'Apagar sua nota?' : 'Apagar esta resenha de vez?', mine ? 'Sua nota e resenha desta música somem do Onda para todo mundo.' : 'Você está apagando como administrador. Ela é removida de vez.', mine ? 'Apagar' : 'Apagar de vez', true)) return;
 try{
-await FB.F.deleteDoc(FB.F.doc(FB.db, 'reviews', id));
+if(mine && !isAdmin()) await revHide(id); else await FB.F.deleteDoc(FB.F.doc(FB.db, 'reviews', id));
 const item = id.slice(0, id.lastIndexOf('__')); RV.avg.clear();
 if(mine){ const k = Object.keys(RV.mine).find(k => rid(k) === item); if(k){ delete RV.mine[k]; store.set('myrates', JSON.stringify(RV.mine)); } }
 (b.closest('.rvc .rvb')?.closest('.rvc') || b.closest('.rvc'))?.remove();
@@ -2310,7 +2324,7 @@ try{
 await fbInit(); const F = FB.F;
 const s = await F.getDoc(profRef(uid)); p = s.exists() ? s.data() : null;
 const [r, f] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', uid), F.limit(60))).catch(() => ({ docs:[] })), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', uid), F.limit(500))).catch(() => ({ docs:[] })) ]);
-revs = r.docs.map(d => d.data()).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)); fol = f.docs.length;
+revs = r.docs.map(d => d.data()).filter(visRev).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)); fol = f.docs.length;
 }catch(e){ console.warn('perfil', e); }
 if(S.view !== 'user' || S.userId !== uid) return;
 if(!p){ main.innerHTML = '<div class="empty">Esse perfil não existe ou ainda não foi ativado.</div>'; return; }
