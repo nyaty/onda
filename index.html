@@ -256,6 +256,12 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 }
 .keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
 .keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
+.mos{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:0!important;gap:0;overflow:hidden;place-items:stretch!important}.mos img{width:100%!important;height:100%!important;min-width:0;min-height:0;object-fit:cover;border-radius:0!important;display:block;margin:0!important;box-shadow:none!important}
+.plh .pmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--ink);font-size:14px}.plh .pmeta span{color:var(--mute)}.plh .pav{width:24px;height:24px;border-radius:50%;background:var(--panel2);display:grid!important;place-items:center;overflow:hidden;font-size:12px;font-weight:700;color:var(--ink)!important}.plh .pav img{width:100%;height:100%;object-fit:cover}.plh .pdesc{color:var(--mute);margin:-4px 0 8px;font-size:14px}
+.plbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 14px}.plbar .chip svg{width:16px;height:16px;vertical-align:-3px}.plbar .chip.on{background:var(--ink);color:var(--bg)}.plsp{flex:1}.plfind{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;border-radius:999px;color:var(--mute);cursor:text}.plfind svg{width:18px;height:18px;flex:none}.plfind input{width:0;border:0;background:none;outline:none;transition:width .2s;font-size:14px}.plfind:focus-within,.plfind.on{background:var(--panel)}.plfind:focus-within input,.plfind.on input{width:160px}.plsort{background:none;border:0;color:var(--mute);font-size:14px;padding:6px 4px;cursor:pointer;outline:none}.plsort option{background:var(--panel2);color:var(--ink)}
+.pladd{background:var(--panel);border-radius:12px;padding:12px;margin:0 0 16px}.pladd .row{grid-template-columns:0 44px minmax(0,1fr) auto 52px}.pladd .chip{min-height:32px;padding:6px 12px;font-size:13px}.pladd .chip.on{color:var(--acc)}
+.plth{display:grid;grid-template-columns:28px 44px minmax(0,1fr) 130px auto 52px;gap:12px;padding:0 10px 8px;margin-bottom:6px;border-bottom:1px solid var(--line);color:var(--mute);font-size:13px}.plth span:last-child{text-align:right}.row.wad{grid-template-columns:28px 44px minmax(0,1fr) 130px auto 52px}.row .ad{color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:760px){.acts .chip{white-space:nowrap}.plth{display:none}.row.wad{grid-template-columns:44px minmax(0,1fr) auto}.row.wad .ad{display:none}.plfind:focus-within input,.plfind.on input{width:110px}.pladd .row{grid-template-columns:44px minmax(0,1fr) auto}}
 .cplm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 16px}.cplp{padding:6px 12px;border-radius:999px;background:var(--panel2);font-size:13px}.cplm .btn{padding:6px 14px;font-size:13px;min-height:0}
 .fpick{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto;margin:6px 0}.fpk{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;cursor:pointer}.fpk:hover{background:var(--panel2)}.fpk input{width:20px;height:20px;accent-color:var(--acc);flex:none}.fpk .fav{width:36px;height:36px}
 .kauto{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--panel2))}.kauto .btn{align-self:flex-start}.kauto small{color:var(--mute);font-size:13px;line-height:1.45}.kprog{font-size:14px;color:var(--ink)}.kprog:empty{display:none}.kprog.err{color:#ff8a7a}.kprog a{color:var(--acc2)}.kman summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0 10px}.kman[open] summary{margin-bottom:12px}
@@ -635,6 +641,7 @@ Como o código está organizado (procure por "==========" + o número):
 17. Letra sincronizada (LRCLIB)
 18. Google / YouTube (playlists e curtidos)
 19. Biblioteca (barra da esquerda)
+19b. Página de playlist do Onda (estilo Spotify)
 20. Telas
 21. Dispositivos
 22. Foto do perfil no topo (avatar)
@@ -971,10 +978,12 @@ function savePls(l){ store.set('pls', JSON.stringify(l)); renderLib(); paintAdds
 const inPls = vid => [...pls(), ...cpls()].filter(p => p.items.some(x => x.id === vid));
 const addBtn = vid => { const n = inPls(vid).length; return `<button class="heart ${n ? 'on' : ''}" data-ytadd="${esc(vid)}" aria-label="${n ? 'Está numa playlist' : 'Adicionar à playlist'}" title="${n ? 'Está em: ' + esc(inPls(vid).map(p => p.name).join(', ')) : 'Adicionar à playlist'}">${n ? CHK : PLUS}</button>`; };
 function paintAdds(){ document.querySelectorAll('[data-ytadd]').forEach(b => { const t = document.createElement('div'); t.innerHTML = addBtn(b.dataset.ytadd); b.replaceWith(t.firstChild); }); }
-function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().toString(36), name, items: first ? [first] : [] }; l.push(p); savePls(l); return p; }
-function addToPl(pid, it){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name); p.items.push(it); savePls(l); toast('Adicionado a ' + p.name); }
+const cleanIt = it => { const { _i, ...x } = it || {}; return x; };
+function newPl(name, first){ const l = pls(); const p = { id:'p' + Date.now().toString(36), name, items: first ? [{ ...cleanIt(first), at:Date.now() }] : [] }; l.push(p); savePls(l); return p; }
+function addToPl(pid, it){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name); p.items.push({ ...cleanIt(it), at:Date.now() }); savePls(l); toast('Adicionado a ' + p.name); }
 function rmFromPl(pid, vid){ const l = pls(); const p = l.find(x => x.id === pid); if(!p) return; p.items = p.items.filter(x => x.id !== vid); savePls(l); toast('Removido de ' + p.name); }
-const cov = (p, cls='') => { const u = p.cover || p.items[0]?.thumb; return u ? `<img src="${esc(u)}" alt="" class="${cls}">` : `<span class="ph cover ${cls}">${NOTE}</span>`; };
+/* capa: a escolhida; senão um mosaico com 4 capas diferentes (como no Spotify); senão a primeira */
+const cov = (p, cls='') => { if(p.cover) return `<img src="${esc(p.cover)}" alt="" class="${cls}">`; const th = [...new Set((p.items || []).map(x => x.thumb).filter(Boolean))]; if(th.length >= 4) return `<span class="ph cover mos ${cls}">${th.slice(0, 4).map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</span>`; return th[0] ? `<img src="${esc(th[0])}" alt="" class="${cls}">` : `<span class="ph cover ${cls}">${NOTE}</span>`; };
 function setCover(pid, url){ const l = pls(); const x = l.find(y => y.id === pid); if(!x) return; if(url) x.cover = url; else delete x.cover; savePls(l); if(url && pls().find(y => y.id === pid)?.cover !== url){ closeModal(); return toast('Sem espaço para salvar essa imagem no aparelho'); } closeModal(); toast(url ? 'Capa atualizada' : 'Capa removida'); if(S.cur === 'pl:' + pid) open('pl', pid); }
 function pickCoverFile(pid){
 document.getElementById('cvInp')?.remove();
@@ -1160,9 +1169,9 @@ function ytRows(items, opt={}){
 if(!items.length) return '<div class="empty">Nada por aqui ainda.</div>';
 items.forEach(i => S.ytIndex.set(i.id, i));
 return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); return `
-<div class="row" data-uri="yt:${esc(v.id)}" data-yi="${i}" role="button" tabindex="0">
+<div class="row${opt.added ? ' wad' : ''}" data-uri="yt:${esc(v.id)}" data-yi="${i}" role="button" tabindex="0">
 <span class="n">${i+1}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" title="Abrir o clipe">` : '<span class="ph"></span>'}
-<span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span>
+<span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span>${opt.added ? `<span class="ad">${dmyS(v.at)}</span>` : ''}
 <span class="ra">${S.rateMode && opt.rate ? `<span class="rowrate">${dots(RV.mine[v.id]?.r || 0)}</span>` : ''}${addBtn(v.id)}<button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${opt.pl ? `<button class="heart" data-ytrm="${esc(v.id)}" aria-label="Remover da playlist" title="Remover da playlist">${XI}</button>` : ''}</span>
 <span class="d">${v.ms ? fmt(v.ms) : ''}</span>
 </div>`; }).join('') + '</div>';
@@ -1570,7 +1579,7 @@ return `<button class="lothers" data-spo="1" title="${t}" aria-label="${t}"><spa
 function libItems(){
 const a = [];
 a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${likedN()} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
-pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} vídeos`, cov:cov(p) }));
+pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} ${p.items.length === 1 ? 'música' : 'músicas'}`, cov:cov(p) }));
 cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, sub:`👥 Em grupo · ${(p.members || []).length} pessoas`, cov:cov(p) }));
 S.spPls.filter(p => !spOther(p) || spShowOthers()).forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
 if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
@@ -1590,6 +1599,90 @@ function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onc
 const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
 function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + spOthersBtn() + (S.libF ? '' : gAddBtn()); const so = $('lib').querySelector('[data-spo]'); if(so) so.onclick = () => { store.set('spothers', spShowOthers() ? null : '1'); renderLib(); }; bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); if(S.view === 'library') viewLibrary(); }
+/* ========== 19b. Página de playlist do Onda (só sua ou em grupo), no estilo do Spotify ==========
+capa em mosaico, dono e duração, buscar e ordenar dentro da playlist, "+ Adicionar" sem sair da página, "Nome e detalhes" e data em que cada música entrou */
+const PLS = { key:'', q:'', sort:'custom', add:false };
+const dmyS = t => t ? new Date(t).toLocaleDateString('pt-BR', { day:'numeric', month:'short', year:'numeric' }) : '—';
+function plSorted(items){
+let l = items.slice(); const q = qNorm(PLS.q);
+if(q) l = l.filter(x => qNorm((x.title || '') + ' ' + (x.channel || '')).includes(q));
+const s = PLS.sort;
+if(s === 'title') l.sort((a, b) => String(a.title).localeCompare(String(b.title), 'pt'));
+else if(s === 'artist') l.sort((a, b) => String(a.channel).localeCompare(String(b.channel), 'pt'));
+else if(s === 'added') l.sort((a, b) => (b.at || 0) - (a.at || 0));
+else if(s === 'dur') l.sort((a, b) => (a.ms || 0) - (b.ms || 0));
+return l;
+}
+function plPage(p, grp){
+const key = (grp ? 'cpl:' : 'pl:') + p.id; if(PLS.key !== key) Object.assign(PLS, { key, q:'', sort:'custom', add:false });
+const me = FB.user?.uid;
+const meta = () => { const n = p.items.length, own = grp ? (p.names?.[p.owner] || 'Alguém') : (myName() || 'Você'), ph = grp ? '' : myPhoto();
+return `<span class="pav">${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer">` : esc(own.charAt(0).toUpperCase())}</span><b>${esc(own)}</b>${grp && p.members.length > 1 ? ` <span>+ ${p.members.length - 1} ${p.members.length === 2 ? 'pessoa' : 'pessoas'}</span>` : ''} <span>• ${n} ${n === 1 ? 'música' : 'músicas'}${n ? ', ' + fmtLong(totalMs(p.items)) : ''}</span>`; };
+const PERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M19 8v6M16 11h6"/></svg>';
+const FIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+main.innerHTML = `<div class="hero plh">${cov(p, 'hc')}<div><small>${grp ? 'Playlist em grupo' : 'Playlist'}</small><h1>${esc(p.name)}</h1>${p.desc ? `<p class="pdesc">${esc(p.desc)}</p>` : ''}<p class="pmeta" id="plMeta">${meta()}</p></div></div>`
++ `<div class="acts"><button class="bigplay" id="aPlay" aria-label="Tocar" title="Tocar">${PLAYI}</button><button class="ic" id="aShuf" aria-label="Tocar em ordem aleatória" title="Tocar em ordem aleatória">${SHUFI}</button><button class="ic" id="aInv" aria-label="Convidar colaborador" title="${grp ? 'Convidar amigos' : 'Fazer em grupo com amigos'}">${PERS}</button><button class="ic" id="aMore" aria-label="Mais opções" title="Mais opções">${DOTS}</button></div>`
++ `<div class="plbar"><button class="chip${PLS.add ? ' on' : ''}" id="plAdd">${PLUS} Adicionar</button><button class="chip" id="plEdit">✎ Nome e detalhes</button><span class="plsp"></span><label class="plfind${PLS.q ? ' on' : ''}" title="Buscar na playlist">${FIND}<input id="plFind" type="search" placeholder="Buscar na playlist" value="${esc(PLS.q)}" autocomplete="off"></label><select id="plSort" class="plsort" aria-label="Ordenar">${[['custom', 'Ordem personalizada'], ['title', 'Título'], ['artist', 'Artista'], ['added', 'Adicionada em'], ['dur', 'Duração']].map(([v, l]) => `<option value="${v}"${PLS.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`
++ (grp ? `<div class="cplm">${p.members.map(u => `<button class="cplp ${u === me ? '' : 'ulink'}" data-uid="${u === me ? '' : esc(u)}">${u === p.owner ? '♛ ' : ''}${esc(p.names?.[u] || 'Alguém')}${u === me ? ' (você)' : ''}</button>`).join('')}</div>` : '')
++ `<div class="pladd${PLS.add ? '' : ' hide'}" id="plAddBox"><input class="field" id="plAddQ" type="search" placeholder="Procure músicas para adicionar (Enter para buscar)" autocomplete="off"><div id="plAddR"></div></div>`
++ `<div class="plth"><span>#</span><span></span><span>Título</span><span class="ad">Adicionada em</span><span></span><span title="Duração">⏱</span></div><div id="plRows"></div>`;
+const rows = () => { const l = plSorted(p.items), box = $('plRows'); if(!box) return;
+box.innerHTML = p.items.length ? (l.length ? ytRows(l, { pl:true, rate:true, added:true }) : '<div class="empty">Nada encontrado nessa playlist.</div>') : `<div class="empty">Ainda sem músicas. Toque em <b>+ Adicionar</b> para procurar${grp ? '. Todo mundo do grupo vê as músicas que entrarem' : ''}.</div>`;
+bindYtRows(box, l); };
+rows();
+const refresh = async () => { const np = grp ? await cplGet(p.id).catch(() => null) : pls().find(x => x.id === p.id); if(np && S.cur === key){ p = np; rows(); $('plMeta').innerHTML = meta(); ytActs(p.items); addRes(); } };
+ytActs(p.items); rateChips(p.items, p.name);
+if(!grp){ const hc = main.querySelector('.hero .hc'); if(hc){ const w = document.createElement('button'); w.className = 'hcw'; w.title = 'Trocar capa'; w.setAttribute('aria-label', 'Trocar capa'); hc.replaceWith(w); w.appendChild(hc); w.insertAdjacentHTML('beforeend', '<span class="hce">✎ Trocar capa</span>'); w.onclick = () => coverModal(p); } }
+$('aInv').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist com amigos'); cplInvite(p); };
+$('plFind').oninput = e => { PLS.q = e.target.value; e.target.parentElement.classList.toggle('on', !!PLS.q); rows(); };
+$('plSort').onchange = e => { PLS.sort = e.target.value; rows(); };
+/* + Adicionar: procura sem sair da playlist (sugestões das suas curtidas antes de gastar uma busca) */
+let addItems = [];
+const addRes = (items, title) => { const box = $('plAddR'); if(!box) return; if(items){ addItems = items; box.dataset.t = title || ''; } const has = new Set(p.items.map(x => x.id));
+box.innerHTML = addItems.length ? (box.dataset.t ? `<p class="muted" style="margin:10px 0 4px">${esc(box.dataset.t)}</p>` : '') + '<div class="list">' + addItems.map((v, i) => `<div class="row plar"><span class="n"></span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel || '')}</span></span><span class="ra"><button class="chip${has.has(v.id) ? ' on' : ''}" data-pla="${i}">${has.has(v.id) ? '✓ Adicionada' : 'Adicionar'}</button></span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : `<p class="muted">${box.dataset.t ? 'Digite acima o nome da música ou do artista para procurar.' : 'Nada encontrado.'}</p>`;
+box.querySelectorAll('[data-pla]').forEach(b => b.onclick = async () => { const it = addItems[Number(b.dataset.pla)]; if(has.has(it.id)) return; b.disabled = true; if(grp) await cplAdd(p.id, it); else addToPl(p.id, it); await refresh(); }); };
+const sugg = () => { const has = new Set(p.items.map(x => x.id)); addRes(ytSaved().filter(x => !has.has(x.id)).slice(0, 8), 'Sugestões das suas músicas curtidas'); };
+let aq = null;
+const addSearch = async v => { v = v.trim(); if(v.length < 3) return sugg(); $('plAddR').innerHTML = '<div class="empty">Procurando…</div>'; try{ const r = await ytSearch(v, true); if($('plAddQ')?.value.trim() === v) addRes(r.slice(0, 10), ''); }catch(e){ $('plAddR').innerHTML = `<div class="empty">${esc(e.message)}</div>`; } };
+$('plAdd').onclick = () => { PLS.add = !PLS.add; $('plAddBox').classList.toggle('hide', !PLS.add); $('plAdd').classList.toggle('on', PLS.add); if(PLS.add){ if(!addItems.length) sugg(); $('plAddQ').focus(); } };
+$('plAddQ').oninput = e => { clearTimeout(aq); const v = e.target.value; aq = setTimeout(() => addSearch(v), v.trim().length < 3 ? 0 : 1600); };
+$('plAddQ').onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(aq); addSearch(e.target.value); } };
+if(PLS.add) sugg();
+/* Nome e detalhes */
+$('plEdit').onclick = () => {
+modal(`<h3>Nome e detalhes</h3><input class="field" id="pdN" maxlength="80" value="${esc(p.name)}" placeholder="Nome da playlist"><textarea class="field" id="pdD" rows="4" maxlength="300" placeholder="Descrição (opcional)">${esc(p.desc || '')}</textarea><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+$('mcancel').onclick = closeModal;
+$('mok').onclick = async () => { const n = $('pdN').value.trim(), d = $('pdD').value.trim().slice(0, 300); if(!n) return toast('Dê um nome para a playlist');
+if(grp){ try{ await cplSave(p.id, { name:n.slice(0, 80), desc:d }); await cplGet(p.id); }catch{ return toast('Não consegui salvar agora'); } }
+else { const l = pls(), x = l.find(y => y.id === p.id); if(x){ x.name = n; if(d) x.desc = d; else delete x.desc; savePls(l); } }
+closeModal(); renderLib(); open(grp ? 'cpl' : 'pl', p.id); };
+};
+$('aMore').onclick = () => {
+if(grp){
+const own = p.owner === me;
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="inv"><span class="ph cover">👥</span><b>Convidar amigos</b><span></span></button><button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Nome e detalhes</b><span></span></button><button class="opt danger" data-a="out"><span class="ph cover">${XI}</span><b>${own ? 'Excluir para todos' : 'Sair da playlist'}</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+b.querySelector('[data-a="inv"]').onclick = () => cplInvite(p);
+b.querySelector('[data-a="ed"]').onclick = () => $('plEdit').click();
+b.querySelector('[data-a="out"]').onclick = () => {
+modal(`<h3>${own ? `Excluir “${esc(p.name)}” para todos?` : `Sair de “${esc(p.name)}”?`}</h3><p>${own ? 'A playlist some para todo mundo do grupo. Não dá para desfazer.' : 'Você deixa de ver a playlist. Alguém do grupo pode te convidar de novo.'}</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">${own ? 'Excluir' : 'Sair'}</button></div>`);
+$('mcancel').onclick = closeModal;
+$('mok').onclick = async () => { try{ if(own) await FB.F.deleteDoc(cplRef(p.id)); else await cplSave(p.id, { members:p.members.filter(u => u !== me) }); CP.list = CP.list.filter(x => x.id !== p.id); closeModal(); renderLib(); toast(own ? 'Playlist excluída' : 'Você saiu da playlist'); go('home'); }catch(e){ console.warn('cpl', e); toast('Não consegui agora'); } };
+};
+return;
+}
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Nome e detalhes</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">👥</span><b>Fazer em grupo com amigos</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+b.querySelector('[data-a="cov"]').onclick = () => coverModal(p);
+b.querySelector('[data-a="ed"]').onclick = () => $('plEdit').click();
+b.querySelector('[data-a="grp"]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); cplInvite(p); };
+b.querySelector('[data-a="del"]').onclick = () => {
+modal(`<h3>Excluir “${esc(p.name)}”?</h3><p>A playlist e a lista de vídeos dela somem deste aparelho. Não dá para desfazer.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Excluir</button></div>`);
+$('mcancel').onclick = closeModal;
+$('mok').onclick = () => { savePls(pls().filter(y => y.id !== p.id)); closeModal(); toast('Playlist excluída'); go('home'); };
+};
+};
+}
 /* ========== 20. Telas ========== */
 const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
@@ -1764,44 +1857,11 @@ if(kind === 'cpl'){
 let p = null; try{ p = await cplGet(id); }catch(e){ console.warn('cpl', e); }
 if(S.cur !== 'cpl:' + id) return;
 if(!p){ main.innerHTML = '<div class="empty">Essa playlist em grupo não existe mais, ou você não faz mais parte dela.</div>'; renderLib(); return; }
-const nm = u => esc(p.names?.[u] || 'Alguém'), me = FB.user?.uid;
-main.innerHTML = hero('Playlist em grupo', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true)
-+ `<div class="cplm">${p.members.map(u => `<button class="cplp ${u === me ? '' : 'ulink'}" data-uid="${u === me ? '' : esc(u)}">${u === p.owner ? '♛ ' : ''}${nm(u)}${u === me ? ' (você)' : ''}</button>`).join('')}<button class="btn ghost" id="cpInv">+ Convidar amigos</button></div>`
-+ (p.items.length ? ytRows(p.items, { pl:true, rate:true }) : '<div class="empty">Ainda sem músicas. Busque lá em cima e toque no <b>+</b> para adicionar aqui. Todo mundo do grupo vê na hora que abrir.</div>');
-ytActs(p.items); bindYtRows(main, p.items); rateChips(p.items, p.name);
-$('cpInv').onclick = () => cplInvite(p);
-$('aMore').onclick = () => {
-const own = p.owner === me;
-const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="inv"><span class="ph cover">👥</span><b>Convidar amigos</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="out"><span class="ph cover">${XI}</span><b>${own ? 'Excluir para todos' : 'Sair da playlist'}</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
-$('mcancel').onclick = closeModal;
-b.querySelector('[data-a="inv"]').onclick = () => cplInvite(p);
-b.querySelector('[data-a="ren"]').onclick = () => askName('Renomear playlist', p.name, async n => { try{ await cplSave(p.id, { name:n.slice(0, 80) }); await cplGet(p.id); renderLib(); open('cpl', p.id); }catch{ toast('Não consegui renomear agora'); } });
-b.querySelector('[data-a="out"]').onclick = () => {
-modal(`<h3>${own ? `Excluir “${esc(p.name)}” para todos?` : `Sair de “${esc(p.name)}”?`}</h3><p>${own ? 'A playlist some para todo mundo do grupo. Não dá para desfazer.' : 'Você deixa de ver a playlist. Alguém do grupo pode te convidar de novo.'}</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">${own ? 'Excluir' : 'Sair'}</button></div>`);
-$('mcancel').onclick = closeModal;
-$('mok').onclick = async () => { try{ if(own) await FB.F.deleteDoc(cplRef(p.id)); else await cplSave(p.id, { members:p.members.filter(u => u !== me) }); CP.list = CP.list.filter(x => x.id !== p.id); closeModal(); renderLib(); toast(own ? 'Playlist excluída' : 'Você saiu da playlist'); go('home'); }catch(e){ console.warn('cpl', e); toast('Não consegui agora'); } };
-};
-};
-return;
+return plPage(p, true);
 }
 if(kind === 'pl'){
 const p = pls().find(x => x.id === id); if(!p){ main.innerHTML = '<div class="empty">Essa playlist não existe mais.</div>'; return; }
-main.innerHTML = hero('Playlist', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true) + (p.items.length ? ytRows(p.items, { pl:true, rate:true }) : '<div class="empty">Playlist vazia. Busque músicas lá em cima e toque no <b>+</b> para adicionar aqui.</div>');
-ytActs(p.items); bindYtRows(main, p.items); rateChips(p.items, p.name);
-const hc = main.querySelector('.hero .hc'); if(hc){ const w = document.createElement('button'); w.className = 'hcw'; w.title = 'Trocar capa'; w.setAttribute('aria-label', 'Trocar capa'); hc.replaceWith(w); w.appendChild(hc); w.insertAdjacentHTML('beforeend', '<span class="hce">✎ Trocar capa</span>'); w.onclick = () => coverModal(p); }
-$('aMore').onclick = () => {
-const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">👥</span><b>Fazer em grupo com amigos</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
-$('mcancel').onclick = closeModal;
-b.querySelector('[data-a="cov"]').onclick = () => coverModal(p);
-b.querySelector('[data-a="grp"]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); cplInvite(p); };
-b.querySelector('[data-a="ren"]').onclick = () => askName('Renomear playlist', p.name, n => { const l = pls(); const x = l.find(y => y.id === p.id); if(x){ x.name = n; savePls(l); open('pl', p.id); } });
-b.querySelector('[data-a="del"]').onclick = () => {
-modal(`<h3>Excluir “${esc(p.name)}”?</h3><p>A playlist e a lista de vídeos dela somem deste aparelho. Não dá para desfazer.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Excluir</button></div>`);
-$('mcancel').onclick = closeModal;
-$('mok').onclick = () => { savePls(pls().filter(y => y.id !== p.id)); closeModal(); toast('Playlist excluída'); go('home'); };
-};
-};
-return;
+return plPage(p, false);
 }
 if(kind === 'liked'){
 const key = S.cur, tr = []; let url = '/me/tracks?limit=50';
@@ -2983,7 +3043,7 @@ Playlists em grupo ficam em cpls/{id}: todo mundo da lista "members" pode ver, a
 const CP = { list:[], t:0 };
 const cpls = () => CP.list;
 const cplRef = id => FB.F.doc(FB.db, 'cpls', id);
-const cplItem = it => ({ id:it.id || '', ...(it.sp ? { sp:it.sp } : {}), title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 80), thumb:it.thumb || '', ms:it.ms || 0, by:FB.user?.uid || '' });
+const cplItem = it => ({ id:it.id || '', ...(it.sp ? { sp:it.sp } : {}), title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 80), thumb:it.thumb || '', ms:it.ms || 0, by:FB.user?.uid || '', at:it.at || Date.now() });
 async function inboxSend(uid, data){ const F = FB.F, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await F.setDoc(F.doc(FB.db, 'inbox', uid, 'items', id), { from:FB.user.uid, name:String(myName() || 'Alguém').slice(0, 40), type:data.type, code:String(data.code || '').slice(0, 40), title:String(data.title || '').slice(0, 100), at:Date.now() }); }
 async function inboxPull(){
 if(!signedIn()) return; const F = FB.F, me = FB.user.uid;
