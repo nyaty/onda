@@ -814,7 +814,7 @@ const decode = s => new DOMParser().parseFromString(String(s ?? ''), 'text/html'
 const isoMs = d => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || '') || []; return ((+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0)) * 1000; };
 function ytErr(j){
 const reason = j?.error?.errors?.[0]?.reason || '';
-if(/quota/i.test(reason)) return 'Limite diário de buscas do YouTube atingido. Ele renova todo dia por volta das 4h/5h (horário de Brasília).';
+if(/quota|rateLimit/i.test(reason) || /quota exceeded/i.test(j?.error?.message || '')) return 'Limite diário de buscas do YouTube atingido. Ele renova todo dia por volta das 4h/5h (horário de Brasília).';
 if(/keyInvalid|badRequest/i.test(reason) || /API key not valid/i.test(j?.error?.message||'')) return 'Chave do YouTube inválida. Confira no seu perfil → Chave do YouTube.';
 if(/accessNotConfigured|SERVICE_DISABLED/i.test(reason + JSON.stringify(j?.error?.details||''))) return 'Ative a “YouTube Data API v3” no Google Cloud para essa chave.';
 if(/referer|forbidden/i.test(reason)) return 'A chave está restrita a outro site. Adicione o endereço do Onda nas restrições da chave.';
@@ -1076,23 +1076,31 @@ R.cho.set(it.id, sec); return sec;
 const RH = on => `<span class="ri">${heart(on)}</span>${on ? 'Curtida' : 'Curtir'}`;
 async function reelsFetch(){
 if(R.loading || R.next === null) return; R.loading = true; const vert = R.vert;
+let relaxed = false;
 try{
 let j;
-if(vert){
+/* "Em pé" usa a busca do YouTube, que é cara (o limite diário é dividido por todo mundo): guarda a 1ª página por 6 h; se o limite acabar, mostra os clipes em alta */
+const cache = (() => { try{ return JSON.parse(store.get('reelv') || 'null'); }catch{ return null; } })();
+if(vert && !R.next && !R.items.length && cache && Date.now() - cache.at < 6 * 3600e3 && cache.items?.length){ j = { items:null, nextPageToken:cache.next, cached:cache.items }; }
+else if(vert && !R.vfail){ try{
 const sp = new URLSearchParams({ part:'snippet', type:'video', videoDuration:'short', videoEmbeddable:'true', videoCategoryId:'10', regionCode:'BR', relevanceLanguage:'pt', order:'viewCount', publishedAfter:new Date(Date.now() - 60 * 864e5).toISOString(), q:'música #shorts', maxResults:'50', key: ytKey() });
 if(R.next) sp.set('pageToken', R.next);
 const r1 = await fetch('https://www.googleapis.com/youtube/v3/search?' + sp); const j1 = await r1.json(); if(!r1.ok) throw new Error(ytErr(j1));
 const ids = (j1.items || []).map(x => x.id?.videoId).filter(Boolean);
 const r2 = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'snippet,contentDetails,status', id:ids.join(','), key: ytKey() })); j = await r2.json(); if(!r2.ok) throw new Error(ytErr(j));
 j.nextPageToken = j1.nextPageToken;
-} else {
+if(!R.next) store.set('reelv', JSON.stringify({ at:Date.now(), next:j1.nextPageToken || null, items:(j.items || []).filter(v => v.status?.embeddable !== false).map(vidItem) }));
+}catch(e){ if(!/Limite diário/.test(e.message)) throw e; R.vfail = true; R.next = undefined; toast('O limite de buscas do YouTube acabou por hoje. Mostrando os clipes em alta.'); }
+}
+if(!j || (R.vfail && vert && !j.cached)){
+relaxed = vert;
 const p = new URLSearchParams({ part:'snippet,contentDetails,status', chart:'mostPopular', videoCategoryId:'10', regionCode:'BR', maxResults:'50', key: ytKey() });
 if(R.next) p.set('pageToken', R.next);
 const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + p); j = await r.json(); if(!r.ok) throw new Error(ytErr(j));
 }
 if(vert !== R.vert){ R.loading = false; return; }
 R.next = j.nextPageToken || null;
-const add = (j.items || []).filter(v => v.status?.embeddable !== false).map(vidItem).filter(v => (vert ? v.ms > 0 && v.ms <= 180000 : v.ms >= 60000 && v.ms <= 600000) && !R.items.some(x => x.id === v.id));
+const add = (j.cached || (j.items || []).filter(v => v.status?.embeddable !== false).map(vidItem)).filter(v => (vert && !relaxed ? v.ms > 0 && v.ms <= 180000 : v.ms >= 60000 && v.ms <= 600000) && !R.items.some(x => x.id === v.id));
 for(let k = add.length - 1; k > 0; k--){ const m = Math.floor(Math.random() * (k + 1)); [add[k], add[m]] = [add[m], add[k]]; }
 add.forEach(v => S.ytIndex.set(v.id, v)); R.items.push(...add);
 if(!vert && R.chorus) add.slice(0, 2).forEach(v => chorusOf(v));
