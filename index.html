@@ -283,7 +283,8 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 .unow{display:flex;align-items:center;gap:14px;max-width:720px;padding:12px 14px;border-radius:14px;background:var(--panel);margin-bottom:8px}.unow img{width:60px;height:60px;border-radius:8px;object-fit:cover}.unow>span{display:flex;flex-direction:column;min-width:0;flex:1}.unow small{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase}.unow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unow span span{color:var(--mute);font-size:14px}.unow .vpp{margin:0;flex:none}
 .medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.medal{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--panel);opacity:.4;filter:grayscale(1)}.medal.on{opacity:1;filter:none;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 25%,#1c1a22),#1c1a22)}.medal span{font-size:26px}.medal b{font-size:14px}.medal small{font-size:12px;color:var(--mute)}
 .pubc{max-width:720px;border-radius:14px;background:var(--panel);overflow:hidden;margin:16px 0 8px;padding-bottom:14px}.pubb{height:70px}.pubt{display:flex;flex-direction:column;padding:12px 16px 12px}.pubt span{color:var(--mute);font-size:14px}.pubc .acts{padding:0 16px}
-.bans{display:flex;flex-wrap:wrap;gap:8px}.bans button{width:44px;height:44px;border-radius:10px;border:3px solid transparent}.bans button.on{border-color:#fff}
+.thbox{background:var(--panel);border-radius:12px;padding:14px 16px;margin:6px 0}.thbox b{display:block}.thbox>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 10px}.thsw{display:flex;flex-wrap:wrap;gap:8px}.thsw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}.thsw button.on{border-color:#fff}.thsw .auto,.thsw .off{width:auto;padding:0 12px;border-radius:999px;background:var(--panel2);font-size:13px;font-weight:600}
+.bans{display:flex;flex-wrap:wrap;gap:8px}.bans button{width:44px;height:44px;border-radius:10px;border:3px solid transparent}.bans button.on{border-color:#fff}.bans .banph{width:auto;padding:0 12px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--ink)}
 .chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}.ulink{cursor:pointer}.ulink:hover{text-decoration:underline}
 @media(max-width:760px){.ubanner{height:120px}.uhead{margin-top:-46px;padding:0 6px}.uav{width:92px;height:92px;font-size:34px}}
 .rd{display:inline-flex;gap:4px;align-items:center}.rd i{width:10px;height:10px;border-radius:50%;background:#ffffff2e;cursor:pointer;transition:transform .1s}.rd i.on{background:var(--acc)}.rd i:hover{transform:scale(1.25)}.rd.big i{width:16px;height:16px}.rd.big{gap:7px}
@@ -1750,14 +1751,20 @@ const ic = { sp:'<path d="M4 15v-6M8 18V6M12 15V9M16 20V4M20 15V9" stroke="curre
 const c = (k, name, on, cls) => `<button class="conn ${cls}${on ? ' on' : ''}" data-cn="${k}" title="${on ? 'Desconectar ' : 'Conectar '}${name}"><span class="ci"><svg viewBox="0 0 24 24" width="26" height="26">${ic[k]}</svg>${on ? '<i></i>' : ''}</span><b>${name}</b><small>${on ? 'Conectado' : 'Conectar'}</small></button>`;
 return '<h2>Conexões</h2><div class="conns">' + c('sp', 'Spotify', !S.ytOnly, 'csp') + c('yt', 'YouTube', gOn(), 'cyt') + c('sc', 'SoundCloud', false, 'csc') + '</div>';
 }
+const THUES = [0, 20, 38, 55, 90, 140, 170, 195, 215, 245, 275, 300, 330];
+function themeHTML(){
+const cur = store.get('dyn') || 'auto';
+return `<div class="thbox"><b>Cor do app</b><span>Automática muda conforme a capa da música. Ou escolha uma cor fixa.</span><div class="thsw"><button data-th="auto" class="auto ${cur === 'auto' ? 'on' : ''}" title="Automática (pela música)">Auto</button>${THUES.map(h => `<button data-th="h:${h}" class="${cur === 'h:' + h ? 'on' : ''}" style="background:linear-gradient(135deg,hsl(${h} 70% 60%),hsl(${h} 55% 24%))" aria-label="Cor ${h}"></button>`).join('')}<button data-th="0" class="off ${cur === '0' ? 'on' : ''}" title="Sem cor">Sem cor</button></div></div>`;
+}
 function settingsHTML(){
 const o = (k, t, sub) => `<button class="opt" data-st="${k}"><span class="ph cover">${NOTE}</span><span><b>${t}</b>${sub ? `<br><span>${sub}</span>` : ''}</span><span></span></button>`;
 return connHTML() + '<h2>Configurações</h2><div class="sets">'
 + (gOn() ? o('gsel', 'Escolher playlists do YouTube', 'O que aparece na sua biblioteca') : '')
 + (S.ytOnly ? '' : o('spyt', 'Tocar Spotify pelo YouTube: ' + (spYtMode() ? 'ligado' : 'desligado'), 'Útil para conta gratuita'))
-+ o('dyn', 'Cores acompanham a música: ' + (TH.on() ? 'ligado' : 'desligado'), 'O app muda de cor conforme a capa que está tocando') + o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>';
++ themeHTML() + o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>';
 }
 function bindSettings(){
+main.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { const v = b.dataset.th; store.set('dyn', v === 'auto' ? null : v); TH.url = '-'; themeFor(curTrack()?.thumb || ''); main.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); toast(v === 'auto' ? 'A cor vai acompanhar a música' : v === '0' ? 'Cores da música desligadas' : 'Cor fixa escolhida'); });
 main.querySelectorAll('[data-st]').forEach(b => b.onclick = () => ({ dyn: () => { store.set('dyn', TH.on() ? '0' : null); TH.url = '-'; themeFor(curTrack()?.thumb || ''); viewProfile(); }, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); viewProfile(); }, key: keyModal })[b.dataset.st]());
 main.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
 const on = b.classList.contains('on'), k = b.dataset.cn;
@@ -1838,7 +1845,7 @@ const items = top.map(([id]) => { const [t, c] = String(titles[id] || id).split(
 main.querySelectorAll('[data-top]').forEach(r => r.onclick = () => ytPlay(items, Number(r.dataset.top)));
 }
 /* ---------- Cores que acompanham a capa ---------- */
-const TH = { url:'', cache:new Map(), on:() => store.get('dyn') !== '0' };
+const TH = { url:'', cache:new Map(), on:() => store.get('dyn') !== '0', fixed:() => { const m = /^h:(\d+)$/.exec(store.get('dyn') || ''); return m ? Number(m[1]) : null; } };
 function rgbHsl(r, g, b){ r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if(mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
 async function coverColor(url){
 if(TH.cache.has(url)) return TH.cache.get(url);
@@ -1857,18 +1864,21 @@ const b = bins[k] = bins[k] || { w:0, x:0, y:0, s:0, l:0 }; b.w += w; b.x += Mat
 }
 const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
 /* média do matiz em círculo: vermelho fica dos dois lados (0 e 1); a média simples dava verde/ciano */
-const col = best && best.w > 2 ? [((Math.atan2(best.y, best.x) / (2 * Math.PI)) + 1) % 1, best.s / best.w, best.l / best.w] : null;
+let col = best && best.w > 2 ? [((Math.atan2(best.y, best.x) / (2 * Math.PI)) + 1) % 1, best.s / best.w, best.l / best.w] : null;
+/* capa quase sem cor (preto e branco, escura): usa um tom suave dela em vez de não mudar nada */
+if(!col){ let x = 0, y = 0, sw = 0, sl = 0, n = 0; for(let i = 0; i < d.length; i += 4){ const [h, s2, l] = rgbHsl(d[i], d[i + 1], d[i + 2]); if(l < .06 || l > .96) continue; x += Math.cos(h * 2 * Math.PI) * s2; y += Math.sin(h * 2 * Math.PI) * s2; sw += s2; sl += l; n++; } if(n) col = [((Math.atan2(y, x) / (2 * Math.PI)) + 1) % 1, sw / n, sl / n, true]; }
 TH.cache.set(url, col); return col;
 }
 function applyTheme(col){
 const r = document.documentElement.style;
 if(!col || !TH.on()){ r.removeProperty('--acc'); r.removeProperty('--tint'); r.removeProperty('--tint2'); document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#050407'); return; }
-const h = Math.round(col[0] * 360), s = Math.round(Math.min(.95, Math.max(.5, col[1])) * 100);
+const h = Math.round(col[0] * 360), s = Math.round((col[3] ? Math.min(.35, Math.max(.12, col[1])) : Math.min(.95, Math.max(.5, col[1]))) * 100);
 r.setProperty('--acc', `hsl(${h} ${s}% 64%)`);
 r.setProperty('--tint', `hsl(${h} ${Math.min(s, 60)}% 26%)`);
 r.setProperty('--tint2', `hsl(${h} ${Math.min(s, 45)}% 12%)`);
 }
 async function themeFor(url){
+if(TH.fixed() !== null){ TH.url = 'fixed'; return applyTheme([TH.fixed() / 360, .7, .5]); }
 if(url === TH.url) return; TH.url = url;
 if(!url || !TH.on()) return applyTheme(null);
 try{ const col = await coverColor(url); if(TH.url === url) applyTheme(col); }catch{ if(TH.url === url) applyTheme(null); }
@@ -2328,8 +2338,8 @@ $('aShareR').onclick = () => shareRatings(title, items);
 }
 /* ---------- Perfil público, amigos e medalhas ---------- */
 const PF = { me:null, friends:[], ft:0, lastNow:'', nt:0, cache:new Map() };
-const BANNERS = [['#ff6b4a','#7a1d4a'],['#3b82f6','#111a3d'],['#22c55e','#0b2e19'],['#a855f7','#2a0f45'],['#f59e0b','#4a1d05'],['#ec4899','#4a0f2a'],['#14b8a6','#06302c'],['#64748b','#0f172a']];
-const banStyle = p => { const b = BANNERS[p?.banner || 0] || BANNERS[0]; return `background:linear-gradient(135deg,${b[0]},${b[1]})`; };
+const BANNERS = [['#ff6b4a','#7a1d4a'],['#3b82f6','#111a3d'],['#22c55e','#0b2e19'],['#a855f7','#2a0f45'],['#f59e0b','#4a1d05'],['#ec4899','#4a0f2a'],['#14b8a6','#06302c'],['#64748b','#0f172a'],['#ef4444','#3f0a0a'],['#eab308','#3a2c04'],['#84cc16','#1c3005'],['#06b6d4','#062a33'],['#6366f1','#1a1745'],['#f472b6','#5b1f8a'],['#fb923c','#1e3a8a'],['#e5e7eb','#374151']];
+const banStyle = p => { if(p?.banner === -1 && p.bcol) return `background:linear-gradient(135deg,hsl(${p.bcol[0]} ${p.bcol[1]}% 58%),hsl(${p.bcol[0]} ${Math.min(p.bcol[1], 60)}% 16%))`; const b = BANNERS[p?.banner || 0] || BANNERS[0]; return `background:linear-gradient(135deg,${b[0]},${b[1]})`; };
 const MEDALS = {
 first:['🎵', 'Primeira música', 'Ouviu a primeira música no Onda'],
 h10:['⏱️', '10 horas', 'Passou 10 horas ouvindo'],
@@ -2367,7 +2377,7 @@ return PF.me;
 async function saveProf(patch){
 const p = await myProf(); if(!p || !verified()) return;
 Object.assign(p, patch); meCache(p); Object.assign(p, { name:String(myName() || 'Alguém').slice(0, 40), photo:myPhotoS() });
-try{ await FB.F.setDoc(profRef(FB.user.uid), { name:p.name, photo:p.photo, ...(p.cname ? { cname:p.cname } : {}), ...(p.cphoto !== undefined ? { cphoto:p.cphoto, cphotoS:p.cphotoS || '' } : {}), bio:String(p.bio || '').slice(0, 160), banner:Number(p.banner) || 0, showNow:p.showNow !== false, following:(p.following || []).slice(0, 200), badges:myMedals(), top:p.top || [], now:p.now || null, at:FB.F.serverTimestamp() }); }
+try{ await FB.F.setDoc(profRef(FB.user.uid), { name:p.name, photo:p.photo, ...(p.cname ? { cname:p.cname } : {}), ...(p.cphoto !== undefined ? { cphoto:p.cphoto, cphotoS:p.cphotoS || '' } : {}), bio:String(p.bio || '').slice(0, 160), banner:Number(p.banner) || 0, ...(p.bcol ? { bcol:p.bcol } : {}), showNow:p.showNow !== false, following:(p.following || []).slice(0, 200), badges:myMedals(), top:p.top || [], now:p.now || null, at:FB.F.serverTimestamp() }); }
 catch(e){ console.warn('perfil', e); toast('Não consegui salvar o perfil agora'); }
 }
 /* conta pros amigos o que está tocando (só com perfil e com a opção ligada) */
@@ -2460,7 +2470,7 @@ if(needVerify()) return;
 const p = await myProf(); if(!p) return;
 let ban = Number(p.banner) || 0, ph = { big:myPhoto(), small:myPhotoS() }, phChanged = false;
 const gPhoto = FB.user.providerData?.find(x => x.photoURL)?.photoURL || FB.user.photoURL || '';
-const m = modal(`<h3>Editar perfil</h3><div class="epf"><span class="epav" id="pAv"></span><div class="epbt"><button class="btn ghost" id="pPh" type="button">Trocar foto</button>${gPhoto ? '<button class="lnk" id="pPhG" type="button">Usar a foto do Google</button>' : ''}<button class="lnk" id="pPhX" type="button">Remover foto</button><input type="file" id="pPhF" accept="image/*" hidden></div></div><p class="muted" style="margin:14px 0 6px">Nome que aparece no Onda</p><input class="field" id="pName" maxlength="40" placeholder="Seu nome" value="${esc(myName())}"><p class="muted" style="margin:14px 0 6px">Cor do banner</p><div class="bans">${BANNERS.map((b, i) => `<button data-ban="${i}" class="${i === ban ? 'on' : ''}" style="background:linear-gradient(135deg,${b[0]},${b[1]})" aria-label="Cor ${i + 1}"></button>`).join('')}</div><p class="muted" style="margin:14px 0 6px">Sobre você</p><input class="field" id="pBio" maxlength="160" placeholder="Ex.: viciado em lo-fi e trilha de anime" value="${esc(p.bio || '')}"><label class="chk"><input type="checkbox" id="pNow" ${p.showNow !== false ? 'checked' : ''}> Mostrar para meus amigos o que estou ouvindo</label><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+const m = modal(`<h3>Editar perfil</h3><div class="epf"><span class="epav" id="pAv"></span><div class="epbt"><button class="btn ghost" id="pPh" type="button">Trocar foto</button>${gPhoto ? '<button class="lnk" id="pPhG" type="button">Usar a foto do Google</button>' : ''}<button class="lnk" id="pPhX" type="button">Remover foto</button><input type="file" id="pPhF" accept="image/*" hidden></div></div><p class="muted" style="margin:14px 0 6px">Nome que aparece no Onda</p><input class="field" id="pName" maxlength="40" placeholder="Seu nome" value="${esc(myName())}"><p class="muted" style="margin:14px 0 6px">Cor do banner</p><div class="bans"><button data-ban="-1" class="banph ${ban === -1 ? 'on' : ''}" title="Pegar a cor que combina com a sua foto">Da foto</button>${BANNERS.map((b, i) => `<button data-ban="${i}" class="${i === ban ? 'on' : ''}" style="background:linear-gradient(135deg,${b[0]},${b[1]})" aria-label="Cor ${i + 1}"></button>`).join('')}</div><p class="muted" style="margin:14px 0 6px">Sobre você</p><input class="field" id="pBio" maxlength="160" placeholder="Ex.: viciado em lo-fi e trilha de anime" value="${esc(p.bio || '')}"><label class="chk"><input type="checkbox" id="pNow" ${p.showNow !== false ? 'checked' : ''}> Mostrar para meus amigos o que estou ouvindo</label><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
 m.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => { ban = Number(b.dataset.ban); m.querySelectorAll('[data-ban]').forEach(x => x.classList.toggle('on', x === b)); });
 const paintAv = () => { $('pAv').innerHTML = ph.big ? `<img src="${esc(ph.big)}" alt="" referrerpolicy="no-referrer">` : esc(($('pName')?.value || myName() || '?').trim().charAt(0).toUpperCase()); };
 paintAv();
@@ -2476,6 +2486,7 @@ const nameChanged = nm !== myName(), show = $('pNow').checked, b = $('mok'); b.d
 const patch = { banner:ban, bio:$('pBio').value.trim(), showNow:show, now:show ? p.now : null };
 if(nameChanged) patch.cname = nm;
 if(phChanged){ patch.cphoto = ph.big; patch.cphotoS = ph.small; }
+if(ban === -1){ try{ const c = ph.big ? await coverColor(ph.big) : null; if(!c){ toast('Sua foto não tem cor para combinar. Escolha uma das cores.'); b.disabled = false; b.textContent = 'Salvar'; return; } patch.bcol = [Math.round(c[0] * 360), Math.round((c[3] ? Math.max(.2, c[1]) : Math.min(.85, Math.max(.45, c[1]))) * 100)]; }catch{ toast('Não consegui ler a cor da foto. Escolha uma das cores.'); b.disabled = false; b.textContent = 'Salvar'; return; } }
 await saveProf(patch);
 if(nameChanged) FB.A.updateProfile(FB.auth.currentUser, { displayName:nm }).catch(()=>{});
 closeModal(); toast('Perfil atualizado'); renderAvatar(); touchProfile().catch(()=>{});
