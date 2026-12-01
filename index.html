@@ -255,6 +255,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 }
 .keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
 .keybox p{color:var(--mute);font-size:14px;margin:0 0 10px}.keybox ol{color:var(--mute);font-size:14px;padding-left:20px;margin:10px 0 0}.keybox a{color:var(--acc2)}
+.kauto{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--panel2))}.kauto .btn{align-self:flex-start}.kauto small{color:var(--mute);font-size:13px;line-height:1.45}.kprog{font-size:14px;color:var(--ink)}.kprog:empty{display:none}.kprog.err{color:#ff8a7a}.kprog a{color:var(--acc2)}.kman summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0 10px}.kman[open] summary{margin-bottom:12px}
 .keyrow{display:flex;gap:8px}.keyst{color:var(--ink)!important}.keyrow .field{flex:1}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:40;padding:16px}
 .mbox{width:min(440px,100%);background:var(--panel2);border-radius:14px;padding:20px;max-height:80vh;overflow:auto;box-shadow:0 30px 80px #000}
@@ -619,6 +620,7 @@ Como o código está organizado (procure por "==========" + o número):
 07. Barra do player
 08. YouTube: busca
 08b. Notificações (sino no topo): avisos da chave do YouTube, novos seguidores e medalhas
+08c. Chave do YouTube automática (cria projeto + chave no Google Cloud da pessoa)
 09. Salvos e playlists (ficam neste aparelho)
 10. Janelas (modal)
 11. Linhas de vídeos do YouTube
@@ -776,12 +778,14 @@ const spItem = t => ({ sp: t.id, id: spMap()[t.id] || '', title: t.name, channel
 function playSpViaYt(tracks, i){ leaveYT(); const items = tracks.filter(t => t && t.id).map(spItem); if(!items.length) return; ytPlay(items, Math.min(i, items.length - 1)); }
 async function resolveSp(it){
 const m = spMap(); if(m[it.sp]){ it.id = m[it.sp]; return it; }
+/* outra pessoa já achou o vídeo dessa música? (economiza uma busca de 100 unidades) */
+const shv = await qcShared('sp|' + it.sp, 30 * 864e5); if(shv?.[0]?.id){ it.id = shv[0].id; m[it.sp] = it.id; store.set('sp2yt', JSON.stringify(m)); return it; }
 const res = await ytSearch(it.title + ' ' + it.channel.split(',')[0], true);
 if(!res.length) throw new Error('nada');
 const bad = /\b(live|ao vivo|cover|karaok\w*|8d|slowed|sped up|nightcore|reverb|instrumental|remix)\b/i;
 const score = c => sim(it.title, c.title) * 2 + sim(it.channel.split(',')[0], c.channel + ' ' + c.title) + (c.ms && it.ms ? Math.max(0, 1 - Math.abs(c.ms - it.ms) / 45000) : 0) - (bad.test(c.title) && !bad.test(it.title) ? 1.5 : 0);
 const best = res.slice(0, 10).map(c => [score(c), c]).sort((a, b) => b[0] - a[0])[0][1];
-it.id = best.id; m[it.sp] = best.id; const keys = Object.keys(m); if(keys.length > 3000) delete m[keys[0]]; store.set('sp2yt', JSON.stringify(m));
+it.id = best.id; m[it.sp] = best.id; const keys = Object.keys(m); if(keys.length > 3000) delete m[keys[0]]; store.set('sp2yt', JSON.stringify(m)); qcPut('sp|' + it.sp, [{ id:best.id }]);
 return it;
 }
 const ctl = async (path, method='POST') => { if(S.ytOnly) return toast('Escolha um vídeo do YouTube para tocar'); try{ await api('/me/player/' + path, { method }); setTimeout(poll, 350); }catch(e){ toast(e.message); } };
@@ -866,8 +870,8 @@ const qNorm = q => String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const qHash = s => { let h1 = 5381, h2 = 52711; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 31) ^ c; } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); };
 function qcLoad(){ try{ return JSON.parse(store.get('qcache') || '{}'); }catch{ return {}; } }
 function qcSave(ck, items){ const c = qcLoad(); c[ck] = { at:Date.now(), items }; const ks = Object.keys(c).sort((a, b) => c[b].at - c[a].at); ks.slice(80).forEach(k => delete c[k]); try{ store.set('qcache', JSON.stringify(c)); }catch{} }
-async function qcShared(ck){
-try{ await Promise.race([fbInit(), new Promise(r => setTimeout(r, 1500))]); const F = FB.F; if(!F || !FB.db || !FB.user) return null; const d = await F.getDoc(F.doc(FB.db, 'ytcache', qHash(ck))); if(!d.exists()) return null; const x = d.data(); if(x.q !== ck || Date.now() - (x.t || 0) > 3 * 864e5) return null; return JSON.parse(x.items); }catch{ return null; }
+async function qcShared(ck, maxAge = 3 * 864e5){
+try{ await Promise.race([fbInit(), new Promise(r => setTimeout(r, 1500))]); const F = FB.F; if(!F || !FB.db || !FB.user) return null; const d = await F.getDoc(F.doc(FB.db, 'ytcache', qHash(ck))); if(!d.exists()) return null; const x = d.data(); if(x.q !== ck || Date.now() - (x.t || 0) > maxAge) return null; return JSON.parse(x.items); }catch{ return null; }
 }
 async function qcPut(ck, items){ try{ if(!items.length || ck.length > 200) return; await Promise.race([fbInit(), new Promise(r => setTimeout(r, 3000))]); const F = FB.F; if(!F || !FB.db || !FB.user) return; F.setDoc(F.doc(FB.db, 'ytcache', qHash(ck)), { q:ck, items:JSON.stringify(items).slice(0, 19000), t:Date.now() }).catch(() => {}); }catch{} }
 async function ytSearch(q, music){
@@ -1031,19 +1035,93 @@ bindKeyForm(() => { closeModal(); if(S.view === 'home') viewHome(); });
 function keyForm(){
 return `<div class="keybox"><p>${keyGate() || store.get('ytkey') ? 'Com a sua própria chave, você tem 10.000 unidades de busca por dia só para você (cerca de 100 buscas).' : 'Por enquanto você usa a chave do Onda. Depois de 7 dias ou 50 músicas, vai precisar da sua própria chave para continuar buscando.'} ${signedIn() ? 'A chave fica guardada na sua conta e funciona em todos os seus aparelhos.' : 'Ela fica guardada neste aparelho (entre na sua conta para levar a outros aparelhos).'} Por segurança, a chave nunca é mostrada aqui.</p>
 <p class="keyst">${store.get('ytkey') ? 'Usando a sua chave (termina em …' + esc(store.get('ytkey').slice(-4)) + '). <button class="lnk" id="ytkeyDel" type="button">Voltar à chave padrão</button>' : keyGate() ? 'Você ainda não tem uma chave.' : 'Usando a chave padrão do Onda.'}</p>
+${store.get('ytkey') ? '' : `<div class="kauto"><button class="btn" id="ytkeyAuto" type="button">✨ Criar minha chave automaticamente</button><small>Entre com a sua conta Google e o Onda cria tudo sozinho (cerca de 1 minuto). Se o Google mostrar “O Google não verificou este app”, toque em <b>Avançado</b> → <b>Acessar Onda</b>. A conta precisa ter a verificação em duas etapas ligada. A permissão é usada só para criar a chave e é devolvida em seguida.</small><div class="kprog" id="ytkeyProg"></div></div>`}
+<details class="kman"${store.get('ytkey') ? ' open' : ''}><summary>${store.get('ytkey') ? 'Trocar por outra chave' : 'Prefiro fazer na mão'}</summary>
 <div class="keyrow"><input class="field" id="ytkey" type="password" placeholder="Colar nova chave" autocomplete="off" spellcheck="false"><button class="btn" id="ytkeySave" type="button">Salvar</button></div>
 <ol><li>Antes de tudo: o Google Cloud só abre para contas com <b>verificação em duas etapas</b> ligada. Se aparecer “Acesso ao Google Cloud bloqueado”, ative em <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">myaccount.google.com → Verificação em duas etapas</a>, espere alguns minutos e atualize a página.</li>
 <li>Abra <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com/projectcreate</a> e entre com sua conta Google. Dê um nome qualquer (ex.: “onda”) e toque em “Criar”.</li>
 <li>Com esse projeto selecionado, abra a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> e toque em “Ativar”.</li>
-<li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> → “Criar credenciais” → “Chave de API”. Não precisa de cartão.</li>
-<li>Recomendado: em “Restrições do aplicativo”, escolha “Sites” e adicione <code>${esc(location.origin)}/*</code>.</li>
-<li>Copie a chave, cole acima e toque em “Salvar”. O Onda testa a chave na hora.</li></ol></div>`;
+<li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> → “+ Criar credenciais” → “Chave de API”. Não precisa de cartão.</li>
+<li>Na janela que abrir: em “Selecionar restrições da API” marque só <b>YouTube Data API v3</b> (digite “youtube” no filtro). Em “Restrições do aplicativo”, escolha “Sites” e adicione <code>${esc(location.origin)}/*</code>. Toque em “Criar”.</li>
+<li>Copie a chave, cole acima e toque em “Salvar”. O Onda testa a chave na hora.</li></ol></details></div>`;
+}
+/* ========== 08c. Chave do YouTube automática ==========
+O Onda entra no Google Cloud da pessoa (com a permissão dela), cria o projeto "Onda YouTube", ativa a API e gera uma chave
+que só funciona neste site. A permissão é devolvida (revogada) assim que termina. */
+function cloudToken(){ return new Promise((res, rej) => {
+if(!window.google?.accounts?.oauth2){ loadGIS().catch(()=>{}); return rej(new Error('O login do Google ainda está carregando. Toque de novo em 1 segundo.')); }
+const tc = google.accounts.oauth2.initTokenClient({ client_id:G_CLIENT, scope:'https://www.googleapis.com/auth/cloud-platform',
+callback: r => r.error ? rej(new Error(r.error === 'access_denied' ? 'Você cancelou o login do Google.' : 'Erro no login do Google: ' + r.error)) : res(r.access_token),
+error_callback: e => rej(new Error(e?.type === 'popup_closed' ? 'Você fechou a janela do Google.' : 'A janela do Google foi bloqueada. Libere pop-ups para este site e tente de novo.')) });
+tc.requestAccessToken({ prompt:'select_account' });
+}); }
+async function gcx(tok, url, opt = {}){
+const r = await fetch(url, { method:opt.method || 'GET', headers:{ Authorization:'Bearer ' + tok, 'Content-Type':'application/json' }, body:opt.body ? JSON.stringify(opt.body) : undefined });
+const j = await r.json().catch(() => ({})); if(!r.ok){ const e = new Error(j?.error?.message || ('Erro ' + r.status)); e.st = r.status; e.j = j; throw e; } return j;
+}
+async function gcWait(tok, base, op, step){
+for(let i = 0; i < 60 && !op.done; i++){ await new Promise(r => setTimeout(r, 1500)); op = await gcx(tok, base + op.name); }
+if(!op.done) throw new Error('O Google demorou demais para ' + step + '. Tente de novo em alguns minutos.');
+if(op.error) throw Object.assign(new Error(op.error.message || ('Não deu para ' + step)), { j:op });
+return op.response || {};
+}
+function gcErr(e){
+const m = (e.message || '') + ' ' + JSON.stringify(e.j || '');
+if(/terms of service|ToS|tos_violation|accept.*terms/i.test(m)) return { msg:'Essa conta ainda não aceitou os termos do Google Cloud. Abra o Google Cloud uma vez, aceite os termos e tente de novo.', link:'https://console.cloud.google.com/', lt:'Abrir o Google Cloud' };
+if(/2-?step|2SV|multi-?factor|MFA|two.?step/i.test(m)) return { msg:'O Google Cloud exige verificação em duas etapas nessa conta. Ative, espere alguns minutos e tente de novo.', link:'https://myaccount.google.com/signinoptions/twosv', lt:'Ativar verificação em duas etapas' };
+if(/project.*(quota|limit)|(quota|limit).*project|too many/i.test(m)) return { msg:'Essa conta já tem projetos demais no Google Cloud. Apague algum que não usa e tente de novo.', link:'https://console.cloud.google.com/cloud-resource-manager', lt:'Ver projetos' };
+if(/SERVICE_DISABLED|has not been used|is disabled|not been enabled/i.test(m)) return { msg:'O Google ainda está ligando os serviços. Tente de novo em 2 minutos.' };
+if(/cancel|fechou|bloqueada|carregando/i.test(e.message || '')) return { msg:e.message };
+return { msg:'Não deu para criar a chave automaticamente (' + (e.message || 'erro') + '). Você pode fazer pelo passo a passo abaixo.' };
+}
+async function autoKey(onStep){
+const tok = await cloudToken();
+try{
+onStep('Procurando um projeto do Onda na sua conta…');
+let pid = null;
+try{ const sr = await gcx(tok, 'https://cloudresourcemanager.googleapis.com/v3/projects:search?query=' + encodeURIComponent('labels.onda:yt state:ACTIVE')); pid = sr.projects?.[0]?.projectId || null; }catch{}
+if(!pid){
+onStep('Criando o projeto “Onda YouTube” na sua conta…');
+const id = 'onda-yt-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const op = await gcx(tok, 'https://cloudresourcemanager.googleapis.com/v3/projects', { method:'POST', body:{ projectId:id, displayName:'Onda YouTube', labels:{ onda:'yt' } } });
+await gcWait(tok, 'https://cloudresourcemanager.googleapis.com/v3/', op, 'criar o projeto'); pid = id;
+}
+onStep('Ativando a API do YouTube (pode levar 1 minuto)…');
+const op2 = await gcx(tok, `https://serviceusage.googleapis.com/v1/projects/${pid}/services:batchEnable`, { method:'POST', body:{ serviceIds:['youtube.googleapis.com', 'apikeys.googleapis.com'] } });
+await gcWait(tok, 'https://serviceusage.googleapis.com/v1/', op2, 'ativar a API do YouTube');
+onStep('Gerando a sua chave…');
+const base = 'https://apikeys.googleapis.com/v2/', kp = `projects/${pid}/locations/global/keys`;
+let keyName = null;
+try{ const l = await gcx(tok, base + kp); keyName = (l.keys || []).find(k => k.displayName === 'Onda' && !k.deleteTime)?.name || null; }catch{}
+if(!keyName){
+let op3 = null;
+for(let t = 0; !op3; t++){ try{ op3 = await gcx(tok, base + kp, { method:'POST', body:{ displayName:'Onda', restrictions:{ apiTargets:[{ service:'youtube.googleapis.com' }], browserKeyRestrictions:{ allowedReferrers:[location.origin + '/*'] } } } }); }
+catch(e){ if(t < 6 && /SERVICE_DISABLED|has not been used|not been enabled|is disabled/i.test(e.message + JSON.stringify(e.j || ''))){ await new Promise(r => setTimeout(r, 7000)); continue; } throw e; } }
+keyName = (await gcWait(tok, base, op3, 'gerar a chave')).name;
+}
+return (await gcx(tok, base + keyName + '/keyString')).keyString;
+} finally { try{ google.accounts.oauth2.revoke(tok, () => {}); }catch{} }
+}
+/* testa a chave com 1 unidade de cota; devolve '' se funcionou ou a mensagem de erro */
+async function keyTest(v){
+try{ const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'id', id:'dQw4w9WgXcQ', key:v })); if(r.ok) return ''; const m = ytErr(await r.json().catch(() => ({}))); return /Limite diário/.test(m) ? '' : m; }
+catch(e){ return e.message === 'Failed to fetch' ? 'Sem internet para testar a chave' : e.message; }
 }
 function bindKeyForm(after){
+$('ytkeyAuto')?.addEventListener('click', async () => {
+const b = $('ytkeyAuto'), pr = $('ytkeyProg'); b.disabled = true; pr.classList.remove('err'); pr.textContent = 'Abrindo o login do Google…';
+try{
+const k = await autoKey(t => { pr.textContent = t; });
+pr.textContent = 'Testando a chave nova…';
+let err = 'x'; for(let i = 0; i < 10 && err; i++){ err = await keyTest(k); if(err) await new Promise(r => setTimeout(r, 6000)); }
+store.set('ytkey', k); ytCache.clear(); keySync(k); ntDel('key'); ntDel('quota'); keyGate.c = null;
+toast(err ? 'Chave criada! Ela pode levar alguns minutos para começar a funcionar.' : 'Pronto! Sua chave do YouTube foi criada e já está funcionando ✓');
+after && after();
+}catch(e){ console.warn('autokey', e); const g = gcErr(e); pr.classList.add('err'); pr.innerHTML = esc(g.msg) + (g.link ? ` <a href="${g.link}" target="_blank" rel="noopener">${esc(g.lt)}</a>` : ''); b.disabled = false; }
+});
 $('ytkeySave')?.addEventListener('click', async () => { const b = $('ytkeySave'), v = $('ytkey').value.trim(); if(!v) return toast('Cole uma chave para salvar'); if(v === YT_KEY_DEFAULT) return toast('Essa é a chave do Onda. Cole a sua.');
 b.disabled = true; b.textContent = 'Testando…';
-try{ const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'id', id:'dQw4w9WgXcQ', key:v })); if(!r.ok){ const m = ytErr(await r.json().catch(() => ({}))); if(!/Limite diário/.test(m)) throw new Error(m); } }
-catch(e){ b.disabled = false; b.textContent = 'Salvar'; return toast(e.message === 'Failed to fetch' ? 'Sem internet para testar a chave' : e.message); }
+const terr = await keyTest(v); if(terr){ b.disabled = false; b.textContent = 'Salvar'; return toast(terr); }
 store.set('ytkey', v); ytCache.clear(); keySync(v); ntDel('key'); ntDel('quota'); toast('Chave do YouTube salva e funcionando ✓'); after && after(); });
 $('ytkeyDel')?.addEventListener('click', () => { store.set('ytkey', null); ytCache.clear(); keySync(''); toast(keyGate() ? 'Chave removida. As buscas vão precisar de uma chave.' : 'Voltou para a chave padrão'); after && after(); });
 }
@@ -1579,13 +1657,10 @@ res.innerHTML = trackRows(tr) + '<h2><span class="badge">YT</span>Também no You
 bindRows(res, tr);
 const box = $('ytres');
 if(v.trim().length >= 3){
-box.innerHTML = '<div class="empty">Procurando remixes e versões no YouTube…</div>';
-clearTimeout(S.ytT);
-S.ytT = setTimeout(async () => {
-if(S.lastQ !== v) return;
-try{ const items = (await ytSearch(v.trim(), true)).slice(0,8); if(S.lastQ !== v || !document.body.contains(box)) return; box.innerHTML = ytRows(items); bindYtRows(box, items); }
-catch(e){ box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
-}, 900);
+/* versões do YouTube só quando você pede (cada busca gasta a cota do dia) */
+const runYt = async () => { box.innerHTML = '<div class="empty">Procurando remixes e versões no YouTube…</div>'; try{ const items = (await ytSearch(v.trim(), true)).slice(0,8); if(S.lastQ !== v || !document.body.contains(box)) return; box.innerHTML = ytRows(items); bindYtRows(box, items); } catch(e){ box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } };
+const cached = qcLoad()['m|' + qNorm(v)];
+if(cached && Date.now() - cached.at < 864e5) runYt(); else { box.innerHTML = '<button class="btn ghost" id="ytVer">Ver remixes e versões no YouTube</button>'; $('ytVer').onclick = runYt; }
 }
 } else { const key = S.searchType + 's'; res.innerHTML = tiles(r[key].items.filter(Boolean), S.searchType); bindOpen(res); }
 }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -2346,7 +2421,7 @@ const H = await hAll(), seen = new Set(Object.keys(H.meta));
 if(k === 'rand'){ const m = new Map(); [...ytSaved(), ...pls().flatMap(p => p.items)].forEach(x => x?.id && m.set(x.id, x)); return shuffle([...m.values()]).slice(0, 100); }
 if(k === 'fav'){ const A = hAgg(H, dAgo(89), today()); return topOf(A.t, 30).map(([id]) => hItem(H, id)); }
 if(k === 'back'){ const old = hAgg(H, '0000', dAgo(31)), rec = hAgg(H, dAgo(30), today()); return topOf(old.t, 80).filter(([id]) => !rec.t[id]).slice(0, 30).map(([id]) => hItem(H, id)); }
-const ck = 'mix_' + k + '_' + today(); try{ const c = JSON.parse(sessionStorage.getItem(ck) || 'null'); if(c) return c; }catch{}
+const ck = 'mix_' + k + '_' + today(); try{ const c = JSON.parse(store.get(ck) || 'null'); if(c) return c; }catch{}
 let out = [];
 if(k === 'disc'){
 const p = new URLSearchParams({ part:'snippet,contentDetails,status', chart:'mostPopular', videoCategoryId:'10', regionCode:'BR', maxResults:'50', key:ytKey() });
@@ -2362,7 +2437,7 @@ const j = await (await fetch('https://www.googleapis.com/youtube/v3/search?' + p
 const ids = (j.items || []).map(x => x.id?.videoId).filter(Boolean);
 if(ids.length){ const d = await (await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part:'snippet,contentDetails,status', id:ids.join(','), key:ytKey() }))).json(); out = (d.items || []).filter(v => v.status?.embeddable !== false).map(vidItem).filter(v => v.ms > 60000); }
 }
-try{ sessionStorage.setItem(ck, JSON.stringify(out)); }catch{}
+try{ for(let i = 0; i < localStorage.length; i++){ const lk = localStorage.key(i); if(lk?.startsWith('onda_mix_' + k + '_') && lk !== 'onda_' + ck){ localStorage.removeItem(lk); i--; } } store.set(ck, JSON.stringify(out)); }catch{}
 return out;
 }
 async function viewMix(k){
@@ -3132,8 +3207,8 @@ const row = (it, i) => `<div class="jr"><img src="${esc(it.thumb || '')}" alt=""
 const show = (items, title, el = res) => { el.innerHTML = (title ? `<p class="hsub" style="margin:4px 0 6px">${title}</p>` : '') + (items.length ? '<div class="jrl">' + items.map(row).join('') + '</div>' : '<div class="empty">Nada encontrado.</div>'); el.querySelectorAll('[data-ja]').forEach(b => b.onclick = async () => { const it = items[Number(b.dataset.ja)]; if(jInQ(it.id)) return toast('Essa já está na fila'); b.disabled = true; await jamAdd(it); b.disabled = false; b.innerHTML = '✓'; }); };
 /* sugestões ficam embaixo da fila; o resultado da busca aparece logo embaixo da barra */
 const sugg = () => { res.innerHTML = ''; const sg = $('jSug'); if(!sg) return; const sv = ytSaved().slice(0, 8); if(sv.length) show(sv, 'Das suas curtidas', sg); else sg.innerHTML = ''; };
-const run = async () => { const v = q.value.trim(); if(v === last) return; last = v; if(v.length < 2) return sugg(); if($('jSug')) $('jSug').innerHTML = ''; res.innerHTML = '<div class="empty">Buscando…</div>'; try{ const items = await ytSearch(v, true); if(q.value.trim() === v) show(items.slice(0, 10)); }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } };
-q.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 600); };
+const run = async () => { const v = q.value.trim(); if(v === last) return; last = v; if(v.length < 3) return sugg(); if($('jSug')) $('jSug').innerHTML = ''; res.innerHTML = '<div class="empty">Buscando…</div>'; try{ const items = await ytSearch(v, true); if(q.value.trim() === v) show(items.slice(0, 10)); }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } };
+q.oninput = () => { clearTimeout(tm); tm = setTimeout(run, q.value.trim().length < 3 ? 0 : 1400); };
 q.onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(tm); run(); q.blur(); } };
 sugg();
 }
@@ -3232,7 +3307,8 @@ $('q').addEventListener('input', e => {
 const v = e.target.value; $('qClear').classList.toggle('hide', !v);
 if($('yt').classList.contains('big')) ytView(false);
 if(S.view !== 'search') go('search');
-clearTimeout(qt); qt = setTimeout(() => doSearch(v), isYtType() ? 900 : 350);
+/* busca no YouTube custa caro: espera você parar de digitar 1,6 s (ou apertar Enter) e precisa de 3 letras */
+clearTimeout(qt); if(isYtType() && v.trim().length < 3) return; qt = setTimeout(() => doSearch(v), isYtType() ? 1600 : 350);
 });
 $('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qt); if(S.view !== 'search') go('search'); doSearch(e.target.value); } });
 $('q').addEventListener('focus', () => { if($('yt').classList.contains('big')) ytView(false); if(S.view !== 'search' && $('q').value) go('search'); });
