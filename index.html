@@ -1845,10 +1845,11 @@ if(l < .1 || l > .93) continue;
 gray[0] += l; gray[1]++;
 if(s < .18) continue;
 const k = Math.round(h * 18) % 18, w = s * s * (1 - Math.abs(l - .5) * 1.4);
-const b = bins[k] = bins[k] || { w:0, h:0, s:0, l:0 }; b.w += w; b.h += h * w; b.s += s * w; b.l += l * w;
+const b = bins[k] = bins[k] || { w:0, x:0, y:0, s:0, l:0 }; b.w += w; b.x += Math.cos(h * 2 * Math.PI) * w; b.y += Math.sin(h * 2 * Math.PI) * w; b.s += s * w; b.l += l * w;
 }
 const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
-const col = best && best.w > 2 ? [best.h / best.w, best.s / best.w, best.l / best.w] : null;
+/* média do matiz em círculo: vermelho fica dos dois lados (0 e 1); a média simples dava verde/ciano */
+const col = best && best.w > 2 ? [((Math.atan2(best.y, best.x) / (2 * Math.PI)) + 1) % 1, best.s / best.w, best.l / best.w] : null;
 TH.cache.set(url, col); return col;
 }
 function applyTheme(col){
