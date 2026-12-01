@@ -288,6 +288,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 .ubanner{height:170px;border-radius:14px;margin:-8px 0 0}.uhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 20px;margin:-56px 0 18px;padding:0 18px}.uav{width:116px;height:116px;border-radius:50%;border:5px solid var(--bg);background:var(--panel2);display:grid;place-items:center;font-size:44px;font-weight:700;flex:none;overflow:hidden}.uav img{width:100%;height:100%;object-fit:cover}
 .uhead{align-items:flex-start!important}.uinfo{flex:1;min-width:200px;padding-top:64px}.uacts{padding-top:70px}.uinfo h1{margin:0;font-size:clamp(26px,4vw,40px)}.uinfo p{margin:2px 0 6px;color:var(--mute)}.ucount{display:flex;gap:16px;font-size:14px;color:var(--mute)}.ucount b{color:var(--ink)}.uacts{display:flex;gap:10px}
 .unow{display:flex;align-items:center;gap:14px;max-width:720px;padding:12px 14px;border-radius:14px;background:var(--panel);margin-bottom:8px}.unow img{width:60px;height:60px;border-radius:8px;object-fit:cover}.unow>span{display:flex;flex-direction:column;min-width:0;flex:1}.unow small{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase}.unow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unow span span{color:var(--mute);font-size:14px}.unow .vpp{margin:0;flex:none}
+.admu{background:var(--panel);border-radius:14px;padding:16px 18px;margin-bottom:22px}.admu h3{margin:18px 0 4px;font-size:16px}.admgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 18px}.admgrid div{display:flex;flex-direction:column;gap:2px;min-width:0}.admgrid small{color:var(--mute);font-size:12px}.admgrid b{font-weight:600;overflow-wrap:anywhere}.admgrid code{font-size:11px}.admmed{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.admmed button{padding:7px 12px;border-radius:999px;background:var(--panel2);opacity:.55;font-size:13px}.admmed button.on{opacity:1;outline:2px solid var(--acc)}
 .medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.medal{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--panel);opacity:.4;filter:grayscale(1)}.medal.on{opacity:1;filter:none;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 25%,#1c1a22),#1c1a22)}.medal span{font-size:26px}.medal b{font-size:14px}.medal small{font-size:12px;color:var(--mute)}
 .pubc{max-width:720px;border-radius:14px;background:var(--panel);overflow:hidden;margin:16px 0 8px;padding-bottom:14px}.pubb{height:70px}.pubt{display:flex;flex-direction:column;padding:12px 16px 12px}.pubt span{color:var(--mute);font-size:14px}.pubc .acts{padding:0 16px}
 .thbox{background:var(--panel);border-radius:12px;padding:14px 16px;margin:6px 0}.thbox b{display:block}.thbox>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 10px}.thsw{display:flex;flex-wrap:wrap;gap:8px}.thsw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}.thsw button.on{border-color:#fff}.thsw .auto,.thsw .off{width:auto;padding:0 12px;border-radius:999px;background:var(--panel2);font-size:13px;font-weight:600}
@@ -1687,9 +1688,10 @@ FB.ready.catch(e => { console.warn('firebase', e); FB.ready = null; });
 return FB.ready;
 }
 /* Admin = quem as regras do banco deixam ler as estatísticas (a lista fica só nas regras do Firebase) */
-async function checkAdmin(){
-FB.admin = false; if(!signedIn()) return;
-try{ await FB.F.getDoc(FB.F.doc(FB.db, 'stats', today())); FB.admin = true; }catch{ FB.admin = false; }
+function checkAdmin(){
+FB.adminP = (async () => { FB.admin = false; if(!signedIn()) return;
+try{ await FB.F.getDoc(FB.F.doc(FB.db, 'stats', today())); FB.admin = true; }catch{ FB.admin = false; } })();
+return FB.adminP;
 }
 async function onUser(){
 await checkAdmin();
@@ -1923,6 +1925,7 @@ setTop('page'); S.view = 'profile';
 main.innerHTML = '<div class="empty">Carregando…</div>';
 try{ await fbInit(); }catch{ main.innerHTML = '<div class="empty">Não deu pra carregar sua conta agora. Verifique a internet.</div>'; return; }
 if(S.view !== 'profile') return;
+if(signedIn()) await modGet(FB.user.uid);
 if(!signedIn()){
 main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">Crie seu perfil</h1><p>Com uma conta (Google ou e-mail), suas músicas curtidas e playlists ficam salvas na sua conta e aparecem iguais no celular e no PC.</p><button class="btn" id="pIn">Entrar ou criar conta</button></div>`;
 main.insertAdjacentHTML('beforeend', settingsHTML()); bindSettings();
@@ -2487,7 +2490,7 @@ $('aRate').onclick = () => { S.rateMode = !S.rateMode; const k = S.cur.split(':'
 $('aShareR').onclick = () => shareRatings(title, items);
 }
 /* ---------- Perfil público, amigos e medalhas ---------- */
-const PF = { me:null, friends:[], ft:0, lastNow:'', nt:0, cache:new Map() };
+const PF = { me:null, friends:[], ft:0, lastNow:'', nt:0, cache:new Map(), mods:new Map() };
 const BANNERS = [['#ff6b4a','#7a1d4a'],['#3b82f6','#111a3d'],['#22c55e','#0b2e19'],['#a855f7','#2a0f45'],['#f59e0b','#4a1d05'],['#ec4899','#4a0f2a'],['#14b8a6','#06302c'],['#64748b','#0f172a'],['#ef4444','#3f0a0a'],['#eab308','#3a2c04'],['#84cc16','#1c3005'],['#06b6d4','#062a33'],['#6366f1','#1a1745'],['#f472b6','#5b1f8a'],['#fb923c','#1e3a8a'],['#e5e7eb','#374151']];
 /* fundo do perfil: em cima a cor do próprio perfil (banner), descendo até misturar com a cor da música */
 const banTop = p => { if(p?.banner === -1 && p.bcol) return `hsl(${p.bcol[0]} ${Math.min(p.bcol[1], 70)}% 34%)`; const b = BANNERS[p?.banner || 0] || BANNERS[0]; return `color-mix(in srgb,${b[0]} 62%,#0b0a0e)`; };
@@ -2528,7 +2531,14 @@ if(store.get('didjam')) out.push('jam');
 if(pls().length >= 3) out.push('curator');
 /* Tester: quem tem conta durante a fase de testes (até 31/12/2026) fica com a medalha para sempre */
 if(store.get('tester') || PF.me?.badges?.includes('tester') || (signedIn() && today() < TESTER_END)){ store.set('tester', '1'); out.push('tester'); }
-return out;
+return signedIn() ? modBadges(out, PF.mods.get(FB.user.uid)?.m) : out;
+}
+/* ajustes do admin (coleção mod): medalhas dadas/tiradas e itens do perfil removidos por moderação */
+const modBadges = (list, m) => [...new Set([...(list || []).filter(k => !(m?.del || []).includes(k)), ...(m?.add || [])])].filter(k => MEDALS[k]);
+async function modGet(uid, fresh){
+const c = PF.mods.get(uid); if(c && !fresh && Date.now() - c.t < 300000) return c.m;
+let m = null; try{ await fbInit(); const d = await FB.F.getDoc(FB.F.doc(FB.db, 'mod', uid)); m = d.exists() ? d.data() : null; }catch{}
+PF.mods.set(uid, { t:Date.now(), m }); return m;
 }
 const medalsHTML = (list, all) => `<div class="medals">${Object.entries(MEDALS).filter(([k]) => all || list.includes(k)).map(([k, [e, n, d]]) => `<div class="medal ${list.includes(k) ? 'on' : ''}" title="${esc(d)}"><span>${e}</span><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}</div>`;
 const profRef = uid => FB.F.doc(FB.db, 'profiles', uid);
@@ -2542,7 +2552,8 @@ return PF.me;
 }
 async function saveProf(patch){
 const p = await myProf(); if(!p || !verified()) return false;
-Object.assign(p, patch); meCache(p); Object.assign(p, { name:String(myName() || 'Alguém').slice(0, 40), photo:myPhotoS() });
+Object.assign(p, patch);
+const md = await modGet(FB.user.uid); if(md){ if(md.photo){ p.cphoto = ''; p.cphotoS = ''; } if(md.name) delete p.cname; if(md.bio) p.bio = ''; } meCache(p); Object.assign(p, { name:String(myName() || 'Alguém').slice(0, 40), photo:myPhotoS() });
 try{ await FB.F.setDoc(profRef(FB.user.uid), { name:p.name, photo:p.photo, ...(p.cname ? { cname:p.cname } : {}), ...(p.cphoto !== undefined ? { cphoto:p.cphoto, cphotoS:p.cphotoS || '' } : {}), bio:String(p.bio || '').slice(0, 160), banner:Number(p.banner) || 0, ...(p.bcol ? { bcol:p.bcol } : {}), ...(p.handle ? { handle:p.handle } : {}), ...(p.bstyle === 'flat' ? { bstyle:'flat' } : {}), showNow:p.showNow !== false, following:(p.following || []).slice(0, 200), badges:myMedals(), top:p.top || [], now:p.now || null, at:FB.F.serverTimestamp() }); }
 catch(e){ console.warn('perfil', e); toast('Não consegui salvar o perfil agora'); return false; }
 return true;
@@ -2635,29 +2646,55 @@ const handleClean = v => String(v || '').trim().toLowerCase().replace(/^@/, '').
 async function viewUser(){
 setTop('page'); S.view = 'user'; const uid = S.userId;
 main.innerHTML = '<div class="empty">Carregando perfil…</div>';
-let p = null, revs = [], fol = 0;
+let p = null, revs = [], fol = 0, mod = null, uinf = null, allRevs = [];
 try{
 await fbInit(); const F = FB.F;
 const s = await F.getDoc(profRef(uid)); p = s.exists() ? s.data() : null;
+if(FB.adminP) await FB.adminP.catch(() => {});
+mod = await modGet(uid, true);
+if(isAdmin()) uinf = await F.getDoc(F.doc(FB.db, 'users', uid)).then(d => d.exists() ? d.data() : null).catch(() => null);
 const [r, f] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', uid), F.limit(60))).catch(() => ({ docs:[] })), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', uid), F.limit(500))).catch(() => ({ docs:[] })) ]);
-revs = r.docs.map(d => d.data()).filter(visRev).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)); fol = f.docs.length;
+allRevs = r.docs.map(d => d.data()); revs = allRevs.filter(visRev).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)); fol = f.docs.length;
 }catch(e){ console.warn('perfil', e); }
 if(S.view !== 'user' || S.userId !== uid) return;
+if(p && mod){ p = { ...p }; if(mod.photo){ p.cphoto = ''; p.photo = ''; } if(mod.bio) p.bio = ''; if(mod.name && p.cname) p.name = p.handle ? '@' + p.handle : 'Usuário do Onda'; }
 if(p) profBg(p);
 if(!p){ main.innerHTML = '<div class="empty">' + (isAdmin() ? 'Essa pessoa ainda não tem perfil público (ele é criado quando ela ouve a primeira música logada).' : 'Esse perfil não existe ou ainda não foi ativado.') + '</div>'; return; }
 const me = signedIn() && FB.user.uid === uid, mine = await myProf(), following = !!mine?.following?.includes(uid);
 const top = (p.top || []).map(x => x.id.startsWith('s:') ? { sp:x.id.slice(2), id:spMap()[x.id.slice(2)] || '', title:x.title, channel:x.artist, thumb:x.thumb } : { id:x.id, title:x.title, channel:x.artist, thumb:x.thumb });
 main.innerHTML = `<div class="ubanner" style="${banStyle(p)}"></div><div class="uhead"><span class="uav">${(p.cphoto || p.photo) ? `<img src="${esc(p.cphoto || p.photo)}" alt="" referrerpolicy="no-referrer">` : esc((p.name || '?').charAt(0))}</span><div class="uinfo"><h1>${esc(p.name || 'Alguém')}</h1>${p.handle ? `<p class="uhandle">@${esc(p.handle)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}<div class="ucount"><span><b>${(p.following || []).length}</b> seguindo</span><span><b>${fol}</b> seguidores</span><span><b>${revs.filter(x => x.r).length}</b> notas</span></div></div><div class="uacts">${me ? '<button class="btn ghost" id="uEdit">Editar perfil</button><button class="btn" id="uShare">Compartilhar</button>' : signedIn() ? `<button class="btn ${following ? 'ghost' : ''}" id="uFol">${following ? 'Seguindo ✓' : 'Seguir'}</button>` : '<button class="btn" id="uIn">Entrar para seguir</button>'}</div></div>
 ${p.now && p.showNow !== false ? `<div class="unow">${p.now.thumb ? `<img src="${esc(p.now.thumb)}" alt="">` : ''}<span><small>${p.now.playing && Date.now() - p.now.at < 480000 ? 'Ouvindo agora' : 'Ouviu por último'}</small><b>${esc(p.now.title)}</b><span>${esc(p.now.artist)}</span></span><button class="vpp" id="uPlay" aria-label="Ouvir também">${PLAYI}</button></div>` : ''}
-<h2>Medalhas</h2>${(p.badges || []).length ? medalsHTML(p.badges || [], false) : '<p class="muted">Nenhuma medalha ainda.</p>'}
+<h2>Medalhas</h2>${modBadges(p.badges, mod).length ? medalsHTML(modBadges(p.badges, mod), false) : '<p class="muted">Nenhuma medalha ainda.</p>'}
 ${top.length ? '<h2>Mais ouvidas no mês</h2>' + ytRows(top) : ''}
+${isAdmin() && !me ? admUserHTML(uid, p, mod, uinf, allRevs) : ''}
 <h2>Notas e resenhas</h2>${revs.length ? '<div class="rvlist" style="max-height:none">' + revs.slice(0, 30).map(x => `<div class="rvc">${x.thumb ? `<img class="rvi" src="${esc(x.thumb)}" alt="">` : ''}<div class="rvb"><div class="rvs"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></div>${revCard(x)}</div></div>`).join('') + '</div>' : '<p class="muted">Ainda não avaliou nenhuma música.</p>'}`;
 if(top.length) bindYtRows(main, top);
+if(isAdmin() && !me) bindAdmUser(uid, p, mod);
 if($('uFol')) $('uFol').onclick = () => follow(uid, !following).then(() => viewUser());
 if($('uIn')) $('uIn').onclick = () => fbSignIn().then(() => viewUser()).catch(()=>{});
 if($('uEdit')) $('uEdit').onclick = editProfile;
 if($('uShare')) $('uShare').onclick = shareProfile;
 if($('uPlay')) $('uPlay').onclick = () => { const n = p.now; ytPlay([n.id.startsWith('s:') ? { sp:n.id.slice(2), id:spMap()[n.id.slice(2)] || '', title:n.title, channel:n.artist, thumb:n.thumb } : { id:n.id, title:n.title, channel:n.artist, thumb:n.thumb }], 0); };
+}
+/* Admin no perfil de outra pessoa: dados da conta, medalhas e moderação (coleção mod, só admins escrevem) */
+function admUserHTML(uid, p, mod, u, allRevs){
+const m = mod || {}, shown = modBadges(p.badges, m), hid = allRevs.filter(x => !visRev(x)).length;
+const row = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
+return `<h2>Administração <span class="igtag">só admins veem</span></h2><div class="admu">
+<div class="admgrid">${row('E-mail', esc(u?.email || '—'))}${row('Entrou', dmy(u?.createdAt))}${row('Último acesso', ago(u?.lastSeen))}${row('Aberturas', u?.visits || 0)}${row('Aparelho', esc([u?.dev, u?.os, u?.br, u?.app].filter(Boolean).join(' · ') || '—'))}${row('Notas', `${allRevs.length - hid} visíveis${hid ? ` · ${hid} apagadas` : ''}`)}${row('@', p.handle ? '@' + esc(p.handle) : '—')}${row('ID', `<code>${esc(uid)}</code>`)}</div>
+<h3>Medalhas</h3><p class="muted">Toque para dar ou tirar. <b>★</b> = dada por você, <b>✕</b> = tirada por você.</p>
+<div class="admmed">${Object.entries(MEDALS).map(([k, [e, n]]) => { const on = shown.includes(k), fa = (m.add || []).includes(k), fd = (m.del || []).includes(k); return `<button class="${on ? 'on' : ''}" data-amd="${k}">${e} ${esc(n)}${fa ? ' <b>★</b>' : fd ? ' <b>✕</b>' : ''}</button>`; }).join('')}</div>
+${(m.add || []).length || (m.del || []).length ? '<button class="lnk" id="amReset">Voltar as medalhas ao automático</button>' : ''}
+<h3>Moderação</h3><p class="muted">O que você remover some na hora aqui e é apagado do perfil da pessoa na próxima vez que ela usar o Onda. Ela não consegue colocar de volta enquanto estiver bloqueado.</p>
+<div class="acts">${[['photo', 'foto'], ['name', 'nome personalizado'], ['bio', 'bio']].map(([k, l]) => `<button class="btn ghost" data-amod="${k}">${m[k] ? 'Liberar ' + l : 'Remover ' + l}</button>`).join('')}</div></div>`;
+}
+function bindAdmUser(uid, p, mod){
+const save = async patch => { const F = FB.F, cur = { add:[], del:[], ...(mod || {}) }; const nx = { ...cur, ...patch(cur), at:Date.now(), by:FB.user.uid };
+try{ await F.setDoc(F.doc(FB.db, 'mod', uid), nx); PF.mods.delete(uid); toast('Salvo'); viewUser(); }catch(e){ console.warn('mod', e); toast('Não consegui salvar (confira se você é admin)'); } };
+main.querySelectorAll('[data-amd]').forEach(b => b.onclick = () => { const k = b.dataset.amd, on = b.classList.contains('on');
+save(c => { const auto = (p.badges || []).includes(k); let add = c.add.filter(x => x !== k), del = c.del.filter(x => x !== k); if(on){ if(auto) del.push(k); } else if(!auto) add.push(k); return { add, del }; }); });
+main.querySelectorAll('[data-amod]').forEach(b => b.onclick = () => { const k = b.dataset.amod; save(c => ({ [k]:!c[k] })); });
+if($('amReset')) $('amReset').onclick = () => save(() => ({ add:[], del:[] }));
 }
 /* foto: corta em quadrado e reduz (grande para o perfil, pequena para listas) */
 function squareJpeg(img, size, q){ const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h); g.fillStyle = '#222'; g.fillRect(0, 0, size, size); g.drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size); return c.toDataURL('image/jpeg', q); }
