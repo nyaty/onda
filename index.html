@@ -1491,7 +1491,22 @@ if(kind === 'ytsaved'){
 const items = ytSaved();
 main.innerHTML = hero('Playlist fixada', 'Músicas curtidas', `${likedN()} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + (items.length ? ytRows(items) : '<div class="empty">Toque no coração de qualquer música para ela aparecer aqui.</div>') + (S.ytOnly ? '' : '<h2>Curtidas no Spotify</h2><div id="spLk"><div class="empty">Carregando…</div></div>');
 ytActs(items); bindYtRows(main, items);
-if(!S.ytOnly){ const r = await api('/me/tracks?limit=50').catch(()=>({items:[]})); const tr = r.items.map(x=>x.track).filter(Boolean); if(r.total != null && r.total !== S.spLikedN){ S.spLikedN = r.total; renderLib(); } if($('spLk')){ const hp = main.querySelector('.hero p'); if(hp) hp.textContent = likedN() + ' músicas'; if(!items.length && tr.length) spActs({ uris: tr.map(t => t.uri) }, tr); $('spLk').innerHTML = trackRows(tr); bindRows($('spLk'), tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); } }
+if(!S.ytOnly){
+/* curtidas do Spotify: a API entrega de 50 em 50, então vai buscando todas as páginas e mostrando conforme chegam */
+const key = S.cur, tr = []; let url = '/me/tracks?limit=50', first = true;
+while(url){
+const r = await api(url).catch(() => null); if(!r) break;
+tr.push(...(r.items || []).map(x => x.track).filter(Boolean));
+if(r.total != null && r.total !== S.spLikedN){ S.spLikedN = r.total; renderLib(); }
+if(S.cur !== key || !$('spLk')) return;
+const hp = main.querySelector('.hero p'); if(hp) hp.textContent = likedN() + ' músicas';
+if(!items.length && tr.length) spActs({ uris: tr.slice(0, 300).map(t => t.uri) }, tr);
+$('spLk').innerHTML = trackRows(tr) + (r.next ? `<div class="empty">Carregando mais… (${tr.length} de ${r.total})</div>` : '');
+bindRows($('spLk'), tr); tr.forEach(t => { S.liked.add(t.id); S.checked.add(t.id); }); paintHearts();
+url = r.next ? r.next.replace('https://api.spotify.com/v1', '') : null; first = false;
+if(tr.length >= 3000) break;
+}
+}
 return;
 }
 if(kind === 'pl'){
@@ -1513,9 +1528,14 @@ $('mok').onclick = () => { savePls(pls().filter(y => y.id !== p.id)); closeModal
 return;
 }
 if(kind === 'liked'){
-const r = await api('/me/tracks?limit=50'); const tr = r.items.map(x=>x.track).filter(Boolean);
-main.innerHTML = hero('Playlist', 'Músicas curtidas', `${r.total} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + trackRows(tr);
-bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); spActs({ uris: tr.map(t=>t.uri) }, tr);
+const key = S.cur, tr = []; let url = '/me/tracks?limit=50';
+while(url){
+const r = await api(url); tr.push(...r.items.map(x => x.track).filter(Boolean));
+if(S.cur !== key) return;
+main.innerHTML = hero('Playlist', 'Músicas curtidas', `${r.total} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + trackRows(tr) + (r.next ? `<div class="empty">Carregando mais… (${tr.length} de ${r.total})</div>` : '');
+bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); spActs({ uris: tr.slice(0, 300).map(t=>t.uri) }, tr);
+url = r.next && tr.length < 3000 ? r.next.replace('https://api.spotify.com/v1', '') : null;
+}
 } else if(kind === 'playlist'){
 const p = await api('/playlists/' + id);
 const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
