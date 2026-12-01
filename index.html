@@ -323,7 +323,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .btn.danger{background:#e5484d;color:#fff}.rvdel{margin-left:auto;font-size:12px;color:#ff8a7a;padding:2px 8px;border-radius:999px}.rvdel:hover{background:#ff8a7a22}
 .jadd{margin:4px 0 22px;max-width:720px}.jsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:10px;background:var(--panel);color:var(--mute);margin-bottom:8px}.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.jsearch:focus-within{outline:2px solid var(--acc)}
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 4px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
-.jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 10px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
+.jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
 .jk{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}.jcard .jnow{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px;margin:8px 0 14px}.jnow img{width:52px;height:52px;border-radius:6px;object-fit:cover}.jnow span{display:flex;flex-direction:column;min-width:0}.jnow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jnow span span{color:var(--mute);font-size:13px}
 .jhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}.jhead h1{margin:0 0 14px}.jhead .acts{flex-wrap:wrap;gap:10px}
 .jmem{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 26px}.jm{display:flex;flex-direction:column;align-items:center;gap:3px;width:104px;padding:14px 6px;border-radius:14px;background:var(--panel);text-align:center}.jm b{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jm small{font-size:11px;color:var(--mute)}
@@ -475,6 +475,16 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .li img,.li .ph{border-radius:12px}
 .cover>svg{width:46%;height:46%}
 .ytmb{display:none}
+.pers{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}.pset{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--panel);border-radius:12px;padding:12px 14px}.pset b{display:block}.pset span{display:block;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border-radius:999px;padding:4px}.seg button{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute)}.seg button.on{background:var(--ink);color:var(--base)}.seg button:disabled{opacity:.45}
+html.glass0 .side,html.glass0 .now{background:var(--bg)}html.glass0 .main{background:linear-gradient(180deg,var(--tint) 0,var(--bg) 340px) var(--bg)}
+html.glass2 .side,html.glass2 .now{background:color-mix(in srgb,var(--bg) 30%,transparent)}html.glass2 .main{background:linear-gradient(180deg,var(--tint) 0,color-mix(in srgb,var(--bg) 30%,transparent) 340px) color-mix(in srgb,var(--bg) 30%,transparent)}
+html.rsq .side,html.rsq .now,html.rsq .main,html.rsq .rbox,html.rsq .pset{border-radius:3px}html.rsq .li img,html.rsq .li .ph,html.rsq .tile img,html.rsq .tile .ph,html.rsq .row img,html.rsq .row .ph,html.rsq .np img,html.rsq .np .ph,html.rsq .sc{border-radius:2px}
+html.rxl .side,html.rxl .now,html.rxl .main{border-radius:20px}html.rxl .li img,html.rxl .li .ph,html.rxl .tile img,html.rxl .tile .ph{border-radius:18px}html.rxl .row img,html.rxl .row .ph,html.rxl .np img,html.rxl .np .ph{border-radius:12px}html.rxl .sc{border-radius:14px}
+html.fontlg body{zoom:1.12}
+html.compact .row{padding-top:2px;padding-bottom:2px}html.compact .li{padding-top:4px;padding-bottom:4px}html.compact .row img,html.compact .row .ph{width:36px;height:36px}
+html.novinyl .vinyl,html.novinyl .vinyl *{animation:none!important}
+html.noanim *,html.noanim *::before,html.noanim *::after{transition:none!important;animation:none!important}
 @media(max-width:760px){
 .yt:not(.big):not(.reel) .ytmb{display:flex;align-items:center;gap:2px;height:34px;padding:0 2px 0 6px;background:var(--panel2);touch-action:none;user-select:none;-webkit-user-select:none}
 .ytgrip{flex:1;display:flex;align-items:center;gap:6px;height:100%;color:var(--mute);cursor:grab;min-width:0}.ytgrip svg{width:18px;height:18px;flex:none}.ytgrip small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -672,7 +682,7 @@ throw new Error(msg);
 return j;
 }
 /* ---------- Estado ---------- */
-const S = { view:'home', cur:'', me:null, ytOnly:false, deviceId:null, sdkDevice:null, player:null, pb:null, liked:new Set(), checked:new Set(), searchType:'track', lastQ:'', src:'spotify', ytQueue:[], ytI:0, ytPlaying:false, ytIndex:new Map(), ytShuffle:false, ytRepeat:'off', spPls:[] };
+const S = { ytLoads:0, view:'home', cur:'', me:null, ytOnly:false, deviceId:null, sdkDevice:null, player:null, pb:null, liked:new Set(), checked:new Set(), searchType:'track', lastQ:'', src:'spotify', ytQueue:[], ytI:0, ytPlaying:false, ytIndex:new Map(), ytShuffle:false, ytRepeat:'off', spPls:[] };
 /* ---------- Web Playback SDK (computador) ---------- */
 function initSDK(){
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -704,7 +714,8 @@ S.deviceId = first.id;
 await api('/me/player/play?device_id=' + encodeURIComponent(S.deviceId || dev), { method:'PUT', body });
 setTimeout(poll, 500);
 }catch(e){
-const prem = /premium/i.test(e.message), nodev = /dispositivo/i.test(e.message);
+const prem = /premium/i.test(e.message), nodev = /dispositivo/i.test(e.message), lim = UI.auto() && /429|rate limit|too many/i.test(e.message);
+if(tracks && tracks.length && lim){ toast('O Spotify pediu uma pausa nos pedidos: tocando pelo YouTube'); return playSpViaYt(tracks, i); }
 if(tracks && tracks.length && (prem || nodev)){ if(prem){ store.set('spyt', '1'); toast('Conta gratuita: tocando pelo YouTube'); } else toast('Sem Spotify aberto: tocando pelo YouTube'); return playSpViaYt(tracks, i); }
 toast(e.message);
 }
@@ -730,6 +741,7 @@ let base = 0, baseAt = 0;
 async function poll(){
 try{
 const pb = await api('/me/player?additional_types=episode');
+if(pb && S.ppHold && Date.now() < S.ppHold.until) pb.is_playing = S.ppHold.v;
 S.pb = pb; S.pbAt = Date.now();
 if(pb?.device?.id) S.deviceId = pb.device.id;
 renderBar();
@@ -968,6 +980,8 @@ ytLoad(items[i]);
 function ytHide(h){ $('app').classList.toggle('ytpaused', h); setTimeout(setBelow, 0); }
 function ytLoad(it){
 if(!it) return;
+/* reinicia o player do YouTube a cada N músicas (evita ele ficar travando depois de muito tempo) */
+if(it.id && ytReady && !jamOn() && UI.refresh() && ++S.ytLoads % UI.refresh() === 0){ ytPending = it; buildPlayer(ytCtrl, null); $('ytt').textContent = it.title; renderBar(); return; }
 if(it.sp && !it.id){ $('ytt').textContent = it.title; $('seek').value = 0; $('mbar').style.width = '0%'; renderBar(); resolveSp(it).then(() => { if(S.ytQueue[S.ytI] === it) ytLoad(it); }).catch(e => { const hard = e.message !== 'nada'; toast(hard ? e.message : 'Não achei “' + it.title + '” no YouTube, pulando…'); if(!hard) setTimeout(() => { if(S.ytQueue[S.ytI] === it) ytNext(false); }, 800); }); return; }
 ytHide(false);
 if(R.open) renderReel();
@@ -1404,7 +1418,7 @@ if(isYtType()){
 const t = S.searchType;
 res.innerHTML = '<div class="empty">Buscando no YouTube…</div>';
 try{ const items = await ytSearch(v.trim(), t === 'ytmusic'); if(S.lastQ !== v || S.searchType !== t || !$('res')) return; res.innerHTML = ytRows(items); bindYtRows(res, items); }
-catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+catch(e){ if(UI.auto() && /Limite diário/.test(e.message) && !S.ytOnly){ toast('Acabou o limite de buscas do YouTube por hoje: buscando no Spotify'); S.searchType = 'track'; return viewSearch(); } res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 return;
 }
 try{
@@ -1763,14 +1777,55 @@ function themeHTML(){
 const cur = store.get('dyn') || 'auto';
 return `<div class="thbox"><b>Cor do app</b><span>Automática muda conforme a capa da música. Ou escolha uma cor fixa.</span><div class="thsw"><button data-th="auto" class="auto ${cur === 'auto' ? 'on' : ''}" title="Automática (pela música)">Auto</button>${THUES.map(h => `<button data-th="h:${h}" class="${cur === 'h:' + h ? 'on' : ''}" style="background:linear-gradient(135deg,hsl(${h} 70% 60%),hsl(${h} 55% 24%))" aria-label="Cor ${h}"></button>`).join('')}<button data-th="0" class="off ${cur === '0' ? 'on' : ''}" title="Sem cor">Sem cor</button></div></div>`;
 }
+/* ---------- Personalizar ---------- */
+const UI = { auto:() => store.get('ui_auto') !== '0', refresh:() => Number(store.get('ui_refresh') ?? 40) };
+function uiApply(){
+const h = document.documentElement.classList, g = store.get('ui_glass') || '1', r = store.get('ui_round') || 'md';
+['glass0','glass2','rsq','rxl','fontlg','novinyl','noanim','compact'].forEach(c => h.remove(c));
+if(g === '0') h.add('glass0'); if(g === '2') h.add('glass2');
+if(r === 'sq') h.add('rsq'); if(r === 'xl') h.add('rxl');
+if(store.get('ui_font') === 'lg') h.add('fontlg');
+if(store.get('ui_vinyl') === '0') h.add('novinyl');
+if(store.get('ui_anim') === '0') h.add('noanim');
+if(store.get('ui_compact') === '1') h.add('compact');
+}
+uiApply();
+function persHTML(){
+const seg = (k, t, sub, opts, cur) => `<div class="pset"><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div><div class="seg">${opts.map(([v, l, dis]) => `<button data-ps="${k}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}>${l}</button>`).join('')}</div></div>`;
+const player = store.get('player') || (S.ytOnly || spYtMode() ? 'yt' : 'sp');
+return '<h2>Personalizar</h2><div class="pers">'
++ seg('player', 'Player preferido', 'Por onde as músicas tocam quando dá para escolher (inclusive na jam)', [['yt','YouTube'],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['sc','SoundCloud', 'Em breve']], player)
++ seg('ui_glass', 'Painéis', 'Deixa a cor da música aparecer por trás dos painéis', [['0','Opacos'],['1','Translúcidos'],['2','Bem translúcidos']], store.get('ui_glass') || '1')
++ seg('ui_round', 'Cantos', '', [['sq','Retos'],['md','Arredondados'],['xl','Bem redondos']], store.get('ui_round') || 'md')
++ seg('ui_font', 'Tamanho', 'Deixa textos e botões maiores', [['md','Normal'],['lg','Grande']], store.get('ui_font') || 'md')
++ seg('ui_compact', 'Listas', '', [['0','Normais'],['1','Compactas']], store.get('ui_compact') || '0')
++ seg('ui_vinyl', 'Disco girando no Início', '', [['1','Ligado'],['0','Parado']], store.get('ui_vinyl') || '1')
++ seg('ui_anim', 'Animações', 'Desligar deixa o app mais leve em celular antigo', [['1','Ligadas'],['0','Desligadas']], store.get('ui_anim') || '1')
++ seg('ui_auto', 'Trocar de player sozinho', 'Se acabar o limite de buscas do YouTube ou o Spotify recusar, usa o outro', [['1','Ligado'],['0','Desligado']], store.get('ui_auto') || '1')
++ seg('ui_refresh', 'Reiniciar o player do YouTube', 'Recarrega o vídeo do zero a cada tantas músicas para não travar', [['0','Nunca'],['20','A cada 20'],['40','A cada 40'],['80','A cada 80']], String(UI.refresh()))
++ '</div>';
+}
+function bindPers(){
+main.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => {
+const k = b.dataset.ps, v = b.dataset.v;
+if(k === 'player'){
+if(v === 'sc') return toast('SoundCloud ainda não está disponível no Onda');
+store.set('player', v); store.set('spyt', v === 'yt' ? '1' : null); store.set('jamsp', v === 'yt' ? '0' : null);
+if(!S.ytOnly) S.searchType = v === 'yt' ? 'ytmusic' : 'track';
+J.spSig = ''; if(jamOn()){ J.loaded = null; jamApply(); }
+toast(v === 'yt' ? 'Player preferido: YouTube' : 'Player preferido: Spotify');
+} else { store.set(k, v); uiApply(); }
+b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+});
+}
 function settingsHTML(){
 const o = (k, t, sub) => `<button class="opt" data-st="${k}"><span class="ph cover">${NOTE}</span><span><b>${t}</b>${sub ? `<br><span>${sub}</span>` : ''}</span><span></span></button>`;
 return connHTML() + '<h2>Configurações</h2><div class="sets">'
 + (gOn() ? o('gsel', 'Escolher playlists do YouTube', 'O que aparece na sua biblioteca') : '')
-+ (S.ytOnly ? '' : o('spyt', 'Tocar Spotify pelo YouTube: ' + (spYtMode() ? 'ligado' : 'desligado'), 'Útil para conta gratuita'))
-+ themeHTML() + o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>';
++ themeHTML() + o('key', 'Chave do YouTube (avançado)', 'Só se as buscas pararam de funcionar') + '</div>' + persHTML();
 }
 function bindSettings(){
+bindPers();
 main.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { const v = b.dataset.th; store.set('dyn', v === 'auto' ? null : v); TH.url = '-'; themeFor(curTrack()?.thumb || ''); main.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); toast(v === 'auto' ? 'A cor vai acompanhar a música' : v === '0' ? 'Cores da música desligadas' : 'Cor fixa escolhida'); });
 main.querySelectorAll('[data-st]').forEach(b => b.onclick = () => ({ dyn: () => { store.set('dyn', TH.on() ? '0' : null); TH.url = '-'; themeFor(curTrack()?.thumb || ''); viewProfile(); }, gsel: gChoose, spyt: () => { store.set('spyt', spYtMode() ? null : '1'); toast(spYtMode() ? 'Músicas do Spotify vão tocar pelo YouTube' : 'Músicas do Spotify vão tocar pelo Spotify'); viewProfile(); }, key: keyModal })[b.dataset.st]());
 main.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
@@ -2603,10 +2658,12 @@ tx.update(ref, { ...p, rev:(d.rev || 0) + 1 }); return true;
 }catch(e){ console.warn('jam', e); toast(why || 'Não deu pra atualizar a jam'); return false; }
 }
 const jamNo = () => { toast('Só o líder controla esta jam'); return false; };
+function spHold(v){ S.ppHold = { v, until:Date.now() + 3000 }; if(S.pb) S.pb.is_playing = v; renderBar(); }
 function jamToggle(){
 if(!jamCan()) return jamNo();
 const d = J.d, it = d.queue[d.i]; if(!it) return toast('Adicione músicas na fila da jam');
-if(!jamUseSp(it)) try{ if(d.playing) ytp.pauseVideo(); else { ytHide(false); if(J.loaded === it.id) ytp.playVideo(); else jamLoad(it, jPos(d), true); } }catch{}
+if(jamUseSp(it)){ if(String(J.loaded || '').startsWith('sp:')){ spHold(!d.playing); jamSpCmd(d.playing ? 'pause' : 'play').catch(()=>{}); } }
+else try{ if(d.playing) ytp.pauseVideo(); else { ytHide(false); if(J.loaded === it.id) ytp.playVideo(); else jamLoad(it, jPos(d), true); } }catch{}
 jamSet(x => ({ playing:!x.playing, pos:jPos(x), at:jNow() }));
 }
 function jamSkip(dir){
@@ -2699,7 +2756,7 @@ if(d.playing && it.ms && want * 1000 >= it.ms - 600){ jamAuto(); return; }
 if(J.spSig !== sig){
 J.spSig = sig;
 try{
-if(J.loaded !== key){ J.loaded = key; statPlay(it); if(d.playing) await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); else { await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); await jamSpCmd('pause'); } }
+if(J.loaded !== key){ J.loaded = key; statPlay(it); if(d.playing) await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); else { await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); await new Promise(r => setTimeout(r, 500)); await jamSpCmd('pause'); } }
 else if(d.playing){
 /* voltou do pause ou alguém mudou o ponto: só continua; pula de ponto só se estiver longe (evita recomeçar a música) */
 let pb = null; try{ pb = await api('/me/player'); }catch{}
@@ -2726,8 +2783,8 @@ if(!same) fix = 'load';
 else if(d.playing && !pb.is_playing) fix = 'play';
 else if(!d.playing && pb.is_playing) fix = 'pause';
 else if(d.playing && Math.abs(pos - cur) > 5000 && Date.now() - (J.spFix || 0) > 30000) fix = 'seek';
-if(!fix || fix !== J.spLast){ J.spLast = fix; J.spBad = fix ? 1 : 0; return; }
-if(++J.spBad < 2) return;
+if(!fix){ J.spLast = null; J.spBad = 0; return; }
+if((fix === 'seek' || fix === 'load') && fix !== J.spLast){ J.spLast = fix; J.spBad = 1; return; }
 J.spBad = 0; J.spLast = null; J.spFix = Date.now();
 if(fix === 'load'){ J.spSig = ''; J.loaded = null; J.spBusy = false; return jamSpApply(J.d || d, it, jPos(J.d || d), false); }
 if(fix === 'play') await jamSpCmd('play');
@@ -2837,7 +2894,7 @@ S.spPls = S.spPls.filter(x => x.id !== p.id); renderLib(); toast(mine ? 'Playlis
 /* ---------- Início do app ---------- */
 async function start(ytOnly){
 try{
-if(ytOnly){ S.ytOnly = true; S.searchType = 'ytmusic'; }
+if(ytOnly){ S.ytOnly = true; S.searchType = 'ytmusic'; } else if(store.get('player') === 'yt') S.searchType = 'ytmusic';
 else { store.set('ytonly', null); S.me = await api('/me'); }
 }catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
@@ -2861,10 +2918,16 @@ $('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qt
 $('q').addEventListener('focus', () => { if($('yt').classList.contains('big')) ytView(false); if(S.view !== 'search' && $('q').value) go('search'); });
 $('qClear').addEventListener('click', () => { $('q').value = ''; $('qClear').classList.add('hide'); doSearch(''); $('q').focus(); });
 const yt = () => S.src === 'youtube';
-$('pp').addEventListener('click', () => {
+/* play/pausa: muda o ícone na hora e segura esse estado por 3 s (o Spotify demora para confirmar); ignora toque duplo */
+let ppAt = 0;
+$('pp').addEventListener('click', async () => {
+if(Date.now() - ppAt < 500) return; ppAt = Date.now();
 if(jamOn()) return jamToggle();
 if(yt()){ if(!ytReady) return; if(S.ytPlaying) ytp.pauseVideo(); else { ytHide(false); ytp.playVideo(); } return; }
-S.player && S.deviceId === S.sdkDevice ? (S.player.togglePlay(), setTimeout(poll,300)) : ctl(S.pb?.is_playing ? 'pause' : 'play', 'PUT');
+if(S.player && S.deviceId === S.sdkDevice){ spHold(!S.pb?.is_playing); S.player.togglePlay(); setTimeout(poll, 600); return; }
+const was = !!S.pb?.is_playing; spHold(!was);
+try{ await api('/me/player/' + (was ? 'pause' : 'play') + (S.deviceId ? '?device_id=' + encodeURIComponent(S.deviceId) : ''), { method:'PUT' }); setTimeout(poll, 900); }
+catch(e){ S.ppHold = null; if(S.pb) S.pb.is_playing = was; renderBar(); toast(e.message); }
 });
 $('next').addEventListener('click', () => jamOn() ? jamSkip(1) : yt() ? ytNext(false) : ctl('next'));
 $('prev').addEventListener('click', () => jamOn() ? jamSkip(-1) : yt() ? ytPrev() : ctl('previous'));
