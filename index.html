@@ -313,6 +313,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .hsub{color:var(--mute);font-size:14px;margin:-8px 0 12px}
 .tmb{position:relative}.tmb.on{color:var(--acc)}.tmb[data-left]:not([data-left=""])::after{content:attr(data-left);position:absolute;right:-4px;top:-2px;font-size:9px;font-weight:700;background:var(--acc);color:#140b07;border-radius:6px;padding:0 3px;line-height:14px}
 @media (max-width:760px){.vinyl{width:96px;height:96px}.vcard{padding:14px 16px}.arm{height:52px}}
+.btn.danger{background:#e5484d;color:#fff}
 .jadd{margin:4px 0 22px;max-width:720px}.jsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:10px;background:var(--panel);color:var(--mute);margin-bottom:8px}.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.jsearch:focus-within{outline:2px solid var(--acc)}
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 4px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 10px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}.jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -839,6 +840,7 @@ b.querySelectorAll('[data-cv]').forEach(x => x.onclick = () => setCover(p.id, th
 const totalMs = items => items.reduce((a,x) => a + (x.ms||0), 0);
 /* ---------- Janelas (modal) ---------- */
 function modal(html){ const m = $('modal'); m.innerHTML = '<div class="mbox" role="dialog">' + html + '</div>'; m.classList.remove('hide'); return m.firstChild; }
+function ask(title, text, ok, danger){ return new Promise(res => { modal(`<h3>${esc(title)}</h3>${text ? `<p class="muted" style="margin:0">${esc(text)}</p>` : ''}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn${danger ? ' danger' : ''}" id="mok">${esc(ok || 'Confirmar')}</button></div>`); $('mcancel').onclick = () => { closeModal(); res(false); }; $('mok').onclick = () => { closeModal(); res(true); }; $('modal').onclick = e => { if(e.target.id === 'modal'){ closeModal(); res(false); } }; }); }
 function closeModal(){ $('modal').classList.add('hide'); $('modal').innerHTML = ''; }
 function askName(title, value, cb){
 modal(`<h3>${esc(title)}</h3><input class="field" id="mname" value="${esc(value)}" maxlength="60" aria-label="Nome"><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
@@ -1661,8 +1663,8 @@ main.querySelectorAll('[data-st]').forEach(b => b.onclick = () => ({ dyn: () => 
 main.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
 const on = b.classList.contains('on'), k = b.dataset.cn;
 if(k === 'sc') return toast('SoundCloud ainda não está disponível no Onda');
-if(k === 'yt') return on ? (confirm('Desconectar o YouTube? Suas playlists do YouTube saem da biblioteca.') && gLogout()) : gConnect(() => viewProfile());
-if(on){ if(confirm('Desconectar o Spotify?')){ ['access','refresh','exp','verifier'].forEach(x => store.set(x, null)); store.set('ytonly', '1'); location.replace(REDIRECT); } }
+if(k === 'yt') return on ? ask('Desconectar o YouTube?', 'Suas playlists do YouTube saem da biblioteca do Onda.', 'Desconectar', true).then(ok => ok && gLogout()) : gConnect(() => viewProfile());
+if(on){ ask('Desconectar o Spotify?', 'Você pode conectar de novo quando quiser.', 'Desconectar', true).then(ok => { if(ok){ ['access','refresh','exp','verifier'].forEach(x => store.set(x, null)); store.set('ytonly', '1'); location.replace(REDIRECT); } }); }
 else { store.set('ytonly', null); location.replace(REDIRECT); }
 });
 }
@@ -2398,7 +2400,7 @@ function jamEnded(msg){ if(!J.code) return; jamStop(); toast(msg); try{ ytp?.pau
 async function jamLeave(){
 if(!J.code) return;
 const host = jamHost(), ref = jRef(), uid = FB.user?.uid, F = J.FS;
-if(host && !confirm('Encerrar a jam para todo mundo?')) return;
+if(host && !await ask('Encerrar a jam?', 'A jam acaba para todo mundo que está na sala.', 'Encerrar', true)) return;
 jamStop();
 try{ host ? await F.deleteDoc(ref) : await F.updateDoc(ref, { ['members.' + uid]: F.deleteField() }); }catch{}
 toast(host ? 'Jam encerrada' : 'Você saiu da jam');
@@ -2550,7 +2552,7 @@ $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === f
 $('jDyn2').innerHTML = `<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
 $('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre com o Google para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
-main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; if(confirm('Remover ' + (m?.n || 'esta pessoa') + ' da jam?')) jamKick(b.dataset.kick); });
+main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
 main.querySelectorAll('[data-jrm]').forEach(b => b.onclick = e => { e.stopPropagation(); jamRemove(Number(b.dataset.jrm)); });
 main.querySelectorAll('.row[data-jk]').forEach(r => r.onclick = e => { if(!e.target.closest('button') && Number(r.dataset.jk) !== d.i) jamPlayAt(Number(r.dataset.jk)); });
 }
