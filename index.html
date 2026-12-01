@@ -1389,9 +1389,10 @@ async function viewHome(){
 const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
 const fn = firstName(), name = fn ? ', ' + esc(fn) : '';
 const saved = ytSaved().slice(0, 10), un = unheard();
-main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + '<div id="friendsH" class="friendsH"></div>' + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
+main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + '<div id="friendsH" class="friendsH"></div>' + (() => { const rc = recentList().slice(0, 15); return rc.length ? '<h2>Tocadas recentemente</h2><div class="uh" id="rcL">' + rc.map((x, i) => `<button data-rc="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')} · ${ago({ toMillis:() => x.at, toDate:() => new Date(x.at) })}</span></button>`).join('') + '</div>' : ''; })() + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente no Spotify</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
 bindOpen(main); bindKeyForm(viewHome); bindNowCard();
 main.querySelectorAll('[data-un]').forEach(b => b.onclick = () => ytPlay(un, Number(b.dataset.un)));
+{ const rc = recentList().slice(0, 15); main.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => ytPlay(rc, Number(b.dataset.rc))); }
 if($('stTe')) $('stTe').onclick = () => go('stats');
 if(isPhone() && PF.friends.length){ $('friendsH').innerHTML = '<h2>Amigos</h2><div class="fscroll">' + PF.friends.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i></i>' : ''}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') + '</div>'; $('friendsH').querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); }
 const sv = $('svL');
@@ -1736,7 +1737,10 @@ const SQ = { s:{}, u:{}, titles:{}, t:0 };
 function addPath(o, path, n){ const ks = path.split('.'); for(let i = 0; i < ks.length - 1; i++) o = o[ks[i]] = o[ks[i]] || {}; const k = ks[ks.length - 1]; o[k] = (o[k] || 0) + n; }
 function stat(path, n = 1){ addPath(SQ.s, path, n); clearTimeout(SQ.t); SQ.t = setTimeout(flushStats, 4000); }
 function ustat(path, n = 1){ if(!signedIn()) return; addPath(SQ.u, path, n); clearTimeout(SQ.t); SQ.t = setTimeout(flushStats, 4000); }
-function statPlay(it){ if(!it?.id) return; stat('plays'); stat('tracks.' + it.id); SQ.titles[it.id] = String(it.title || '').slice(0, 90) + ' · ' + String(it.channel || '').slice(0, 40); ustat('plays'); }
+/* histórico recente (deste aparelho): as últimas 30 músicas tocadas, sem repetir */
+const recentList = () => { try{ return JSON.parse(store.get('recent') || '[]'); }catch{ return []; } };
+function recentPush(it){ if(!it?.id) return; const l = recentList().filter(x => x.id !== it.id); l.unshift({ id:it.id, sp:it.sp || '', title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 60), thumb:it.thumb || '', ms:it.ms || 0, at:Date.now() }); store.set('recent', JSON.stringify(l.slice(0, 30))); }
+function statPlay(it){ if(!it?.id) return; recentPush(it); stat('plays'); stat('tracks.' + it.id); SQ.titles[it.id] = String(it.title || '').slice(0, 90) + ' · ' + String(it.channel || '').slice(0, 40); ustat('plays'); }
 async function flushStats(){
 clearTimeout(SQ.t);
 const s = SQ.s, u = SQ.u, ti = SQ.titles; SQ.s = {}; SQ.u = {}; SQ.titles = {};
@@ -2767,7 +2771,7 @@ const jamNo = () => { toast('Só o líder controla esta jam'); return false; };
 function spHold(v){ S.ppHold = { v, until:Date.now() + 3000 }; if(S.pb) S.pb.is_playing = v; renderBar(); }
 function jamToggle(){
 if(!jamCan()) return jamNo();
-const d = J.d, it = d.queue[d.i]; if(!it) return toast('Adicione músicas na fila da jam');
+const d = J.d, it = d.queue[d.i]; if(!it){ if(d.queue.length) return jamSet(() => ({ i:0, playing:true, pos:0, at:jNow() })); return toast('Adicione músicas na fila da jam'); }
 if(jamUseSp(it)){ if(String(J.loaded || '').startsWith('sp:')){ spHold(!d.playing); jamSpCmd(d.playing ? 'pause' : 'play').catch(()=>{}); } }
 else try{ if(d.playing) ytp.pauseVideo(); else { ytHide(false); if(J.loaded === it.id) ytp.playVideo(); else jamLoad(it, jPos(d), true); } }catch{}
 jamSet(x => ({ playing:!x.playing, pos:jPos(x), at:jNow() }));
@@ -2775,13 +2779,21 @@ jamSet(x => ({ playing:!x.playing, pos:jPos(x), at:jNow() }));
 function jamSkip(dir){
 if(!jamCan()) return jamNo();
 if(dir < 0 && jPos(J.d) > 3) return jamSeek(0);
-jamSet(d => { const n = Math.max(0, Math.min(d.queue.length, d.i + dir)); return n >= d.queue.length ? { i:d.queue.length, playing:false, pos:0, at:jNow() } : { i:n, playing:true, pos:0, at:jNow() }; });
+jamSet(d => { if(dir > 0) return jamNext(d); const n = Math.max(0, d.i + dir); return { i:n, playing:true, pos:0, at:jNow() }; });
+}
+/* quando a fila acaba: 'loop' volta do começo (padrão), 'shuffle' sorteia uma da fila, 'stop' para */
+function jamNext(d){
+if(d.i + 1 < d.queue.length) return { i:d.i + 1, playing:true, pos:0, at:jNow() };
+const mode = d.endMode || 'loop';
+if(!d.queue.length || mode === 'stop') return { i:d.queue.length, playing:false, pos:0, at:jNow() };
+if(mode === 'shuffle'){ let k = Math.floor(Math.random() * d.queue.length); if(d.queue.length > 1 && k === d.i) k = (k + 1) % d.queue.length; return { i:k, playing:true, pos:0, at:jNow() }; }
+return { i:0, playing:true, pos:0, at:jNow() };
 }
 function jamAuto(){
 if(!jamOn()) return;
 const from = J.d.i;
 if(J.d.open === false && !jamHost()) return;
-jamSet(d => d.i !== from ? null : (d.i + 1 >= d.queue.length ? { i:d.queue.length, playing:false, pos:0, at:jNow() } : { i:d.i + 1, playing:true, pos:0, at:jNow() }), ' ');
+jamSet(d => d.i !== from ? null : jamNext(d), ' ');
 }
 function jamSeek(sec){ if(!jamCan()) return jamNo(); if(!jamUseSp(J.d?.queue?.[J.d.i])) try{ ytp.seekTo(sec, true); }catch{} jamSet(() => ({ pos:sec, at:jNow() })); }
 function jamPlayAt(k){ if(!jamCan()) return jamNo(); jamSet(d => d.queue[k] ? { i:k, playing:true, pos:0, at:jNow() } : null); }
@@ -2967,12 +2979,12 @@ const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort((
 const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
 if(!$('jAddBox')){ main.innerHTML = '<div id="jDyn1"></div><div id="jAddBox" class="jadd"></div><div id="jDyn2"></div><div id="jSug" class="jadd"></div>'; jamAddBox(); }
 $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}${d.queue[d.i] ? (String(J.loaded || '').startsWith('sp:') ? ' · você ouve pelo Spotify' : ' · você ouve pelo YouTube') : ''}</p><h1>Ouvindo junto</h1></div>
-<div class="acts"><button class="btn" id="jShare">Convidar</button>${!S.ytOnly && S.me?.product === 'premium' ? `<button class="btn ghost" id="jSp" title="Só muda para você">${jamSpOn() ? 'Ouvir pelo YouTube' : 'Ouvir pelo Spotify'}</button>` : ''}${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
+<div class="acts"><button class="btn" id="jShare">Convidar</button>${!S.ytOnly && S.me?.product === 'premium' ? `<button class="btn ghost" id="jSp" title="Só muda para você">${jamSpOn() ? 'Ouvir pelo YouTube' : 'Ouvir pelo Spotify'}</button>` : ''}${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button><button class="btn ghost" id="jEnd" title="O que acontece quando a fila acaba">${{ loop:'Fim da fila: repetir', shuffle:'Fim da fila: aleatório', stop:'Fim da fila: parar' }[d.endMode || 'loop']}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
 <h2>Na sala (${mem.length})</h2><div class="jmem">${mem.map(([uid, m]) => `<div class="jm"><span class="jav">${jAv(m)}${uid === d.host ? '<em title="Líder">♛</em>' : ''}</span><b class="${uid !== me && J.pf.get(uid) ? 'ulink' : ''}" data-uid="${uid !== me && J.pf.get(uid) ? esc(uid) : ''}">${esc(m.n || 'Convidado')}${uid === me ? ' (você)' : ''}</b><small>${uid === d.host ? 'Líder' : 'Ouvindo'}</small>${uid === me ? '' : J.pf.get(uid) ? `<button class="jfol ${PF.me?.following?.includes(uid) ? 'on' : ''}" data-jfol="${esc(uid)}">${PF.me?.following?.includes(uid) ? 'Seguindo ✓' : '+ Seguir'}</button>` : J.pf.get(uid) === false ? '<small class="jng" title="Entrou sem conta no Onda, então não tem perfil para seguir">sem conta</small>' : ''}${host && uid !== me ? `<button class="jkick" data-kick="${esc(uid)}">Remover</button>` : ''}</div>`).join('')}</div>
 `;
 $('jDyn2').innerHTML = `<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
-$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if($('jSp')) $('jSp').onclick = () => { const on = !jamSpOn(); store.set('jamsp', on ? null : '0'); J.spFail = 0; J.spSig = ''; if(!on && String(J.loaded || '').startsWith('sp:')){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); } J.loaded = null; toast(on ? 'Músicas do Spotify vão tocar pelo seu Spotify' : 'Você vai ouvir a jam pelo YouTube'); jamApply(); viewJam(); }; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
+$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if($('jSp')) $('jSp').onclick = () => { const on = !jamSpOn(); store.set('jamsp', on ? null : '0'); J.spFail = 0; J.spSig = ''; if(!on && String(J.loaded || '').startsWith('sp:')){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); } J.loaded = null; toast(on ? 'Músicas do Spotify vão tocar pelo seu Spotify' : 'Você vai ouvir a jam pelo YouTube'); jamApply(); viewJam(); }; if(host){ $('jLock').onclick = jamLock; $('jEnd').onclick = () => { const nx = { loop:'shuffle', shuffle:'stop', stop:'loop' }[d.endMode || 'loop']; jamSet(() => ({ endMode:nx })); toast({ loop:'Quando a fila acabar, ela recomeça do início', shuffle:'Quando a fila acabar, toca músicas da fila em ordem aleatória', stop:'Quando a fila acabar, a jam para' }[nx]); }; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-jfol]').forEach(b => b.onclick = async () => { if(!signedIn()){ toast('Entre na sua conta para seguir pessoas'); return fbSignIn().then(() => viewJam()).catch(()=>{}); } await myProf(); const on = !PF.me?.following?.includes(b.dataset.jfol); await follow(b.dataset.jfol, on); viewJam(); });
 jamCheckProfiles(mem.map(([uid]) => uid).filter(u => u !== me));
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
