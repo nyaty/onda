@@ -2719,9 +2719,9 @@ const m = mod || {}, shown = modBadges(p.badges, m), hid = allRevs.filter(x => !
 const row = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
 return `<h2>Administração <span class="igtag">só admins veem</span></h2><div class="admu">
 <div class="admgrid">${row('E-mail', esc(u?.email || '—'))}${row('Entrou', dmy(u?.createdAt))}${row('Último acesso', ago(u?.lastSeen))}${row('Aberturas', u?.visits || 0)}${row('Aparelho', esc([u?.dev, u?.os, u?.br, u?.app].filter(Boolean).join(' · ') || '—'))}${row('Notas', `${allRevs.length - hid} visíveis${hid ? ` · ${hid} apagadas` : ''}`)}${row('@', p.handle ? '@' + esc(p.handle) : '—')}${row('ID', `<code>${esc(uid)}</code>`)}</div>
-<h3>Medalhas</h3><p class="muted">Toque para dar ou tirar. <b>★</b> = dada por você, <b>✕</b> = tirada por você.</p>
+<h3>Medalhas</h3><p class="muted">Toque para dar ou tirar. <b>★</b> = dada por você, <b>✕</b> = tirada por você. As medalhas sem marca continuam automáticas.</p>
 <div class="admmed">${Object.entries(MEDALS).map(([k, [e, n]]) => { const on = shown.includes(k), fa = (m.add || []).includes(k), fd = (m.del || []).includes(k); return `<button class="${on ? 'on' : ''}" data-amd="${k}">${e} ${esc(n)}${fa ? ' <b>★</b>' : fd ? ' <b>✕</b>' : ''}</button>`; }).join('')}</div>
-${(m.add || []).length || (m.del || []).length ? '<button class="lnk" id="amReset">Voltar as medalhas ao automático</button>' : ''}
+${(m.add || []).length || (m.del || []).length ? `<button class="lnk" id="amReset">Desfazer o que você mudou (${(m.add || []).length + (m.del || []).length})</button>` : ''}
 <h3>Moderação</h3><p class="muted">O que você remover some na hora aqui e é apagado do perfil da pessoa na próxima vez que ela usar o Onda. Ela não consegue colocar de volta enquanto estiver bloqueado.</p>
 <div class="acts">${[['photo', 'foto'], ['name', 'nome personalizado'], ['bio', 'bio']].map(([k, l]) => `<button class="btn ghost" data-amod="${k}">${m[k] ? 'Liberar ' + l : 'Remover ' + l}</button>`).join('')}</div></div>`;
 }
