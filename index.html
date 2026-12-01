@@ -1387,7 +1387,9 @@ dragPanel($('rszL'), 'sideW'); dragPanel(RSZR, 'nowW'); applySizes();
 /* altura da parte "Amigos" na barra da esquerda: arrastar a linha entre a biblioteca e os amigos (fica salva neste aparelho) */
 (() => {
 const h = $('rszF'), fr = $('friends'), side = $('side');
-const setH = v => { if(v == null){ fr.classList.remove('sized'); fr.style.height = ''; return; } v = Math.max(70, Math.min(side.clientHeight - 170, v)); fr.classList.add('sized'); fr.style.height = v + 'px'; };
+/* o menor tamanho mostra o título "Amigos" e uma pessoa inteira */
+const frMin = () => { const cs = getComputedStyle(fr), hd = fr.querySelector('.fhead')?.offsetHeight || 32, row = fr.querySelector('.fr')?.offsetHeight || 0; return Math.ceil(hd + (row ? row + 4 : 20) + parseFloat(cs.paddingTop || 0) + parseFloat(cs.borderTopWidth || 0)); };
+const setH = v => { if(v == null){ fr.classList.remove('sized'); fr.style.height = ''; return; } v = Math.max(frMin(), Math.min(side.clientHeight - 170, v)); fr.classList.add('sized'); fr.style.height = v + 'px'; };
 const sv = Number(store.get('friendsH')); if(sv) requestAnimationFrame(() => setH(sv));
 let st = null;
 h.addEventListener('pointerdown', e => { st = { y:e.clientY, h:fr.offsetHeight, id:e.pointerId }; h.setPointerCapture(e.pointerId); h.classList.add('drag'); e.preventDefault(); });
