@@ -721,7 +721,7 @@ let base = 0, baseAt = 0;
 async function poll(){
 try{
 const pb = await api('/me/player?additional_types=episode');
-S.pb = pb;
+S.pb = pb; S.pbAt = Date.now();
 if(pb?.device?.id) S.deviceId = pb.device.id;
 renderBar();
 }catch(e){ /* silencioso */ }
@@ -2486,7 +2486,7 @@ const jamHost = () => jamOn() && J.d.host === FB.user?.uid;
 const jamCan = () => jamOn() && (J.d.open !== false || jamHost());
 const jNow = () => Date.now() + J.off;
 const jPos = d => (d.pos || 0) + (d.playing ? Math.max(0, jNow() - (d.at || 0)) / 1000 : 0);
-const jItem = it => ({ id:it.id, title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 60), thumb:it.thumb || '', ms:it.ms || 0, by:jamMe().n });
+const jItem = it => ({ id:it.id, sp:it.sp || '', title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 60), thumb:it.thumb || '', ms:it.ms || 0, by:jamMe().n });
 const jamLink = c => REDIRECT + '?jam=' + c;
 function jamMe(){ return { n:String((signedIn() && myName()) || store.get('jamname') || 'Convidado').slice(0, 40), p:myPhotoS() }; }
 function jamName(cb){ if(signedIn() || store.get('jamname')) return cb(); askName('Seu nome na jam', '', n => { store.set('jamname', n.slice(0, 30)); cb(); }); }
@@ -2554,14 +2554,15 @@ J.dt = setInterval(() => jamApply(true), 4000);
 }
 function jamStop(keep){
 try{ J.unsub?.(); }catch{} J.unsub = null; clearInterval(J.hb); clearInterval(J.dt);
-J.code = null; J.d = null; J.blocked = false;
+J.code = null; J.d = null; J.blocked = false; J.spSig = '';
 if(!keep){ J.loaded = null; store.set('jam', null); jamPaint(); }
 }
-function jamEnded(msg){ if(!J.code) return; jamStop(); toast(msg); try{ ytp?.pauseVideo(); }catch{} if(S.view === 'jam') viewJam(); }
+function jamEnded(msg){ if(!J.code) return; const wasSp = String(J.loaded || '').startsWith('sp:'); jamStop(); toast(msg); try{ ytp?.pauseVideo(); }catch{} if(wasSp) api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.view === 'jam') viewJam(); }
 async function jamLeave(){
 if(!J.code) return;
 const host = jamHost(), ref = jRef(), uid = FB.user?.uid, F = J.FS;
 if(host && !await ask('Encerrar a jam?', 'A jam acaba para todo mundo que está na sala.', 'Encerrar', true)) return;
+if(String(J.loaded || '').startsWith('sp:')) api('/me/player/pause', { method:'PUT' }).catch(()=>{});
 jamStop();
 try{ host ? await F.deleteDoc(ref) : await F.updateDoc(ref, { ['members.' + uid]: F.deleteField() }); }catch{}
 toast(host ? 'Jam encerrada' : 'Você saiu da jam');
@@ -2582,7 +2583,7 @@ const jamNo = () => { toast('Só o líder controla esta jam'); return false; };
 function jamToggle(){
 if(!jamCan()) return jamNo();
 const d = J.d, it = d.queue[d.i]; if(!it) return toast('Adicione músicas na fila da jam');
-try{ if(d.playing) ytp.pauseVideo(); else { ytHide(false); if(J.loaded === it.id) ytp.playVideo(); else jamLoad(it, jPos(d), true); } }catch{}
+if(!jamUseSp(it)) try{ if(d.playing) ytp.pauseVideo(); else { ytHide(false); if(J.loaded === it.id) ytp.playVideo(); else jamLoad(it, jPos(d), true); } }catch{}
 jamSet(x => ({ playing:!x.playing, pos:jPos(x), at:jNow() }));
 }
 function jamSkip(dir){
@@ -2596,7 +2597,7 @@ const from = J.d.i;
 if(J.d.open === false && !jamHost()) return;
 jamSet(d => d.i !== from ? null : (d.i + 1 >= d.queue.length ? { i:d.queue.length, playing:false, pos:0, at:jNow() } : { i:d.i + 1, playing:true, pos:0, at:jNow() }), ' ');
 }
-function jamSeek(sec){ if(!jamCan()) return jamNo(); try{ ytp.seekTo(sec, true); }catch{} jamSet(() => ({ pos:sec, at:jNow() })); }
+function jamSeek(sec){ if(!jamCan()) return jamNo(); if(!jamUseSp(J.d?.queue?.[J.d.i])) try{ ytp.seekTo(sec, true); }catch{} jamSet(() => ({ pos:sec, at:jNow() })); }
 function jamPlayAt(k){ if(!jamCan()) return jamNo(); jamSet(d => d.queue[k] ? { i:k, playing:true, pos:0, at:jNow() } : null); }
 function jamRemove(k){ if(!jamCan()) return jamNo(); jamSet(d => { const q = d.queue.slice(); if(!q[k] || k === d.i) return null; q.splice(k, 1); return { queue:q, i:k < d.i ? d.i - 1 : d.i }; }); }
 async function jamAdd(it){
@@ -2612,6 +2613,7 @@ return p;
 });
 if(ok) toast('“' + String(it.title).slice(0, 40) + '” entrou na fila da jam');
 }
+J.add = it => jamAdd(it);
 function jamKick(uid){
 if(!jamHost() || uid === FB.user.uid) return;
 jamSet(d => { const m = { ...d.members }; delete m[uid]; return { members:m, kicked:{ ...(d.kicked || {}), [uid]:true } }; });
@@ -2635,6 +2637,7 @@ S.ytQueue = d.queue.slice(); S.ytI = Math.min(d.i, Math.max(0, d.queue.length - 
 const it = d.queue[d.i];
 if(!it){ if(S.src === 'youtube' && S.ytPlaying) try{ ytp.pauseVideo(); }catch{} J.blocked = false; jamPill(); return; }
 const want = jPos(d);
+if(jamUseSp(it)) return jamSpApply(d, it, want, soft);
 if(J.loaded !== it.id || S.src !== 'youtube'){ if(soft && J.loaded !== it.id && !ytReady) return; jamLoad(it, want, d.playing); return; }
 if(!ytReady || Date.now() - J.lt < 3000) return;
 let st = -1, cur = 0, dur = 0; try{ st = ytp.getPlayerState(); cur = ytp.getCurrentTime(); dur = ytp.getDuration(); }catch{}
@@ -2651,6 +2654,41 @@ if(Math.abs(cur - want) > 1.5) try{ ytp.seekTo(want, true); }catch{}
 J.blocked = false;
 }
 jamPill();
+}
+/* modo Spotify: quem tem Spotify Premium conectado ouve pela própria conta; o resto ouve pelo YouTube */
+const jamSpOn = () => store.get('jamsp') !== '0';
+const jamUseSp = it => !!(it?.sp && !S.ytOnly && S.me?.product === 'premium' && jamSpOn() && Date.now() - (J.spFail || 0) > 90000);
+async function jamSpCmd(path, body){ J.lt = Date.now(); const dev = S.deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + encodeURIComponent(S.deviceId) : ''; return api('/me/player/' + path + dev, { method:'PUT', body }); }
+function jamSpFail(e){
+J.spFail = Date.now(); J.spSig = ''; J.loaded = null;
+toast(/dispositivo|device/i.test(e?.message || '') ? 'Abra o app do Spotify para ouvir a jam pelo Spotify. Por enquanto vai pelo YouTube.' : 'O Spotify não respondeu. Por enquanto a jam toca pelo YouTube aqui.');
+jamApply();
+}
+async function jamSpApply(d, it, want, soft){
+if(S.src === 'youtube' && S.ytPlaying) try{ ytp.pauseVideo(); }catch{}
+if(S.src === 'youtube'){ S.src = 'spotify'; $('yt').classList.add('off'); ytView(false); }
+const key = 'sp:' + it.sp, sig = key + '|' + d.playing + '|' + d.pos + '|' + d.at;
+/* fim da música: quem estiver ouvindo pelo Spotify passa para a próxima */
+if(d.playing && it.ms && want * 1000 >= it.ms - 600){ jamAuto(); return; }
+if(J.spSig !== sig){
+J.spSig = sig;
+try{
+if(J.loaded !== key){ J.loaded = key; statPlay(it); if(d.playing) await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); else { await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(want * 1000)) }); await jamSpCmd('pause'); } }
+else if(d.playing){ await jamSpCmd('play', { uris:['spotify:track:' + it.sp], position_ms:Math.max(0, Math.round(jPos(J.d || d) * 1000)) }); }
+else await jamSpCmd('pause');
+}catch(e){ return jamSpFail(e); }
+setTimeout(poll, 900); jamPill(); return;
+}
+/* a cada 4 s: confere se o Spotify desta pessoa está no ponto certo */
+if(!soft || Date.now() - J.lt < 8000) return;
+const pb = S.pb; if(!pb?.item) return;
+if(pb.item.id !== it.sp){ J.spSig = ''; J.loaded = null; return jamSpApply(d, it, jPos(d), false); }
+const pos = (pb.progress_ms || 0) + (pb.is_playing ? Date.now() - (S.pbAt || Date.now()) : 0);
+try{
+if(d.playing && !pb.is_playing) await jamSpCmd('play');
+else if(!d.playing && pb.is_playing) await jamSpCmd('pause');
+else if(d.playing && Math.abs(pos - want * 1000) > 3000) await jamSpCmd('seek?position_ms=' + Math.max(0, Math.round(jPos(d) * 1000)));
+}catch{}
 }
 function jamShare(){
 const url = jamLink(J.code), txt = 'Vem ouvir comigo no Onda 🎧';
@@ -2706,13 +2744,13 @@ const d = J.d, me = FB.user.uid, host = jamHost();
 const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort(([a], [b]) => (b === d.host) - (a === d.host));
 const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
 if(!$('jAddBox')){ main.innerHTML = '<div id="jDyn1"></div><div id="jAddBox" class="jadd"></div><div id="jDyn2"></div>'; jamAddBox(); }
-$('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}</p><h1>Ouvindo junto</h1></div>
-<div class="acts"><button class="btn" id="jShare">Convidar</button>${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
+$('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}${d.queue[d.i] ? (String(J.loaded || '').startsWith('sp:') ? ' · você ouve pelo Spotify' : ' · você ouve pelo YouTube') : ''}</p><h1>Ouvindo junto</h1></div>
+<div class="acts"><button class="btn" id="jShare">Convidar</button>${!S.ytOnly && S.me?.product === 'premium' ? `<button class="btn ghost" id="jSp" title="Só muda para você">${jamSpOn() ? 'Ouvir pelo YouTube' : 'Ouvir pelo Spotify'}</button>` : ''}${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
 <h2>Na sala (${mem.length})</h2><div class="jmem">${mem.map(([uid, m]) => `<div class="jm"><span class="jav">${jAv(m)}${uid === d.host ? '<em title="Líder">♛</em>' : ''}</span><b class="${uid !== me && J.pf.get(uid) ? 'ulink' : ''}" data-uid="${uid !== me && J.pf.get(uid) ? esc(uid) : ''}">${esc(m.n || 'Convidado')}${uid === me ? ' (você)' : ''}</b><small>${uid === d.host ? 'Líder' : 'Ouvindo'}</small>${uid === me ? '' : J.pf.get(uid) ? `<button class="jfol ${PF.me?.following?.includes(uid) ? 'on' : ''}" data-jfol="${esc(uid)}">${PF.me?.following?.includes(uid) ? 'Seguindo ✓' : '+ Seguir'}</button>` : J.pf.get(uid) === false ? '<small class="jng" title="Entrou sem conta no Onda, então não tem perfil para seguir">sem conta</small>' : ''}${host && uid !== me ? `<button class="jkick" data-kick="${esc(uid)}">Remover</button>` : ''}</div>`).join('')}</div>
 `;
 $('jDyn2').innerHTML = `<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
-$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
+$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if($('jSp')) $('jSp').onclick = () => { const on = !jamSpOn(); store.set('jamsp', on ? null : '0'); J.spFail = 0; J.spSig = ''; if(!on && String(J.loaded || '').startsWith('sp:')){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); } J.loaded = null; toast(on ? 'Músicas do Spotify vão tocar pelo seu Spotify' : 'Você vai ouvir a jam pelo YouTube'); jamApply(); viewJam(); }; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-jfol]').forEach(b => b.onclick = async () => { if(!signedIn()){ toast('Entre na sua conta para seguir pessoas'); return fbSignIn().then(() => viewJam()).catch(()=>{}); } await myProf(); const on = !PF.me?.following?.includes(b.dataset.jfol); await follow(b.dataset.jfol, on); viewJam(); });
 jamCheckProfiles(mem.map(([uid]) => uid).filter(u => u !== me));
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
