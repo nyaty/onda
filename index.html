@@ -231,7 +231,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .rsz{display:none}
 @media(min-width:1100px){
 :root{--sideW:var(--sideU,300px);--nowW:var(--nowU,380px)}
-.now.vid{padding-top:calc((var(--nowW) - 24px) * 9 / 16 + 28px)}
+.now.vid{padding-top:calc((var(--nowW) - 24px) * 9 / 16 + 42px)}
 .side,.now{position:relative}
 .rsz{display:block;position:absolute;top:0;bottom:0;width:12px;cursor:col-resize;z-index:4;touch-action:none}
 .rsz::after{content:'';position:absolute;top:10px;bottom:10px;left:5px;width:2px;border-radius:2px;background:transparent;transition:background .15s}
@@ -242,7 +242,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .app.libmini .side .li{grid-template-columns:48px;justify-content:center;padding:6px}
 .app.libmini .side .li .lt,.app.libmini .side .lchips{display:none}
 body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-events:none}
-.app.nowon .yt:not(.big){top:calc(var(--top) + 12px);right:20px;bottom:auto;width:calc(var(--nowW) - 24px);box-shadow:none;border-radius:8px}
+.app.nowon .yt:not(.big){top:calc(var(--top) + 26px);right:20px;bottom:auto;width:calc(var(--nowW) - 24px);box-shadow:none;border-radius:8px}
 .app.nowon .yt:not(.big) .yth{display:none}
 }
 .keybox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
@@ -289,6 +289,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 @media(max-width:760px){.ubanner{height:120px}.uhead{margin-top:-46px;padding:0 6px}.uav{width:92px;height:92px;font-size:34px}}
 .rd{display:inline-flex;gap:4px;align-items:center}.rd i{width:10px;height:10px;border-radius:50%;background:#ffffff2e;cursor:pointer;transition:transform .1s}.rd i.on{background:var(--acc)}.rd i:hover{transform:scale(1.25)}.rd.big i{width:16px;height:16px}.rd.big{gap:7px}
 .rbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0 14px;padding:12px 14px;border-radius:12px;background:var(--panel)}.rbox small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}.ravg{font-size:13px;color:var(--mute)}.ravg b{font-size:18px;color:var(--ink)}.lnk{color:var(--acc);text-decoration:underline;font-size:13px;padding:0}
+.rbox.rgrid{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"lab ." "me avg" "rv rv";gap:0 14px;align-items:center}.rgrid .rlab{grid-area:lab;margin-bottom:6px}.rgrid .rme{grid-area:me;display:flex;align-items:center}.rgrid .ravg{grid-area:avg;justify-self:center;text-align:center}.rgrid [data-review]{grid-area:rv;justify-self:start;margin:12px 0 0;background:var(--panel2)}
 .rvh{display:flex;gap:12px;align-items:center}.rvh img{width:52px;height:52px;border-radius:8px;object-fit:cover}.rvh span{display:flex;flex-direction:column;min-width:0}.rvh small{color:var(--mute)}
 textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:inherit}
 .rvlist{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;margin-top:12px}.rvc{display:flex;gap:12px;background:var(--panel);border-radius:12px;padding:12px 14px}.rvc .rvc{padding:0;background:none;flex-direction:column;gap:4px}.rvi{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}.rvb{min-width:0;flex:1}.rvs b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvs small{color:var(--mute)}
@@ -2237,7 +2238,7 @@ async function rateBox(box){
 const it = curItem(); if(!box || !it) return;
 if(!signedIn()){ box.innerHTML = '<div class="rbox"><span class="ravg">Entre na sua conta para dar nota e escrever resenhas.</span><button class="chip" data-rin="1">Entrar</button></div>'; box.querySelector('[data-rin]').onclick = () => fbSignIn().catch(()=>{}); return; }
 const me = RV.mine[it.id]?.r || 0;
-box.innerHTML = `<div class="rbox"><div><small>Sua nota</small>${dots(me, 'big')}</div><div class="ravg" id="rAvg">…</div><button class="chip" data-review="1">${RV.mine[it.id]?.text ? 'Editar resenha' : 'Escrever resenha'}</button></div>`;
+box.innerHTML = `<div class="rbox rgrid"><small class="rlab">Sua nota</small><span class="rme">${dots(me, 'big')}</span><div class="ravg" id="rAvg">…</div><button class="chip" data-review="1">${RV.mine[it.id]?.text ? 'Editar resenha' : 'Escrever resenha'}</button></div>`;
 box.querySelectorAll('[data-rv]').forEach(d => d.onclick = async () => { const v = Number(d.dataset.rv), nv = v === me ? 0 : v; if(await saveRate(it, nv, RV.mine[it.id]?.text)) { toast(nv ? `Nota ${nv} salva` : 'Nota removida'); rateBox(box); } });
 box.querySelector('[data-review]').onclick = () => reviewModal(it, () => rateBox(box));
 const a = await rateAvg(it.id); const el = box.querySelector('#rAvg') || box.querySelector('.ravg');
