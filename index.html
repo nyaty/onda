@@ -2776,9 +2776,12 @@ const F = FB.F, out = [];
 for(let i = 0; i < ids.length; i += 10){
 try{ const r = await F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where(F.documentId(), 'in', ids.slice(i, i + 10)))); r.docs.forEach(d => out.push({ uid:d.id, ...d.data() })); }catch(e){ console.warn('amigos', e); }
 }
-PF.friends = out.sort((a, b) => (b.now?.at || 0) - (a.now?.at || 0)); PF.ft = Date.now();
+PF.friends = frSort(out); PF.ft = Date.now();
 return PF.friends;
 }
+/* quem está ouvindo agora (online) vem primeiro; depois quem ouviu por último mais recentemente */
+const frOn = f => !!(f.now?.playing && f.showNow !== false && Date.now() - (f.now.at || 0) < 480000);
+const frSort = l => l.sort((a, b) => (frOn(b) - frOn(a)) || ((b.now?.at || 0) - (a.now?.at || 0)));
 const nowLine = f => { const n = f.now; if(!n || f.showNow === false) return 'Nada tocando'; const m = Math.round((Date.now() - (n.at || 0)) / 60000); return (n.playing && m < 8 ? '▶ ' : '') + esc(n.title) + (n.playing && m < 8 ? '' : ` · ${m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`}`); };
 function friendsHTML(list){
 if(!signedIn()) return '';
@@ -2788,7 +2791,7 @@ async function paintFriends(force){
 const box = $('friends'); if(!box) return;
 if(!signedIn()){ box.innerHTML = ''; return; }
 if(force || Date.now() - PF.ft > 60000) await loadFriends();
-box.innerHTML = friendsHTML(PF.friends);
+box.innerHTML = friendsHTML(frSort(PF.friends));
 box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
 if($('fAdd')) $('fAdd').onclick = shareProfile;
 }
