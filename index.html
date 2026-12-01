@@ -146,8 +146,9 @@ h2{font-size:21px;margin:28px 0 12px}
 .np .t span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .t span.badge,.np .t span.badge{display:inline-flex;align-items:center;height:15px;padding:0 6px;font-size:10px;line-height:1;vertical-align:-2px;white-space:nowrap}
 .volb svg{width:22px;height:22px}
-.lyr{background:linear-gradient(180deg,#5a2a33 0%,#3a1d2a 60%,#2a1620 100%);border-radius:10px;margin:-24px calc(-1 * clamp(16px,2.5vw,32px)) -40px;padding:40px clamp(20px,4vw,56px) 45vh;min-height:calc(100% + 64px)}
-.lyr .lyh{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.lyr{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 42%,#2a1620) 0%,color-mix(in srgb,var(--acc) 16%,#1d1219) 55%,#150d12 100%);border-radius:10px;margin:-24px calc(-1 * clamp(16px,2.5vw,32px)) -40px;padding:40px clamp(20px,4vw,56px) 45vh;min-height:calc(100% + 64px)}
+.lyr .lyh{display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap}.lyt{margin-left:auto;display:flex;align-items:center;gap:10px}.lyt .chip{background:#0004;color:#fff}.lyt .chip.on{background:#fff;color:#111}.lyo{display:flex;align-items:center;gap:4px;background:#0004;border-radius:999px;padding:2px}.lyo button{width:32px;height:32px;border-radius:50%;color:#fff;font-size:18px;font-weight:700}.lyo button:hover{background:#fff2}.lyo span{font-size:13px;min-width:56px;text-align:center;color:#fffc}
+.lyr p .lt{display:block;font-size:.58em;font-weight:500;color:inherit;opacity:.85;margin-top:2px}
 .lyr .lyh img,.lyr .lyh .ph{width:56px;height:56px;border-radius:6px;object-fit:cover;flex:none}
 .lyr .lyh b{display:block;font-size:18px}.lyr .lyh span{color:#ffffffb0;font-size:14px}
 .lyr p{font-size:clamp(22px,2.6vw,32px);font-weight:700;line-height:1.3;margin:0 0 14px;color:#ffffff55;cursor:pointer;transition:color .2s}
@@ -267,6 +268,27 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 @media(hover:none){.hcw .hce{opacity:1;inset:auto 8px 8px auto;padding:6px 10px;border-radius:999px;font-size:12px}}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:40vh;overflow:auto}
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
+.friends{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;max-height:42%;overflow-y:auto}.fhead{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px}.fhead b{font-size:15px}
+.fr{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;text-align:left}.fr:hover{background:var(--panel)}.fav{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700}.fav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.fav i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#1db954;border:2px solid var(--bg)}
+.ft{display:flex;flex-direction:column;min-width:0}.ft b{font-size:14px;font-weight:600}.ft span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fempty{font-size:13px;color:var(--mute);padding:0 8px;margin:0}
+.friendsH{display:none}@media(max-width:760px){.friendsH{display:block}.fscroll{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}}
+.side.mini .friends,.app.libmini .friends{display:none}
+.ubanner{height:170px;border-radius:14px;margin:-8px 0 0}.uhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 20px;margin:-56px 0 18px;padding:0 18px}.uav{width:116px;height:116px;border-radius:50%;border:5px solid var(--bg);background:var(--panel2);display:grid;place-items:center;font-size:44px;font-weight:700;flex:none;overflow:hidden}.uav img{width:100%;height:100%;object-fit:cover}
+.uinfo{flex:1;min-width:200px}.uinfo h1{margin:0;font-size:clamp(26px,4vw,40px)}.uinfo p{margin:2px 0 6px;color:var(--mute)}.ucount{display:flex;gap:16px;font-size:14px;color:var(--mute)}.ucount b{color:var(--ink)}.uacts{display:flex;gap:10px}
+.unow{display:flex;align-items:center;gap:14px;max-width:720px;padding:12px 14px;border-radius:14px;background:var(--panel);margin-bottom:8px}.unow img{width:60px;height:60px;border-radius:8px;object-fit:cover}.unow>span{display:flex;flex-direction:column;min-width:0;flex:1}.unow small{color:var(--acc);font-size:12px;font-weight:700;text-transform:uppercase}.unow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unow span span{color:var(--mute);font-size:14px}.unow .vpp{margin:0;flex:none}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.medal{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--panel);opacity:.4;filter:grayscale(1)}.medal.on{opacity:1;filter:none;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 25%,#1c1a22),#1c1a22)}.medal span{font-size:26px}.medal b{font-size:14px}.medal small{font-size:12px;color:var(--mute)}
+.pubc{max-width:720px;border-radius:14px;background:var(--panel);overflow:hidden;margin:16px 0 8px;padding-bottom:14px}.pubb{height:70px}.pubt{display:flex;flex-direction:column;padding:12px 16px 12px}.pubt span{color:var(--mute);font-size:14px}.pubc .acts{padding:0 16px}
+.bans{display:flex;flex-wrap:wrap;gap:8px}.bans button{width:44px;height:44px;border-radius:10px;border:3px solid transparent}.bans button.on{border-color:#fff}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}.ulink{cursor:pointer}.ulink:hover{text-decoration:underline}
+@media(max-width:760px){.ubanner{height:120px}.uhead{margin-top:-46px;padding:0 6px}.uav{width:92px;height:92px;font-size:34px}}
+.rd{display:inline-flex;gap:4px;align-items:center}.rd i{width:10px;height:10px;border-radius:50%;background:#ffffff2e;cursor:pointer;transition:transform .1s}.rd i.on{background:var(--acc)}.rd i:hover{transform:scale(1.25)}.rd.big i{width:16px;height:16px}.rd.big{gap:7px}
+.rbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0 14px;padding:12px 14px;border-radius:12px;background:var(--panel)}.rbox small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}.ravg{font-size:13px;color:var(--mute)}.ravg b{font-size:18px;color:var(--ink)}.lnk{color:var(--acc);text-decoration:underline;font-size:13px;padding:0}
+.rvh{display:flex;gap:12px;align-items:center}.rvh img{width:52px;height:52px;border-radius:8px;object-fit:cover}.rvh span{display:flex;flex-direction:column;min-width:0}.rvh small{color:var(--mute)}
+textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:inherit}
+.rvlist{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;margin-top:12px}.rvc{display:flex;gap:12px;background:var(--panel);border-radius:12px;padding:12px 14px}.rvc .rvc{padding:0;background:none;flex-direction:column;gap:4px}.rvi{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}.rvb{min-width:0;flex:1}.rvs b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvs small{color:var(--mute)}
+.rvt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rvt img,.rva{width:24px;height:24px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--panel2);font-size:12px;font-weight:700}.rvt b{font-size:14px}.rvt small{color:var(--mute);font-size:12px}.rvc p{margin:4px 0 0;font-size:14px;white-space:pre-wrap}
+#viewReviews .rvlist,.main>.rvlist{max-height:none}#rvBody .rvlist{max-height:none}
+.rowrate .rd i{width:12px;height:12px}
 .rban{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;max-width:720px;margin:4px 0 18px;padding:16px 18px;border-radius:14px;background:linear-gradient(120deg,var(--acc),color-mix(in srgb,var(--acc) 30%,#1c1a22));color:#150c08;text-align:left}.rban .jk{color:#150c08;opacity:.75}.rban b{font-size:20px;line-height:1.2}.rban.off{background:var(--panel);color:var(--ink)}.rban.off .jk{color:var(--acc);opacity:1}.rban.off span:last-child{color:var(--mute);font-size:14px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 8px}.sbig{grid-column:span 2;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 45%,#26232e),#1c1a22);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}.sbig span{font-size:14px}.sbig b{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em;line-height:1.1}.sbig em{font-style:normal;font-size:13px;margin-top:4px}.sbig em.up{color:#7ee2a0}.sbig em.dn{color:#ff9a8a}
 .srow .t{position:relative}.sbar{display:block;height:3px;border-radius:2px;background:var(--acc);margin-top:5px;opacity:.8}.sav{display:grid!important;place-items:center;font-weight:700;border-radius:50%!important;background:var(--panel2)}
@@ -333,7 +355,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 }
 @media(min-width:761px) and (max-width:1023px){
 :root{--sideW:76px}
-.side{padding:12px 6px;align-items:center}
+.side{padding:12px 6px;align-items:center}.friends{display:none}
 .side .libh{padding:2px 0 10px;justify-content:center}.side .libh b{display:none}
 .side .li{grid-template-columns:48px;justify-content:center;padding:6px}
 .side .li .lt,.side .lchips{display:none}
@@ -460,6 +482,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 <aside class="side" id="side"><div class="rsz" id="rszL" title="Arraste para ajustar · clique duplo volta ao padrão"></div>
 <div class="libh"><b>Sua biblioteca</b><button class="ic" id="newPl" aria-label="Criar playlist" title="Criar playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <div class="lib" id="lib"></div>
+<div id="friends" class="friends"></div>
 </aside>
 <main class="main" id="main"></main>
 <aside class="now" id="now"></aside>
@@ -840,7 +863,7 @@ return '<div class="list">' + items.map((v,i) => { const on = isYtSaved(v.id); r
 <div class="row" data-uri="yt:${esc(v.id)}" data-yi="${i}" role="button" tabindex="0">
 <span class="n">${i+1}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" title="Abrir o clipe">` : '<span class="ph"></span>'}
 <span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span>
-<span class="ra">${addBtn(v.id)}<button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${opt.pl ? `<button class="heart" data-ytrm="${esc(v.id)}" aria-label="Remover da playlist" title="Remover da playlist">${XI}</button>` : ''}</span>
+<span class="ra">${S.rateMode && opt.rate ? `<span class="rowrate">${dots(RV.mine[v.id]?.r || 0)}</span>` : ''}${addBtn(v.id)}<button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${opt.pl ? `<button class="heart" data-ytrm="${esc(v.id)}" aria-label="Remover da playlist" title="Remover da playlist">${XI}</button>` : ''}</span>
 <span class="d">${v.ms ? fmt(v.ms) : ''}</span>
 </div>`; }).join('') + '</div>';
 }
@@ -915,7 +938,7 @@ function ytPrev(){ if(jamOn()) return jamSkip(-1); if(R.open) return reelStep(-1
 function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} ytHide(false); $('yt').classList.add('off'); ytView(false); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
 function renderQueue(){
 const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 20);
-q.innerHTML = nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : '';
+q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate'));
 bindYtRows(q, nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
 }
 function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); if(big) renderQueue(); setBelow(); }
@@ -933,17 +956,18 @@ n.dataset.k = key;
 n.innerHTML = `<h3>${esc(v.title)}</h3><div class="sub">${esc(v.channel)}</div><div class="nowact"><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Salvar">${heart(on)}</button>${addBtn(v.id)}<button class="heart" id="nowBig" aria-label="Clipe em tela grande" title="Clipe em tela grande">${EXP}</button><button class="heart" id="nowClose" aria-label="Fechar vídeo" title="Fechar vídeo">${XI}</button></div>` + (nxt.length ? '<h4>A seguir</h4><div class="nowq" id="nowq">' + ytRows(nxt) + '</div>' : '<p class="empty" style="padding:8px 4px">Fim da fila.</p>');
 $('nowBig').onclick = () => ytView(true);
 $('nowClose').onclick = () => $('ytClose').click();
+n.querySelector('.nowact').insertAdjacentHTML('afterend', '<div id="nowRate"></div>'); rateBox($('nowRate'));
 if($('nowq')) bindYtRows($('nowq'), nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
 }
 } else if(S.src === 'spotify' && S.pb?.item){
 const it = S.pb.item, art = (it.album?.images || it.images || [])[0];
 key = 's:' + it.id;
 app.classList.remove('idle','vidon'); app.classList.add('nowon'); n.classList.remove('vid');
-if(n.dataset.k !== key) n.innerHTML = `${art ? `<img class="nowart" src="${esc(art.url)}" alt="">` : ''}<h3>${esc(it.name)}</h3><div class="sub">${esc(artists(it.artists) || it.show?.name)}</div>`;
+if(n.dataset.k !== key){ n.innerHTML = `${art ? `<img class="nowart" src="${esc(art.url)}" alt="">` : ''}<h3>${esc(it.name)}</h3><div class="sub">${esc(artists(it.artists) || it.show?.name)}</div><div id="nowRate"></div>`; rateBox($('nowRate')); }
 } else { app.classList.remove('nowon','vidon'); app.classList.add('idle'); n.innerHTML = ''; }
 n.dataset.k = key;
 if(!n.contains(RSZR)) n.appendChild(RSZR);
-setBelow(); lyCheck(); themeFor(curTrack()?.thumb || ''); paintNowCard();
+setBelow(); lyCheck(); themeFor(curTrack()?.thumb || ''); paintNowCard(); clearTimeout(PF.pt); PF.pt = setTimeout(pushNow, 4000);
 }
 /* ---------- Reels ---------- */
 const R = { open:false, items:[], i:0, next:'', loading:false, wheelT:0, vert: store.get('rvert') === '1', chorus: store.get('rcho') !== '0', cho:new Map(), feeds:{} };
@@ -1104,24 +1128,30 @@ LY.cache.set(tr.key, res); return res;
 async function viewLyrics(){
 const tr = curTrack();
 if(!tr){ main.innerHTML = '<div class="empty">Toque uma música para ver a letra.</div>'; return; }
-LY.key = tr.key; LY.lines = []; LY.cur = -1;
-main.innerHTML = `<div class="lyr"><div class="lyh">${tr.thumb ? `<img src="${esc(tr.thumb)}" alt="">` : '<span class="ph"></span>'}<div><b>${esc(tr.title)}</b><span>${esc(tr.artist)}</span></div></div><div id="lyBody"><p class="past">Procurando a letra…</p></div></div>`;
+LY.key = tr.key; LY.lines = []; LY.cur = -1; LY.off = lyOff(tr.key);
+main.innerHTML = `<div class="lyr"><div class="lyh">${tr.thumb ? `<img src="${esc(tr.thumb)}" alt="">` : '<span class="ph"></span>'}<div><b>${esc(tr.title)}</b><span>${esc(tr.artist)}</span></div><div class="lyt" id="lyT"></div></div><div id="lyBody"><p class="past">Procurando a letra…</p></div></div>`;
 main.scrollTop = 0;
 const r = await findLyrics(tr);
 if(S.view !== 'lyrics' || LY.key !== tr.key) return;
 const body = $('lyBody');
 if(!r){ body.innerHTML = '<p class="past">Não encontramos a letra desta música.</p>'; return; }
 const src = `<div class="src">${r.lines.length ? '' : 'Letra sem sincronia · '}${esc(r.name)} · ${esc(r.artist)} · via <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a></div>`;
+const plainL = r.lines.length ? null : r.plain.split('\n');
 if(r.lines.length){
 LY.lines = r.lines;
-body.innerHTML = r.lines.map((l,i) => `<p data-li="${i}">${esc(l.x)}</p>`).join('') + src;
+body.innerHTML = r.lines.map((l,i) => `<p data-li="${i}" data-tl="${i}">${esc(l.x)}</p>`).join('') + src;
 body.querySelectorAll('[data-li]').forEach(p => p.onclick = () => seekTo(LY.lines[+p.dataset.li].t));
 syncLyrics(true);
-} else body.innerHTML = '<div class="plain">' + r.plain.split('\n').map(l => `<p>${esc(l) || '&nbsp;'}</p>`).join('') + '</div>' + src;
+} else body.innerHTML = '<div class="plain">' + plainL.map((l, i) => `<p data-tl="${i}">${esc(l) || '&nbsp;'}</p>`).join('') + '</div>' + src;
+const tl = r.lines.length ? r.lines : plainL;
+$('lyT').innerHTML = `<button class="chip" id="lyTr" title="Mostra a tradução embaixo de cada linha">Traduzir</button>` + (r.lines.length ? `<span class="lyo" title="Letra atrasada: toque +. Adiantada: toque −."><button id="lyM" aria-label="Atrasar letra">−</button><span id="lyOv">${fmtOff(LY.off)}</span><button id="lyP" aria-label="Adiantar letra">+</button></span>` : '');
+$('lyTr').onclick = () => { if(body.querySelector('.lt')){ body.querySelectorAll('.lt').forEach(x => x.remove()); store.set('lytr', null); $('lyTr').classList.remove('on'); $('lyTr').textContent = 'Traduzir'; return; } store.set('lytr', '1'); paintTranslation(tr, tl, body); };
+if($('lyM')){ const step = d => { LY.off = Math.max(-10000, Math.min(10000, LY.off + d)); setLyOff(tr.key, LY.off); $('lyOv').textContent = fmtOff(LY.off); syncLyrics(true); }; $('lyM').onclick = () => step(-500); $('lyP').onclick = () => step(500); }
+if(LT.on()) paintTranslation(tr, tl, body);
 }
 function syncLyrics(force){
 if(S.view !== 'lyrics' || !LY.lines.length) return;
-const pos = curPos() + 300; let i = -1;
+const pos = curPos() + 300 + (LY.off || 0); let i = -1;
 for(let k = 0; k < LY.lines.length; k++){ if(LY.lines[k].t <= pos) i = k; else break; }
 if(i === LY.cur && !force) return;
 LY.cur = i;
@@ -1273,10 +1303,11 @@ async function viewHome(){
 const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
 const fn = firstName(), name = fn ? ', ' + esc(fn) : '';
 const saved = ytSaved().slice(0, 10), un = unheard();
-main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
+main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + '<div id="friendsH" class="friendsH"></div>' + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
 bindOpen(main); bindKeyForm(viewHome); bindNowCard();
 main.querySelectorAll('[data-un]').forEach(b => b.onclick = () => ytPlay(un, Number(b.dataset.un)));
 if($('stTe')) $('stTe').onclick = () => go('stats');
+if(isPhone() && PF.friends.length){ $('friendsH').innerHTML = '<h2>Amigos</h2><div class="fscroll">' + PF.friends.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i></i>' : ''}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') + '</div>'; $('friendsH').querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); }
 const sv = $('svL');
 sv.innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Busque músicas lá em cima e toque no coração para salvar aqui.</div>';
 if(saved.length) bindYtRows(sv, saved);
@@ -1354,8 +1385,8 @@ let cached = null; try{ cached = JSON.parse(store.get(ck) || 'null'); }catch{}
 const show = (items, stale) => {
 if(S.cur !== key) return;
 const cover = kind === 'ytliked' ? `<span class="ph cover yts hc">${heart(true)}</span>` : items[0]?.thumb ? `<img class="hc" src="${esc(items[0].thumb)}" alt="">` : `<span class="ph cover hc">${NOTE}</span>`;
-main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(false) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + (items.length ? ytRows(items) : '<div class="empty">Nenhum vídeo disponível aqui.</div>');
-ytActs(items); bindYtRows(main, items);
+main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(false) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + (items.length ? ytRows(items, { rate:true }) : '<div class="empty">Nenhum vídeo disponível aqui.</div>');
+ytActs(items); bindYtRows(main, items); rateChips(items, title);
 main.querySelector('.acts').insertAdjacentHTML('beforeend', '<button class="chip" id="aHide" title="Esconder da biblioteca">Esconder da biblioteca</button>'); $('aHide').onclick = () => gHide(kind === 'ytliked' ? 'liked' : id);
 if(stale) $('gRe').onclick = () => gConnect(() => open(kind, id));
 };
@@ -1386,8 +1417,8 @@ return;
 }
 if(kind === 'pl'){
 const p = pls().find(x => x.id === id); if(!p){ main.innerHTML = '<div class="empty">Essa playlist não existe mais.</div>'; return; }
-main.innerHTML = hero('Playlist', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true) + (p.items.length ? ytRows(p.items, { pl:true }) : '<div class="empty">Playlist vazia. Busque músicas lá em cima e toque no <b>+</b> para adicionar aqui.</div>');
-ytActs(p.items); bindYtRows(main, p.items);
+main.innerHTML = hero('Playlist', p.name, `${p.items.length} vídeos · ${fmtLong(totalMs(p.items))}`, cov(p, 'hc')) + acts(true) + (p.items.length ? ytRows(p.items, { pl:true, rate:true }) : '<div class="empty">Playlist vazia. Busque músicas lá em cima e toque no <b>+</b> para adicionar aqui.</div>');
+ytActs(p.items); bindYtRows(main, p.items); rateChips(p.items, p.name);
 const hc = main.querySelector('.hero .hc'); if(hc){ const w = document.createElement('button'); w.className = 'hcw'; w.title = 'Trocar capa'; w.setAttribute('aria-label', 'Trocar capa'); hc.replaceWith(w); w.appendChild(hc); w.insertAdjacentHTML('beforeend', '<span class="hce">✎ Trocar capa</span>'); w.onclick = () => coverModal(p); }
 $('aMore').onclick = () => {
 const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ren"><span class="ph cover">✎</span><b>Renomear</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
@@ -1436,13 +1467,13 @@ if(v === 'library'){ $('mFind').onclick = () => { go('search'); $('q').focus(); 
 }
 function go(v){
 if(['home','search','library'].includes(v)) S.prevView = v; setTop(v);
-S.view = v; S.cur = ''; $('lyBtn').classList.remove('on');
+S.view = v; S.cur = ''; S.rateMode = false; $('lyBtn').classList.remove('on');
 document.querySelectorAll('#lib .li').forEach(b => b.classList.remove('on'));
 document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
 $('homeBtn').classList.toggle('on', v === 'home');
 if($('yt').classList.contains('big')) ytView(false);
 main.scrollTop = 0;
-({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam, stats: () => viewStats() })[v]();
+({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser })[v]();
 }
 /* ---------- Dispositivos ---------- */
 async function showDevices(){
@@ -1467,10 +1498,10 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-const jb = `<button data-m="stats">Estatísticas</button><button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
+const jb = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button><button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
 m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b><button data-m="prof">Meu perfil</button>` + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), jam: () => go('jam'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), jam: () => go('jam'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
 /* ---------- Conta (Firebase): perfil, sincronização e estatísticas ---------- */
 const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
@@ -1501,7 +1532,8 @@ async function onUser(){
 await checkAdmin();
 renderAvatar();
 if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); }
-if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin();
+PF.me = null; PF.ft = 0; paintFriends(true); PF.lastNow = ''; pushNow();
+if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser();
 }
 async function fbSignIn(){
 await fbInit();
@@ -1634,9 +1666,11 @@ if(S.view !== 'profile') return;
 main.innerHTML = `<div class="phero">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ph cover">${esc((u.displayName || '?').charAt(0))}</span>`}<div><small>Perfil${isAdmin() ? ' · Administrador' : ''}</small><h1>${esc(u.displayName || 'Você')}</h1><p>${esc(u.email || '')} · no Onda desde ${dmy(d.createdAt)}</p></div></div>
 <div class="kpis"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b>${d.visits || 0}</b><span>vezes que abriu</span></div></div>
 <p class="muted">✓ Curtidas e playlists sincronizadas com a sua conta.</p>
+<div class="pubc" id="pubC"></div><h2>Medalhas</h2>${medalsHTML(myMedals(), true)}
 <div class="acts">${isAdmin() ? '<button class="btn" id="pAdm">Painel do administrador</button>' : ''}<button class="btn ghost" id="pOut">Sair da conta</button></div>` + settingsHTML(); bindSettings();
 if($('pAdm')) $('pAdm').onclick = () => go('admin');
 $('pOut').onclick = fbSignOut;
+myProf().then(pp => { const c = $('pubC'); if(!c || !pp) return; c.innerHTML = `<div class="pubb" style="${banStyle(pp)}"></div><div class="pubt"><b>Perfil público</b><span>${pp.bio ? esc(pp.bio) : 'É o que seus amigos veem: banner, medalhas, o que você está ouvindo e suas notas.'}</span></div><div class="acts" style="margin:0;flex-wrap:wrap"><button class="btn" id="pubV">Ver</button><button class="btn ghost" id="pubE">Editar</button><button class="btn ghost" id="pubS">Copiar link</button></div>`; $('pubV').onclick = () => openUser(FB.user.uid); $('pubE').onclick = editProfile; $('pubS').onclick = shareProfile; });
 }
 /* ---------- Painel do administrador ---------- */
 function hbars(obj){
@@ -1964,6 +1998,307 @@ const cover = `<span class="ph cover hc mixc" style="background:linear-gradient(
 main.innerHTML = hero('Feita pelo Onda', M[0], esc(M[1]) + ` · ${items.length} músicas`, cover) + acts(false) + (items.length ? ytRows(items) : `<div class="empty">${k === 'news' ? 'Não achei lançamentos recentes dos seus artistas.' : k === 'disc' ? 'Não deu pra carregar agora. Tente mais tarde.' : 'Ouça mais umas músicas que esse mix se monta sozinho.'}</div>`);
 ytActs(items); bindYtRows(main, items);
 }
+/* ---------- Letra: tradução e ajuste de sincronia ---------- */
+const LT = { on:() => store.get('lytr') === '1', busy:false };
+const jget = k => { try{ return JSON.parse(store.get(k) || '{}'); }catch{ return {}; } };
+const lyOff = key => jget('lyoff')[key] || 0;
+function setLyOff(key, v){ const m = jget('lyoff'); if(v) m[key] = v; else delete m[key]; const ks = Object.keys(m); if(ks.length > 500) delete m[ks[0]]; store.set('lyoff', JSON.stringify(m)); }
+const fmtOff = ms => (ms >= 0 ? '+' : '−') + (Math.abs(ms) / 1000).toFixed(1).replace('.', ',') + ' s';
+async function mmTranslate(text, from){
+const r = await fetch('https://api.mymemory.translated.net/get?' + new URLSearchParams({ q:text, langpair:(from || 'autodetect') + '|pt-BR' }));
+const j = await r.json();
+if(j.quotaFinished || /QUOTA|LIMIT/i.test(j.responseDetails || '')) throw new Error('cota');
+if(j.responseStatus && j.responseStatus !== 200) throw new Error(j.responseDetails || 'erro');
+return { text:String(j.responseData?.translatedText || ''), lang:String(j.responseData?.detectedLanguage || from || '') };
+}
+async function translateLines(lines){
+const src = lines.map(l => l === '♪' ? '' : String(l || ''));
+const all = src.filter(Boolean).join('\n'); if(!all) return { lines:src.map(() => '') };
+if(self.Translator && self.LanguageDetector){
+try{
+const det = await LanguageDetector.create(); const lang = (await det.detect(all))[0]?.detectedLanguage;
+if(lang && lang.startsWith('pt')) return { same:true };
+if(lang && lang !== 'und' && await Translator.availability({ sourceLanguage:lang, targetLanguage:'pt' }) !== 'unavailable'){
+const tr = await Translator.create({ sourceLanguage:lang, targetLanguage:'pt' }); const out = [];
+for(const l of src) out.push(l ? await tr.translate(l) : '');
+return { lines:out, lang };
+}
+}catch(e){ console.warn('translator', e); }
+}
+/* plano B: serviço gratuito MyMemory, em pedaços de até ~450 letras */
+const idx = src.map((l, i) => [l, i]).filter(x => x[0]);
+const chunks = []; let cur = [];
+for(const x of idx){ if(cur.length && (cur.map(y => y[0]).join('\n').length + x[0].length) > 440){ chunks.push(cur); cur = []; } cur.push(x); }
+if(cur.length) chunks.push(cur);
+const out = src.map(() => ''); let lang = '';
+for(const ch of chunks){
+const res = await mmTranslate(ch.map(y => y[0]).join('\n'), lang);
+if(!lang){ lang = res.lang.slice(0, 2).toLowerCase(); if(lang === 'pt') return { same:true }; }
+const parts = res.text.split(/\n/);
+if(parts.length === ch.length) ch.forEach(([, i], k) => out[i] = parts[k].trim());
+else for(const [l, i] of ch) out[i] = (await mmTranslate(l, lang)).text;
+}
+return { lines:out, lang };
+}
+async function lyTranslate(tr, lines){
+const cache = jget('lytrc');
+if(cache[tr.key]) return cache[tr.key];
+const r = await translateLines(lines.map(l => l.x ?? l));
+if(r.same) return { same:true };
+cache[tr.key] = r.lines; const ks = Object.keys(cache); if(ks.length > 60) delete cache[ks[0]];
+try{ store.set('lytrc', JSON.stringify(cache)); }catch{}
+return r.lines;
+}
+async function paintTranslation(tr, lines, wrap){
+const btn = $('lyTr'); if(btn){ btn.classList.add('on'); btn.textContent = 'Traduzindo…'; }
+try{
+const out = await lyTranslate(tr, lines);
+if(LY.key !== tr.key || S.view !== 'lyrics') return;
+if(out.same){ toast('A letra já está em português'); if(btn){ btn.textContent = 'Traduzir'; btn.classList.remove('on'); } return; }
+wrap.querySelectorAll('[data-tl]').forEach(p => { const t = out[Number(p.dataset.tl)]; let s = p.querySelector('.lt'); if(t && t.toLowerCase() !== (lines[Number(p.dataset.tl)].x ?? lines[Number(p.dataset.tl)]).toLowerCase()){ if(!s){ s = document.createElement('small'); s.className = 'lt'; p.appendChild(s); } s.textContent = t; } });
+if(btn) btn.textContent = 'Tradução ✓';
+}catch(e){
+console.warn('tradução', e);
+if(btn){ btn.textContent = 'Traduzir'; btn.classList.remove('on'); }
+toast(e.message === 'cota' ? 'O tradutor gratuito chegou no limite de hoje. Tente amanhã.' : 'Não consegui traduzir agora');
+}
+}
+/* ---------- Notas e resenhas ---------- */
+const RV = { mine:jget('myrates'), avg:new Map() };
+const rid = id => String(id).replace(/\//g, '_');
+const dots = (v, cls = '') => `<span class="rd ${cls}">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= v ? 'on' : ''}" data-rv="${k}"></i>`).join('')}</span>`;
+function curItem(){ const tr = curTrack(); if(!tr) return null; const id = tr.key.startsWith('y:') ? tr.key.slice(2) : tr.key; return { id, title:tr.title, artist:cleanArtist(tr.artist), thumb:tr.thumb || '' }; }
+async function rateAvg(id){
+if(RV.avg.has(id)) return RV.avg.get(id);
+try{
+await fbInit(); const F = FB.F;
+const r = await F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('item', '==', rid(id)), F.limit(200)));
+const rs = r.docs.map(d => d.data()).filter(x => x.r > 0);
+const out = { n:rs.length, avg:rs.length ? rs.reduce((a, x) => a + x.r, 0) / rs.length : 0, list:r.docs.map(d => d.data()).filter(x => x.text).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)) };
+RV.avg.set(id, out); return out;
+}catch(e){ console.warn('notas', e); return { n:0, avg:0, list:[] }; }
+}
+async function saveRate(it, r, text){
+if(!signedIn()){ toast('Entre com o Google para dar notas'); fbSignIn().catch(()=>{}); return false; }
+const F = FB.F, id = rid(it.id);
+try{
+await F.setDoc(F.doc(FB.db, 'reviews', id + '__' + FB.user.uid), { item:id, uid:FB.user.uid, name:String(FB.user.displayName || 'Alguém').slice(0, 40), photo:FB.user.photoURL || '', r, text:String(text || '').slice(0, 1000), title:String(it.title || '').slice(0, 120), artist:String(it.artist || '').slice(0, 60), thumb:it.thumb || '', at:F.serverTimestamp() });
+RV.mine[it.id] = { r, text:text || '' }; store.set('myrates', JSON.stringify(RV.mine)); RV.avg.delete(it.id);
+return true;
+}catch(e){ console.warn('nota', e); toast('Não consegui salvar a nota agora'); return false; }
+}
+/* bloco de nota do que está tocando (painel e fila) */
+async function rateBox(box){
+const it = curItem(); if(!box || !it) return;
+const me = RV.mine[it.id]?.r || 0;
+box.innerHTML = `<div class="rbox"><div><small>Sua nota</small>${dots(me, 'big')}</div><div class="ravg" id="rAvg">…</div><button class="chip" data-review="1">${RV.mine[it.id]?.text ? 'Editar resenha' : 'Escrever resenha'}</button></div>`;
+box.querySelectorAll('[data-rv]').forEach(d => d.onclick = async () => { const v = Number(d.dataset.rv), nv = v === me ? 0 : v; if(await saveRate(it, nv, RV.mine[it.id]?.text)) { toast(nv ? `Nota ${nv} salva` : 'Nota removida'); rateBox(box); } });
+box.querySelector('[data-review]').onclick = () => reviewModal(it, () => rateBox(box));
+const a = await rateAvg(it.id); const el = box.querySelector('#rAvg') || box.querySelector('.ravg');
+if(el) el.innerHTML = a.n ? `<b>${a.avg.toFixed(1).replace('.', ',')}</b> <span>média de ${a.n} ${a.n === 1 ? 'pessoa' : 'pessoas'}${a.list.length ? ` · <button class="lnk" data-revs="1">${a.list.length} ${a.list.length === 1 ? 'resenha' : 'resenhas'}</button>` : ''}</span>` : '<span>Ninguém deu nota ainda</span>';
+const rb = box.querySelector('[data-revs]'); if(rb) rb.onclick = () => reviewsModal(it, a);
+}
+function reviewModal(it, after){
+if(!signedIn()){ toast('Entre com o Google para escrever resenhas'); fbSignIn().catch(()=>{}); return; }
+let v = RV.mine[it.id]?.r || 0;
+const m = modal(`<h3>Escrever resenha</h3><div class="rvh">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ''}<span><b>${esc(it.title)}</b><small>${esc(it.artist)}</small></span></div><p class="muted" style="margin:12px 0 6px">Sua nota</p><div id="rvD">${dots(v, 'big')}</div><textarea class="field" id="rvT" rows="5" maxlength="1000" placeholder="Conte o que achou (até 1000 letras)">${esc(RV.mine[it.id]?.text || '')}</textarea><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Publicar</button></div>`);
+const paint = () => { $('rvD').innerHTML = dots(v, 'big'); $('rvD').querySelectorAll('[data-rv]').forEach(d => d.onclick = () => { v = Number(d.dataset.rv); paint(); }); };
+paint(); $('mcancel').onclick = closeModal;
+$('mok').onclick = async () => { if(!v) return toast('Escolha uma nota de 1 a 5'); if(await saveRate(it, v, $('rvT').value.trim())){ closeModal(); toast('Resenha publicada'); after && after(); } };
+}
+function reviewsModal(it, a){
+modal(`<h3>Resenhas</h3><div class="rvh">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ''}<span><b>${esc(it.title)}</b><small>${esc(it.artist)} · média ${a.avg.toFixed(1).replace('.', ',')}</small></span></div><div class="rvlist">${a.list.map(revCard).join('')}</div><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+}
+const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small></div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
+/* página de avaliações */
+async function viewReviews(tab){
+setTop('page'); S.view = 'reviews'; tab = tab || 'all';
+main.innerHTML = `<h1 class="vtitle" style="margin-bottom:4px">Avaliações</h1><p class="hsub" style="margin:0 0 14px">Notas e resenhas de quem usa o Onda</p><div class="chips">${[['all','Comunidade'],['top','Mais bem avaliadas'],['mine','Minhas notas']].map(([k, l]) => `<button class="chip ${k === tab ? 'on' : ''}" data-rvt="${k}">${l}</button>`).join('')}</div><div id="rvBody"><div class="empty">Carregando…</div></div>`;
+main.querySelectorAll('[data-rvt]').forEach(b => b.onclick = () => viewReviews(b.dataset.rvt));
+let docs = [];
+try{
+await fbInit(); const F = FB.F, col = F.collection(FB.db, 'reviews');
+if(tab === 'mine'){ if(!signedIn()){ $('rvBody').innerHTML = '<div class="empty">Entre com o Google para ver e dar notas.</div>'; return; } docs = (await F.getDocs(F.query(col, F.where('uid', '==', FB.user.uid), F.limit(300)))).docs.map(d => d.data()); }
+else docs = (await F.getDocs(F.query(col, F.orderBy('at', 'desc'), F.limit(300)))).docs.map(d => d.data());
+}catch(e){ console.warn('avaliações', e); }
+if(S.view !== 'reviews') return;
+const box = $('rvBody');
+if(tab === 'top'){
+const g = new Map(); docs.filter(d => d.r > 0).forEach(d => { const x = g.get(d.item) || { ...d, s:0, n:0 }; x.s += d.r; x.n++; g.set(d.item, x); });
+const list = [...g.values()].map(x => ({ ...x, avg:x.s / x.n })).sort((a, b) => b.avg - a.avg || b.n - a.n).slice(0, 40);
+const items = list.map(x => x.item.startsWith('s:') ? { sp:x.item.slice(2), id:spMap()[x.item.slice(2)] || '', title:x.title, channel:x.artist, thumb:x.thumb } : { id:x.item, title:x.title, channel:x.artist, thumb:x.thumb });
+box.innerHTML = list.length ? '<div class="list">' + list.map((x, i) => `<div class="row" data-tr="${i}" role="button" tabindex="0"><span class="n">${i + 1}</span>${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(x.title)}</b><span>${esc(x.artist)}</span></span><span class="ra">${dots(Math.round(x.avg))}</span><span class="d">${x.avg.toFixed(1).replace('.', ',')} (${x.n})</span></div>`).join('') + '</div>' : '<div class="empty">Ainda não tem notas. Dê a primeira no player!</div>';
+box.querySelectorAll('[data-tr]').forEach(r => r.onclick = () => ytPlay(items, Number(r.dataset.tr)));
+return;
+}
+const list = tab === 'mine' ? docs.sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)) : docs.filter(d => d.text || d.r);
+box.innerHTML = list.length ? '<div class="rvlist">' + list.slice(0, 120).map(x => `<div class="rvc">${x.thumb ? `<img class="rvi" src="${esc(x.thumb)}" alt="">` : ''}<div class="rvb"><div class="rvs"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></div>${revCard(x)}</div></div>`).join('') + '</div>' : `<div class="empty">${tab === 'mine' ? 'Você ainda não deu notas. Toque nas bolinhas embaixo da música que está tocando.' : 'Ainda não tem resenhas. Seja o primeiro!'}</div>`;
+}
+document.addEventListener('click', e => { const u = e.target.closest('.ulink[data-uid]'); if(u && u.dataset.uid){ e.stopPropagation(); closeModal(); openUser(u.dataset.uid); } }, true);
+/* modo de dar notas rápido na lista */
+document.addEventListener('click', async e => {
+const d = e.target.closest('.rowrate [data-rv]'); if(!d) return;
+e.stopPropagation();
+const row = d.closest('.row'), id = row?.dataset.uri?.slice(3); const it = id && S.ytIndex.get(id); if(!it) return;
+const v = Number(d.dataset.rv), nv = (RV.mine[id]?.r || 0) === v ? 0 : v;
+if(await saveRate({ id, title:it.title, artist:it.channel, thumb:it.thumb }, nv, RV.mine[id]?.text)) d.closest('.rowrate').outerHTML = `<span class="rowrate">${dots(nv)}</span>`;
+}, true);
+/* imagem com as notas de uma lista */
+async function shareRatings(title, items){
+const rated = items.map(x => ({ ...x, r:RV.mine[x.id]?.r || 0 }));
+if(!rated.some(x => x.r)) return toast('Dê notas para as músicas primeiro (botão Dar notas)');
+const W = 1080, rows = rated.slice(0, 22), Hh = 420 + rows.length * 62 + 120, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
+const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff6b4a';
+g.fillStyle = acc; g.fillRect(0, 0, W, Hh);
+const cov = await new Promise(r => { const u = items.find(x => x.thumb)?.thumb; if(!u) return r(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = u; });
+if(cov){ const s = Math.min(cov.width, cov.height); g.drawImage(cov, (cov.width - s) / 2, (cov.height - s) / 2, s, s, 70, 70, 260, 260); }
+g.fillStyle = '#111'; g.font = '800 58px Outfit, system-ui, sans-serif'; wrapText(g, title, 370, 150, 640, 64, 2);
+g.font = '500 34px Outfit, system-ui, sans-serif'; g.fillText((FB.user?.displayName || 'Minhas notas').slice(0, 30), 370, 300);
+let y = 420;
+for(const x of rows){
+for(let k = 0; k < 5; k++){ g.beginPath(); g.arc(90 + k * 34, y - 12, 12, 0, 7); g.fillStyle = k < x.r ? '#111' : 'rgba(0,0,0,.18)'; g.fill(); }
+g.fillStyle = '#111'; g.font = '600 32px Outfit, system-ui, sans-serif'; g.fillText(String(x.title).slice(0, 44), 280, y);
+y += 62;
+}
+g.font = '500 28px Outfit, system-ui, sans-serif'; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillText('Avaliado no Onda · nyaty.github.io/onda', 70, Hh - 60);
+const blob = await new Promise(r => c.toBlob(r, 'image/png')); const file = new File([blob], 'notas-onda.png', { type:'image/png' });
+if(navigator.canShare?.({ files:[file] })){ try{ await navigator.share({ files:[file], title }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Imagem salva');
+}
+function wrapText(g, t, x, y, w, lh, max){ const ws = String(t).split(' '); let line = '', n = 0; for(const wd of ws){ const tt = line ? line + ' ' + wd : wd; if(g.measureText(tt).width > w && line){ g.fillText(line, x, y); y += lh; line = wd; if(++n >= max - 1) break; } else line = tt; } g.fillText(line, x, y); }
+function rateChips(items, title){
+const a = main.querySelector('.acts'); if(!a) return;
+a.insertAdjacentHTML('beforeend', `<button class="chip${S.rateMode ? ' on' : ''}" id="aRate">${S.rateMode ? 'Pronto' : 'Dar notas'}</button><button class="chip" id="aShareR" title="Imagem com suas notas">Compartilhar notas</button>`);
+$('aRate').onclick = () => { S.rateMode = !S.rateMode; const k = S.cur.split(':'); open(k[0], k.slice(1).join(':')); };
+$('aShareR').onclick = () => shareRatings(title, items);
+}
+/* ---------- Perfil público, amigos e medalhas ---------- */
+const PF = { me:null, friends:[], ft:0, lastNow:'', nt:0, cache:new Map() };
+const BANNERS = [['#ff6b4a','#7a1d4a'],['#3b82f6','#111a3d'],['#22c55e','#0b2e19'],['#a855f7','#2a0f45'],['#f59e0b','#4a1d05'],['#ec4899','#4a0f2a'],['#14b8a6','#06302c'],['#64748b','#0f172a']];
+const banStyle = p => { const b = BANNERS[p?.banner || 0] || BANNERS[0]; return `background:linear-gradient(135deg,${b[0]},${b[1]})`; };
+const MEDALS = {
+first:['🎵', 'Primeira música', 'Ouviu a primeira música no Onda'],
+h10:['⏱️', '10 horas', 'Passou 10 horas ouvindo'],
+h100:['🏆', '100 horas', 'Passou 100 horas ouvindo'],
+night:['🦉', 'Coruja', 'Ouve muito de madrugada'],
+streak7:['🔥', '7 dias seguidos', 'Ouviu música 7 dias sem parar'],
+eclectic:['🌈', 'Eclético', 'Ouviu 30 artistas diferentes'],
+critic:['⭐', 'Crítico', 'Deu nota para 10 músicas'],
+jam:['🎧', 'Ouvindo junto', 'Participou de uma jam'],
+curator:['📀', 'Curador', 'Criou 3 playlists']
+};
+function myMedals(){
+const H = hLoad(), A = hAgg(H, '0000', today()), out = [];
+if(A.p > 0) out.push('first');
+if(A.s >= 36000) out.push('h10');
+if(A.s >= 360000) out.push('h100');
+const night = A.h.slice(0, 5).reduce((a, b) => a + b, 0); if(A.s > 7200 && night / A.s > .2) out.push('night');
+let run = 0, best = 0; for(let i = 0; i < 400; i++){ const k = dAgo(i); if((H.days[k]?.s || 0) > 60){ run++; best = Math.max(best, run); } else if(i > 0) run = 0; } if(best >= 7) out.push('streak7');
+if(Object.keys(A.art).length >= 30) out.push('eclectic');
+if(Object.values(RV.mine).filter(x => x.r).length >= 10) out.push('critic');
+if(store.get('didjam')) out.push('jam');
+if(pls().length >= 3) out.push('curator');
+return out;
+}
+const medalsHTML = (list, all) => `<div class="medals">${Object.entries(MEDALS).filter(([k]) => all || list.includes(k)).map(([k, [e, n, d]]) => `<div class="medal ${list.includes(k) ? 'on' : ''}" title="${esc(d)}"><span>${e}</span><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}</div>`;
+const profRef = uid => FB.F.doc(FB.db, 'profiles', uid);
+async function myProf(){
+if(!signedIn()) return null;
+if(PF.me) return PF.me;
+try{ const s = await FB.F.getDoc(profRef(FB.user.uid)); PF.me = s.exists() ? s.data() : null; }catch{}
+if(!PF.me) PF.me = { name:FB.user.displayName || 'Alguém', photo:FB.user.photoURL || '', bio:'', banner:0, showNow:true, following:[] };
+return PF.me;
+}
+async function saveProf(patch){
+const p = await myProf(); if(!p) return;
+Object.assign(p, patch, { name:String(FB.user.displayName || 'Alguém').slice(0, 40), photo:FB.user.photoURL || '' });
+try{ await FB.F.setDoc(profRef(FB.user.uid), { name:p.name, photo:p.photo, bio:String(p.bio || '').slice(0, 160), banner:Number(p.banner) || 0, showNow:p.showNow !== false, following:(p.following || []).slice(0, 200), badges:myMedals(), top:p.top || [], now:p.now || null, at:FB.F.serverTimestamp() }); }
+catch(e){ console.warn('perfil', e); toast('Não consegui salvar o perfil agora'); }
+}
+/* conta pros amigos o que está tocando (só com perfil e com a opção ligada) */
+async function pushNow(){
+if(!signedIn()) return;
+const p = await myProf(); if(!p || p.showNow === false) return;
+const it = curItem(), playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
+const key = it ? it.id + (playing ? '1' : '0') : '';
+const stale = Date.now() - PF.nt > 180000;
+if(key === PF.lastNow && !(playing && stale)) return;
+PF.lastNow = key; PF.nt = Date.now();
+const A = hAgg(hLoad(), dAgo(29), today());
+const top = topOf(A.t, 5).map(([id]) => { const m = hLoad().meta[id] || []; return { id, title:String(m[0] || '').slice(0, 90), artist:String(m[1] || '').slice(0, 50), thumb:m[2] || '' }; });
+await saveProf({ now:it ? { ...it, title:String(it.title).slice(0, 90), artist:String(it.artist).slice(0, 50), playing, at:Date.now() } : null, top });
+}
+async function loadFriends(){
+const p = await myProf(); const ids = (p?.following || []).slice(0, 30);
+if(!ids.length){ PF.friends = []; return []; }
+const F = FB.F, out = [];
+for(let i = 0; i < ids.length; i += 10){
+try{ const r = await F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where(F.documentId(), 'in', ids.slice(i, i + 10)))); r.docs.forEach(d => out.push({ uid:d.id, ...d.data() })); }catch(e){ console.warn('amigos', e); }
+}
+PF.friends = out.sort((a, b) => (b.now?.at || 0) - (a.now?.at || 0)); PF.ft = Date.now();
+return PF.friends;
+}
+const nowLine = f => { const n = f.now; if(!n || f.showNow === false) return 'Nada tocando'; const m = Math.round((Date.now() - (n.at || 0)) / 60000); return (n.playing && m < 8 ? '▶ ' : '') + esc(n.title) + (n.playing && m < 8 ? '' : ` · ${m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`}`); };
+function friendsHTML(list){
+if(!signedIn()) return '';
+return `<div class="fsec"><div class="fhead"><b>Amigos${list.length ? ' · ' + list.length : ''}</b><button class="ic sm" id="fAdd" title="Convidar amigos" aria-label="Convidar amigos">${PLUS}</button></div>${list.length ? list.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i></i>' : ''}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') : '<p class="fempty">Mande o link do seu perfil pros amigos e siga eles de volta.</p>'}</div>`;
+}
+async function paintFriends(force){
+const box = $('friends'); if(!box) return;
+if(!signedIn()){ box.innerHTML = ''; return; }
+if(force || Date.now() - PF.ft > 60000) await loadFriends();
+box.innerHTML = friendsHTML(PF.friends);
+box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+if($('fAdd')) $('fAdd').onclick = shareProfile;
+}
+function shareProfile(){
+if(!signedIn()) return toast('Entre com o Google para ter um perfil');
+const url = REDIRECT + '?u=' + FB.user.uid;
+if(navigator.share && isPhone()) navigator.share({ title:'Meu perfil no Onda', text:'Me segue no Onda 🎧', url }).catch(()=>{});
+else navigator.clipboard.writeText(url).then(() => toast('Link do seu perfil copiado. Manda pros amigos!'), () => toast(url));
+}
+async function follow(uid, on){
+const p = await myProf(); if(!p) return toast('Entre com o Google para seguir pessoas');
+const set = new Set(p.following || []); on ? set.add(uid) : set.delete(uid);
+await saveProf({ following:[...set] }); PF.ft = 0; paintFriends(true);
+toast(on ? 'Seguindo' : 'Você deixou de seguir');
+}
+function openUser(uid){ S.userId = uid; go('user'); }
+async function viewUser(){
+setTop('page'); S.view = 'user'; const uid = S.userId;
+main.innerHTML = '<div class="empty">Carregando perfil…</div>';
+let p = null, revs = [], fol = 0;
+try{
+await fbInit(); const F = FB.F;
+const s = await F.getDoc(profRef(uid)); p = s.exists() ? s.data() : null;
+const [r, f] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', uid), F.limit(60))).catch(() => ({ docs:[] })), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', uid), F.limit(500))).catch(() => ({ docs:[] })) ]);
+revs = r.docs.map(d => d.data()).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)); fol = f.docs.length;
+}catch(e){ console.warn('perfil', e); }
+if(S.view !== 'user' || S.userId !== uid) return;
+if(!p){ main.innerHTML = '<div class="empty">Esse perfil não existe ou ainda não foi ativado.</div>'; return; }
+const me = signedIn() && FB.user.uid === uid, mine = await myProf(), following = !!mine?.following?.includes(uid);
+const top = (p.top || []).map(x => x.id.startsWith('s:') ? { sp:x.id.slice(2), id:spMap()[x.id.slice(2)] || '', title:x.title, channel:x.artist, thumb:x.thumb } : { id:x.id, title:x.title, channel:x.artist, thumb:x.thumb });
+main.innerHTML = `<div class="ubanner" style="${banStyle(p)}"></div><div class="uhead"><span class="uav">${p.photo ? `<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer">` : esc((p.name || '?').charAt(0))}</span><div class="uinfo"><h1>${esc(p.name || 'Alguém')}</h1>${p.bio ? `<p>${esc(p.bio)}</p>` : ''}<div class="ucount"><span><b>${(p.following || []).length}</b> seguindo</span><span><b>${fol}</b> seguidores</span><span><b>${revs.filter(x => x.r).length}</b> notas</span></div></div><div class="uacts">${me ? '<button class="btn ghost" id="uEdit">Editar perfil</button><button class="btn" id="uShare">Compartilhar</button>' : signedIn() ? `<button class="btn ${following ? 'ghost' : ''}" id="uFol">${following ? 'Seguindo ✓' : 'Seguir'}</button>` : '<button class="btn" id="uIn">Entrar para seguir</button>'}</div></div>
+${p.now && p.showNow !== false ? `<div class="unow">${p.now.thumb ? `<img src="${esc(p.now.thumb)}" alt="">` : ''}<span><small>${p.now.playing && Date.now() - p.now.at < 480000 ? 'Ouvindo agora' : 'Ouviu por último'}</small><b>${esc(p.now.title)}</b><span>${esc(p.now.artist)}</span></span><button class="vpp" id="uPlay" aria-label="Ouvir também">${PLAYI}</button></div>` : ''}
+<h2>Medalhas</h2>${(p.badges || []).length ? medalsHTML(p.badges || [], false) : '<p class="muted">Nenhuma medalha ainda.</p>'}
+${top.length ? '<h2>Mais ouvidas no mês</h2>' + ytRows(top) : ''}
+<h2>Notas e resenhas</h2>${revs.length ? '<div class="rvlist" style="max-height:none">' + revs.slice(0, 30).map(x => `<div class="rvc">${x.thumb ? `<img class="rvi" src="${esc(x.thumb)}" alt="">` : ''}<div class="rvb"><div class="rvs"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></div>${revCard(x)}</div></div>`).join('') + '</div>' : '<p class="muted">Ainda não avaliou nenhuma música.</p>'}`;
+if(top.length) bindYtRows(main, top);
+if($('uFol')) $('uFol').onclick = () => follow(uid, !following).then(() => viewUser());
+if($('uIn')) $('uIn').onclick = () => fbSignIn().then(() => viewUser()).catch(()=>{});
+if($('uEdit')) $('uEdit').onclick = editProfile;
+if($('uShare')) $('uShare').onclick = shareProfile;
+if($('uPlay')) $('uPlay').onclick = () => { const n = p.now; ytPlay([n.id.startsWith('s:') ? { sp:n.id.slice(2), id:spMap()[n.id.slice(2)] || '', title:n.title, channel:n.artist, thumb:n.thumb } : { id:n.id, title:n.title, channel:n.artist, thumb:n.thumb }], 0); };
+}
+async function editProfile(){
+const p = await myProf(); if(!p) return;
+let ban = Number(p.banner) || 0;
+const m = modal(`<h3>Editar perfil</h3><p class="muted" style="margin:0 0 6px">Cor do banner</p><div class="bans">${BANNERS.map((b, i) => `<button data-ban="${i}" class="${i === ban ? 'on' : ''}" style="background:linear-gradient(135deg,${b[0]},${b[1]})" aria-label="Cor ${i + 1}"></button>`).join('')}</div><p class="muted" style="margin:14px 0 6px">Sobre você</p><input class="field" id="pBio" maxlength="160" placeholder="Ex.: viciado em lo-fi e trilha de anime" value="${esc(p.bio || '')}"><label class="chk"><input type="checkbox" id="pNow" ${p.showNow !== false ? 'checked' : ''}> Mostrar para meus amigos o que estou ouvindo</label><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+m.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => { ban = Number(b.dataset.ban); m.querySelectorAll('[data-ban]').forEach(x => x.classList.toggle('on', x === b)); });
+$('mcancel').onclick = closeModal;
+$('mok').onclick = async () => { const show = $('pNow').checked; await saveProf({ banner:ban, bio:$('pBio').value.trim(), showNow:show, now:show ? p.now : null }); closeModal(); toast('Perfil atualizado'); if(S.view === 'user') viewUser(); else if(S.view === 'profile') viewProfile(); };
+}
 /* ---------- Jam: ouvir junto com amigos ---------- */
 const J = { code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
 window.J = J;
@@ -2005,7 +2340,7 @@ jamListen(code); go('jam'); jamShare();
 }catch(e){ console.warn('jam', e); toast('Não deu pra criar a jam agora'); }
 }
 async function jamPeek(code){
-try{ const F = await jamFS(); const s = await F.getDoc(jRef(code)); return s.exists() ? s.data() : null; }catch{ return null; }
+try{ const F = await jamFS(); const s = await F.getDoc(jRef(code)); return s.exists() ? s.data() : null; }catch(e){ return /permission/i.test((e.code || '') + e.message) ? { denied:true } : null; }
 }
 /* Entrar: o toque no botão já começa o vídeo (o iPhone só deixa tocar som depois de um toque) */
 function jamJoinTap(code){
@@ -2028,7 +2363,7 @@ if(S.view === 'jam') viewJam();
 }
 function jamListen(code){
 jamStop(true);
-J.code = code; store.set('jam', code);
+J.code = code; store.set('jam', code); store.set('didjam', '1');
 J.unsub = J.FS.onSnapshot(jRef(code), s => {
 if(!s.exists()) return jamEnded('A jam terminou');
 J.d = s.data();
@@ -2163,6 +2498,7 @@ if(code){
 main.innerHTML = '<div class="empty">Abrindo a jam…</div>';
 const d = J.peek = await jamPeek(code);
 if(S.view !== 'jam' || J.join !== code) return;
+if(d?.denied){ J.join = null; main.innerHTML = '<div class="pcard"><h1 style="margin:0 0 8px">Jam só para amigos</h1><p>Quem criou essa jam deixou entrar só os amigos. Peça para essa pessoa te seguir no Onda (pelo link do seu perfil) e tente de novo.</p>' + (signedIn() ? '<button class="btn" id="jSh">Copiar link do meu perfil</button>' : '<button class="btn" id="jSh">Entrar com Google</button>') + '</div>'; $('jSh').onclick = () => signedIn() ? shareProfile() : fbSignIn().then(() => { J.join = code; viewJam(); }).catch(()=>{}); return; }
 if(!d){ J.join = null; main.innerHTML = '<div class="pcard"><h1 style="margin:0 0 8px">Essa jam terminou</h1><p>O link não funciona mais. Peça um novo para quem criou.</p><button class="btn" id="jNew">Criar minha jam</button></div>'; $('jNew').onclick = () => jamName(jamCreate); return; }
 const host = d.members?.[d.host]?.n || 'Alguém', it = d.queue?.[d.i];
 main.innerHTML = `<div class="pcard jcard"><p class="jk">Convite para jam</p><h1 style="margin:0 0 8px">${esc(host)} chamou você pra ouvir junto</h1>${it ? `<div class="jnow"><img src="${esc(it.thumb)}" alt=""><span><b>${esc(it.title)}</b><span>${esc(it.channel)}</span></span></div>` : '<p>A fila ainda está vazia.</p>'}<p>${Object.values(d.members || {}).filter(jOnline).length} ouvindo agora. Vocês escutam a mesma música, no mesmo segundo, cada um no seu aparelho.</p><button class="btn" id="jIn">Entrar na jam</button></div>`;
@@ -2176,12 +2512,12 @@ return;
 const d = J.d, me = FB.user.uid, host = jamHost();
 const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort(([a], [b]) => (b === d.host) - (a === d.host));
 const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
-main.innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}</p><h1>Ouvindo junto</h1></div>
-<div class="acts"><button class="btn" id="jShare">Convidar</button>${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
+main.innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}</p><h1>Ouvindo junto</h1></div>
+<div class="acts"><button class="btn" id="jShare">Convidar</button>${host ? `<button class="btn ghost" id="jLock">${d.open === false ? 'Liberar controles para todos' : 'Só eu controlo'}</button><button class="btn ghost" id="jFr">${d.onlyFriends ? 'Liberar para quem tem o link' : 'Só amigos podem entrar'}</button>` : ''}<button class="btn ghost" id="jOut">${host ? 'Encerrar jam' : 'Sair da jam'}</button></div></div>
 <h2>Na sala (${mem.length})</h2><div class="jmem">${mem.map(([uid, m]) => `<div class="jm"><span class="jav">${jAv(m)}${uid === d.host ? '<em title="Líder">♛</em>' : ''}</span><b>${esc(m.n || 'Convidado')}${uid === me ? ' (você)' : ''}</b><small>${uid === d.host ? 'Líder' : 'Ouvindo'}</small>${host && uid !== me ? `<button class="jkick" data-kick="${esc(uid)}">Remover</button>` : ''}</div>`).join('')}</div>
 <h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Toque em qualquer música do Onda (busca, playlists, curtidas) para ela entrar na fila da jam.</p>`;
-$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host) $('jLock').onclick = jamLock;
+$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre com o Google para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; if(confirm('Remover ' + (m?.n || 'esta pessoa') + ' da jam?')) jamKick(b.dataset.kick); });
 main.querySelectorAll('[data-jrm]').forEach(b => b.onclick = e => { e.stopPropagation(); jamRemove(Number(b.dataset.jrm)); });
 main.querySelectorAll('.row[data-jk]').forEach(r => r.onclick = e => { if(!e.target.closest('button') && Number(r.dataset.jk) !== d.i) jamPlayAt(Number(r.dataset.jk)); });
@@ -2243,7 +2579,7 @@ $('volBtn').addEventListener('click', () => { const v = Number($('vol').value); 
 $('lyBtn').addEventListener('click', toggleLyrics);
 $('jamBtn').addEventListener('click', () => go('jam'));
 $('optBtn').addEventListener('click', playerOpts);
-setInterval(hTick, 5000); addEventListener('pagehide', hPush); document.addEventListener('visibilitychange', () => { if(document.hidden) hPush(); });
+setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); }, 60000); addEventListener('pagehide', hPush); document.addEventListener('visibilitychange', () => { if(document.hidden) hPush(); });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
@@ -2268,7 +2604,9 @@ initYT();
 setBelow(); addEventListener('resize', setBelow);
 if(!ytOnly) initSDK();
 go('home');
-if(J.join) go('jam'); else if(store.get('jam')) jamJoin(store.get('jam'), true);
+if(S.openUser) openUser(S.openUser); else if(J.join) go('jam');
+if(!J.join && store.get('jam')) jamJoin(store.get('jam'), true);
+fbInit().then(() => paintFriends(true)).catch(()=>{});
 if(!ytOnly){ poll(); setInterval(poll, 5000); document.addEventListener('visibilitychange', () => { if(!document.hidden) poll(); }); }
 setInterval(updateProg, 500);
 setInterval(() => syncLyrics(false), 250);
@@ -2286,6 +2624,8 @@ loadGIS().catch(()=>{});
 $('copyUri').addEventListener('click', async () => { try{ await navigator.clipboard.writeText(REDIRECT); toast('Copiado'); }catch{ toast('Selecione e copie manualmente'); } });
 (async () => {
 const qs = new URLSearchParams(location.search);
+const uq = (qs.get('u') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+if(uq){ history.replaceState(null, '', REDIRECT); S.openUser = uq; if(!store.get('refresh') && !store.get('access')) store.set('ytonly', '1'); }
 const jc = (qs.get('jam') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 if(jc){ history.replaceState(null, '', REDIRECT); if(store.get('jam') !== jc) J.join = jc; if(!store.get('refresh') && !store.get('access')){ store.set('ytonly', '1'); } }
 if(qs.get('error')){ history.replaceState(null,'',REDIRECT); return showGate('Login cancelado: ' + qs.get('error')); }
