@@ -2517,10 +2517,13 @@ fans = r.docs.map(d => ({ uid:d.id, ...d.data() })).filter(x => x.uid !== FB.use
 }catch(e){ console.warn('amigos', e); }
 if(S.view !== 'friends') return;
 const me = await myProf(), mine = new Set(me?.following || []);
-const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i></i>' : ''}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? 'Seguindo ✓' : '+ Seguir de volta'}</button></div>`;
-const back = fans.filter(f => !mine.has(f.uid));
-$('frBody').innerHTML = `<h2>Seguindo${fol.length ? ' · ' + fol.length : ''}</h2>${fol.length ? '<div class="frl">' + fol.map(card).join('') + '</div>' : '<p class="muted">Você ainda não segue ninguém. Mande o link do seu perfil pros amigos ou abra o perfil deles e toque em Seguir.</p>'}
-<h2>Seguem você${fans.length ? ' · ' + fans.length : ''}</h2>${fans.length ? '<div class="frl">' + fans.map(card).join('') + '</div>' : '<p class="muted">Ninguém segue você ainda.</p>'}${back.length ? `<p class="muted" style="margin-top:10px">${back.length === 1 ? '1 pessoa segue' : back.length + ' pessoas seguem'} você e você ainda não segue de volta.</p>` : ''}`;
+const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i></i>' : ''}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? (fanIds.has(f.uid) ? 'Amigos ✓' : 'Seguindo ✓') : '+ Seguir de volta'}</button></div>`;
+/* quem se segue dos dois lados vira "Amigos"; o resto fica separado */
+const fanIds = new Set(fans.map(f => f.uid)), friends = fol.filter(f => fanIds.has(f.uid)), onlyMe = fol.filter(f => !fanIds.has(f.uid)), onlyThem = fans.filter(f => !mine.has(f.uid));
+const sec = (t, l, empty) => l.length ? `<h2>${t} · ${l.length}</h2><div class="frl">${l.map(card).join('')}</div>` : (empty ? `<h2>${t}</h2><p class="muted">${empty}</p>` : '');
+$('frBody').innerHTML = sec('Amigos', friends, 'Quando vocês se seguirem um ao outro, a pessoa aparece aqui. Mande o link do seu perfil pros amigos!')
++ sec('Você segue', onlyMe, '')
++ sec('Seguem você', onlyThem, '');
 main.querySelectorAll('.fr[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
 main.querySelectorAll('[data-ff]').forEach(b => b.onclick = async () => {
 const uid = b.dataset.ff, on = !mine.has(uid);
