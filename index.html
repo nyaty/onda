@@ -468,6 +468,12 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 }
 @media(min-width:761px){.mprog{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* painéis meio translúcidos: deixam aparecer a cor da música por trás; capas com ícone maior e cantos mais redondos */
+.side,.now{background:color-mix(in srgb,var(--bg) 58%,transparent)}
+.main{background:linear-gradient(180deg,var(--tint) 0,color-mix(in srgb,var(--bg) 58%,transparent) 340px) color-mix(in srgb,var(--bg) 58%,transparent)}
+.li:hover{background:color-mix(in srgb,var(--panel) 60%,transparent)}.li.on{background:color-mix(in srgb,var(--panel2) 62%,transparent)}
+.li img,.li .ph{border-radius:12px}
+.cover>svg{width:46%;height:46%}
 .ytmb{display:none}
 @media(max-width:760px){
 .yt:not(.big):not(.reel) .ytmb{display:flex;align-items:center;gap:2px;height:34px;padding:0 2px 0 6px;background:var(--panel2);touch-action:none;user-select:none;-webkit-user-select:none}
