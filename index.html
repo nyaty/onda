@@ -40,6 +40,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
 .btn.full{width:100%;margin-top:20px}
 .err{color:#ff8a7a;font-size:14px;margin-top:10px}
 .gbtn svg{background:#fff;border-radius:50%;padding:2px;width:22px;height:22px}
+.mbox .gbtn{border:1px solid var(--line)}
+.aor{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--mute);font-size:13px}.aor::before,.aor::after{content:'';flex:1;height:1px;background:var(--line)}.auf{display:flex;flex-direction:column;gap:10px}.auerr{color:#ff8a80;font-size:14px;margin:0;min-height:0}.auerr:empty{display:none}.aulinks{margin-top:12px;font-size:14px;color:var(--mute);text-align:center}
 .gnote{font-size:13px;margin:10px 2px 0!important}
 .spd{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.spd summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .li.add{color:var(--mute)}.li.add .ph{display:grid;place-items:center;background:var(--panel)}
@@ -468,8 +470,8 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 <h1 class="logo">Onda</h1>
 <p>Seu player de música: YouTube e Spotify num lugar só, com playlists e letras em tempo real.</p>
 <button class="btn full" id="ytOnlyBtn" type="button">Começar a ouvir</button>
-<button class="btn ghost full gbtn" id="gGateBtn" type="button" style="margin-top:10px"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#ea4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z"/></svg>Entrar com Google</button>
-<p class="gnote">Com o Google você cria seu perfil: curtidas e playlists ficam salvas e aparecem no celular e no PC.</p>
+<button class="btn ghost full gbtn" id="gGateBtn" type="button" style="margin-top:10px"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#ea4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z"/></svg>Entrar ou criar conta</button>
+<p class="gnote">Com uma conta (Google ou e-mail) você tem seu perfil: curtidas e playlists ficam salvas e aparecem no celular e no PC.</p>
 <details class="spd"><summary>Tenho Spotify Premium</summary>
 <label for="cid">Client ID do seu app no Spotify</label>
 <input class="field" id="cid" placeholder="ex.: 3f9a1c..." autocomplete="off" spellcheck="false">
@@ -1517,9 +1519,9 @@ function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
 const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
-m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b><button data-m="prof">Meu perfil</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
+m.innerHTML = signedIn() ? `<b>${esc(FB.user.displayName || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), jam: () => go('jam'), adm: () => go('admin'), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
 /* ---------- Conta (Firebase): perfil, sincronização e estatísticas ---------- */
 const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
@@ -1554,7 +1556,7 @@ PF.me = null; PF.ft = 0; paintFriends(true); PF.lastNow = ''; pushNow();
 if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews();
 rateBox($('nowRate')); rateBox($('qRate'));
 }
-async function fbSignIn(){
+async function fbGoogle(){
 await fbInit();
 const A = FB.A, prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt:'select_account' });
 try{
@@ -1567,6 +1569,59 @@ if(!/popup-closed|cancelled-popup/.test(c)) toast(/unauthorized|access-denied|ad
 throw e;
 }
 }
+/* tela de entrar / criar conta: Google ou e-mail e senha */
+const GICON = `<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#ea4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z"/></svg>`;
+const AUTH_ERR = { 'auth/email-already-in-use':'Esse e-mail já tem conta. Use "Entrar" (ou o Google, se criou por lá).', 'auth/invalid-email':'Esse e-mail não parece certo.', 'auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.', 'auth/invalid-credential':'E-mail ou senha errados.', 'auth/wrong-password':'E-mail ou senha errados.', 'auth/user-not-found':'Não achei conta com esse e-mail.', 'auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.', 'auth/missing-password':'Digite a senha.', 'auth/operation-not-allowed':'Cadastro por e-mail ainda não está ligado.', 'auth/network-request-failed':'Sem internet agora.' };
+const authErr = e => AUTH_ERR[e?.code] || 'Não deu certo: ' + (e?.code || e?.message || 'erro');
+function fbSignIn(tab){
+return new Promise((res, rej) => {
+let mode = tab || 'in', done = false;
+const finish = ok => { if(done) return; done = true; ok ? res() : rej(new Error('cancelado')); };
+const paint = () => {
+const up = mode === 'up';
+modal(`<h3>${up ? 'Criar conta' : 'Entrar no Onda'}</h3><p class="muted" style="margin:0 0 14px">Suas curtidas, playlists e notas ficam salvas e aparecem no celular e no PC.</p>
+<button class="btn ghost full gbtn" id="auG" type="button">${GICON}${up ? 'Criar com Google' : 'Entrar com Google'}</button>
+<div class="aor"><span>ou com e-mail</span></div>
+<form id="auF" class="auf" novalidate>${up ? '<input class="field" id="auN" placeholder="Seu nome" autocomplete="name" maxlength="40">' : ''}<input class="field" id="auE" type="email" placeholder="E-mail" autocomplete="email" inputmode="email"><input class="field" id="auP" type="password" placeholder="${up ? 'Crie uma senha (mín. 6)' : 'Senha'}" autocomplete="${up ? 'new-password' : 'current-password'}"><p class="auerr" id="auErr"></p><button class="btn full" id="auGo" type="submit">${up ? 'Criar conta' : 'Entrar'}</button></form>
+<div class="aulinks">${up ? 'Já tem conta? <button class="lnk" id="auSw" type="button">Entrar</button>' : 'Não tem conta? <button class="lnk" id="auSw" type="button">Criar conta</button> · <button class="lnk" id="auFg" type="button">Esqueci a senha</button>'}</div>
+<div class="mrow"><button class="btn ghost" id="mcancel" type="button">Fechar</button></div>`);
+const err = t => { $('auErr').textContent = t || ''; };
+$('mcancel').onclick = () => { closeModal(); finish(false); };
+$('modal').onclick = e => { if(e.target.id === 'modal'){ closeModal(); finish(false); } };
+$('auSw').onclick = () => { mode = up ? 'in' : 'up'; paint(); };
+$('auG').onclick = async () => { try{ await fbGoogle(); closeModal(); finish(true); }catch{} };
+if($('auFg')) $('auFg').onclick = async () => { const em = $('auE').value.trim(); if(!em) return err('Digite seu e-mail acima e toque de novo em "Esqueci a senha".'); try{ await fbInit(); await FB.A.sendPasswordResetEmail(FB.auth, em); err(''); toast('Se esse e-mail tiver conta, mandamos um link para criar uma senha nova.'); }catch(e){ err(authErr(e)); } };
+$('auF').onsubmit = async e => {
+e.preventDefault(); err('');
+const em = $('auE').value.trim(), pw = $('auP').value, nm = up ? $('auN').value.trim() : '';
+if(up && !nm) return err('Digite seu nome.');
+const b = $('auGo'); b.disabled = true; b.textContent = 'Aguarde…';
+try{
+await fbInit(); const A = FB.A;
+if(up){
+const r = await A.createUserWithEmailAndPassword(FB.auth, em, pw);
+await A.updateProfile(r.user, { displayName:nm.slice(0, 40) });
+FB.user = FB.auth.currentUser; A.sendEmailVerification(r.user).catch(()=>{});
+stat('logins'); await onUser();
+closeModal(); finish(true); verifyNote(true);
+}else{
+const r = await A.signInWithEmailAndPassword(FB.auth, em, pw);
+stat('logins'); closeModal(); finish(true); toast('Olá, ' + String(r.user.displayName || 'você').split(' ')[0] + '!');
+}
+}catch(e2){ err(authErr(e2)); b.disabled = false; b.textContent = up ? 'Criar conta' : 'Entrar'; }
+};
+};
+paint();
+});
+}
+/* conta por e-mail precisa confirmar o e-mail para aparecer para os outros (notas, perfil público) */
+const verified = () => signedIn() && FB.user.emailVerified !== false;
+function verifyNote(fresh){
+modal(`<h3>${fresh ? 'Conta criada!' : 'Confirme seu e-mail'}</h3><p class="muted" style="margin:0">Mandamos um link para <b>${esc(FB.user?.email || '')}</b>. Abra o link para confirmar. Até lá dá para ouvir e salvar playlists normalmente, mas dar notas, escrever resenhas e ter perfil público só depois de confirmar. Se não achar, olhe a caixa de spam.</p><div class="mrow"><button class="btn ghost" id="vRe">Reenviar</button><button class="btn" id="vOk">Já confirmei</button></div>`);
+$('vRe').onclick = async () => { try{ await FB.A.sendEmailVerification(FB.auth.currentUser); toast('Link reenviado'); }catch(e){ toast(authErr(e)); } };
+$('vOk').onclick = async () => { try{ await FB.A.reload(FB.auth.currentUser); FB.user = FB.auth.currentUser; if(FB.user.emailVerified){ await FB.user.getIdToken(true); closeModal(); toast('E-mail confirmado!'); onUser(); } else toast('Ainda não apareceu como confirmado. Abriu o link do e-mail?'); }catch(e){ toast(authErr(e)); } };
+}
+const needVerify = () => { if(signedIn() && !verified()){ verifyNote(); return true; } return false; };
 async function fbSignOut(){
 if(!FB.auth) return; await FB.A.signOut(FB.auth); store.set('syncuid', null); FB.admin = false;
 toast('Você saiu da conta. Suas músicas continuam neste aparelho.');
@@ -1675,7 +1730,7 @@ main.innerHTML = '<div class="empty">Carregando…</div>';
 try{ await fbInit(); }catch{ main.innerHTML = '<div class="empty">Não deu pra carregar sua conta agora. Verifique a internet.</div>'; return; }
 if(S.view !== 'profile') return;
 if(!signedIn()){
-main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">Crie seu perfil</h1><p>Entrando com o Google, suas músicas curtidas e playlists ficam salvas na sua conta e aparecem iguais no celular e no PC.</p><button class="btn" id="pIn">Entrar com Google</button></div>`;
+main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">Crie seu perfil</h1><p>Com uma conta (Google ou e-mail), suas músicas curtidas e playlists ficam salvas na sua conta e aparecem iguais no celular e no PC.</p><button class="btn" id="pIn">Entrar ou criar conta</button></div>`;
 main.insertAdjacentHTML('beforeend', settingsHTML()); bindSettings();
 $('pIn').onclick = () => fbSignIn().catch(()=>{}); return;
 }
@@ -1896,9 +1951,9 @@ const [title, channel, thumb] = H.meta[id] || ['Música', '', ''];
 return id.startsWith('s:') ? { sp:id.slice(2), id:spMap()[id.slice(2)] || '', title, channel, thumb } : { id, title, channel, thumb };
 }
 function retroYear(){ const t = today(), m = Number(t.slice(5, 7)), y = Number(t.slice(0, 4)); return m === 12 ? y : m === 1 ? y - 1 : 0; }
-function loginWall(title, text){ setTop('page'); main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">${esc(title)}</h1><p>${esc(text)}</p><button class="btn" id="lwIn">Entrar com Google</button></div>`; $('lwIn').onclick = () => fbSignIn().catch(()=>{}); }
+function loginWall(title, text){ setTop('page'); main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">${esc(title)}</h1><p>${esc(text)}</p><button class="btn" id="lwIn">Entrar ou criar conta</button></div>`; $('lwIn').onclick = () => fbSignIn().catch(()=>{}); }
 async function viewStats(per){
-if(!signedIn()){ S.view = 'stats'; return loginWall('Suas estatísticas', 'Entre com o Google para ver quanto você ouviu, suas músicas e artistas favoritos e a sua Retrospectiva do ano.'); }
+if(!signedIn()){ S.view = 'stats'; return loginWall('Suas estatísticas', 'Entre na sua conta para ver quanto você ouviu, suas músicas e artistas favoritos e a sua Retrospectiva do ano.'); }
 setTop('page'); S.view = 'stats'; per = per || S.statPer || 'w'; S.statPer = per;
 main.innerHTML = '<div class="empty">Carregando suas estatísticas…</div>';
 const H = await hAll(); if(S.view !== 'stats') return;
@@ -2100,7 +2155,8 @@ RV.avg.set(id, out); return out;
 }catch(e){ console.warn('notas', e); return { n:0, avg:0, list:[] }; }
 }
 async function saveRate(it, r, text){
-if(!signedIn()){ toast('Entre com o Google para dar notas'); fbSignIn().catch(()=>{}); return false; }
+if(!signedIn()){ toast('Entre na sua conta para dar notas'); fbSignIn().catch(()=>{}); return false; }
+if(needVerify()) return false;
 const F = FB.F, id = rid(it.id);
 try{
 const data = { item:id, uid:FB.user.uid, name:String(FB.user.displayName || 'Alguém').slice(0, 40), photo:FB.user.photoURL || '', r, text:String(text || '').slice(0, 1000), title:String(it.title || '').slice(0, 120), artist:String(it.artist || '').slice(0, 60), thumb:it.thumb || '', at:F.serverTimestamp() };
@@ -2124,7 +2180,7 @@ const visRev = x => x && !x.hidden;
 /* bloco de nota do que está tocando (painel e fila) */
 async function rateBox(box){
 const it = curItem(); if(!box || !it) return;
-if(!signedIn()){ box.innerHTML = '<div class="rbox"><span class="ravg">Entre com o Google para dar nota e escrever resenhas.</span><button class="chip" data-rin="1">Entrar</button></div>'; box.querySelector('[data-rin]').onclick = () => fbSignIn().catch(()=>{}); return; }
+if(!signedIn()){ box.innerHTML = '<div class="rbox"><span class="ravg">Entre na sua conta para dar nota e escrever resenhas.</span><button class="chip" data-rin="1">Entrar</button></div>'; box.querySelector('[data-rin]').onclick = () => fbSignIn().catch(()=>{}); return; }
 const me = RV.mine[it.id]?.r || 0;
 box.innerHTML = `<div class="rbox"><div><small>Sua nota</small>${dots(me, 'big')}</div><div class="ravg" id="rAvg">…</div><button class="chip" data-review="1">${RV.mine[it.id]?.text ? 'Editar resenha' : 'Escrever resenha'}</button></div>`;
 box.querySelectorAll('[data-rv]').forEach(d => d.onclick = async () => { const v = Number(d.dataset.rv), nv = v === me ? 0 : v; if(await saveRate(it, nv, RV.mine[it.id]?.text)) { toast(nv ? `Nota ${nv} salva` : 'Nota removida'); rateBox(box); } });
@@ -2134,7 +2190,8 @@ if(el) el.innerHTML = a.n ? `<b>${a.avg.toFixed(1).replace('.', ',')}</b> <span>
 const rb = box.querySelector('[data-revs]'); if(rb) rb.onclick = () => reviewsModal(it, a);
 }
 function reviewModal(it, after){
-if(!signedIn()){ toast('Entre com o Google para escrever resenhas'); fbSignIn().catch(()=>{}); return; }
+if(!signedIn()){ toast('Entre na sua conta para escrever resenhas'); fbSignIn().catch(()=>{}); return; }
+if(needVerify()) return;
 let v = RV.mine[it.id]?.r || 0;
 const m = modal(`<h3>Escrever resenha</h3><div class="rvh">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ''}<span><b>${esc(it.title)}</b><small>${esc(it.artist)}</small></span></div><p class="muted" style="margin:12px 0 6px">Sua nota</p><div id="rvD">${dots(v, 'big')}</div><textarea class="field" id="rvT" rows="5" maxlength="1000" placeholder="Conte o que achou (até 1000 letras)">${esc(RV.mine[it.id]?.text || '')}</textarea><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Publicar</button></div>`);
 const paint = () => { $('rvD').innerHTML = dots(v, 'big'); $('rvD').querySelectorAll('[data-rv]').forEach(d => d.onclick = () => { v = Number(d.dataset.rv); paint(); }); };
@@ -2148,14 +2205,14 @@ $('mcancel').onclick = closeModal;
 const revCard = x => `<div class="rvc"><div class="rvt">${x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="rva">${esc((x.name || '?').charAt(0))}</span>`}<b class="ulink" data-uid="${esc(x.uid || '')}">${esc(x.name || 'Alguém')}</b>${dots(x.r)}<small>${x.at?.toDate ? ago(x.at) : ''}</small>${signedIn() && x.uid && (x.uid === FB.user.uid || isAdmin()) ? `<button class="rvdel" data-rdel="${esc(x.item + '__' + x.uid)}" title="${x.uid === FB.user.uid ? 'Apagar minha nota' : 'Apagar de vez (administrador)'}">${x.uid !== FB.user.uid ? 'Apagar de vez' : 'Apagar'}</button>` : ''}</div>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div>`;
 /* página de avaliações */
 async function viewReviews(tab){
-if(!signedIn()){ S.view = 'reviews'; return loginWall('Avaliações', 'Entre com o Google para ver as notas e resenhas da comunidade e avaliar suas músicas.'); }
+if(!signedIn()){ S.view = 'reviews'; return loginWall('Avaliações', 'Entre na sua conta para ver as notas e resenhas da comunidade e avaliar suas músicas.'); }
 setTop('page'); S.view = 'reviews'; tab = tab || 'all';
 main.innerHTML = `<h1 class="vtitle" style="margin-bottom:4px">Avaliações</h1><p class="hsub" style="margin:0 0 14px">Notas e resenhas de quem usa o Onda</p><div class="chips">${[['all','Comunidade'],['top','Mais bem avaliadas'],['mine','Minhas notas']].map(([k, l]) => `<button class="chip ${k === tab ? 'on' : ''}" data-rvt="${k}">${l}</button>`).join('')}</div><div id="rvBody"><div class="empty">Carregando…</div></div>`;
 main.querySelectorAll('[data-rvt]').forEach(b => b.onclick = () => viewReviews(b.dataset.rvt));
 let docs = [];
 try{
 await fbInit(); const F = FB.F, col = F.collection(FB.db, 'reviews');
-if(tab === 'mine'){ if(!signedIn()){ $('rvBody').innerHTML = '<div class="empty">Entre com o Google para ver e dar notas.</div>'; return; } docs = (await F.getDocs(F.query(col, F.where('uid', '==', FB.user.uid), F.limit(300)))).docs.map(d => d.data()); }
+if(tab === 'mine'){ if(!signedIn()){ $('rvBody').innerHTML = '<div class="empty">Entre na sua conta para ver e dar notas.</div>'; return; } docs = (await F.getDocs(F.query(col, F.where('uid', '==', FB.user.uid), F.limit(300)))).docs.map(d => d.data()); }
 else docs = (await F.getDocs(F.query(col, F.orderBy('at', 'desc'), F.limit(300)))).docs.map(d => d.data());
 }catch(e){ console.warn('avaliações', e); }
 docs = docs.filter(visRev);
@@ -2262,7 +2319,7 @@ if(!PF.me) PF.me = { name:FB.user.displayName || 'Alguém', photo:FB.user.photoU
 return PF.me;
 }
 async function saveProf(patch){
-const p = await myProf(); if(!p) return;
+const p = await myProf(); if(!p || !verified()) return;
 Object.assign(p, patch, { name:String(FB.user.displayName || 'Alguém').slice(0, 40), photo:FB.user.photoURL || '' });
 try{ await FB.F.setDoc(profRef(FB.user.uid), { name:p.name, photo:p.photo, bio:String(p.bio || '').slice(0, 160), banner:Number(p.banner) || 0, showNow:p.showNow !== false, following:(p.following || []).slice(0, 200), badges:myMedals(), top:p.top || [], now:p.now || null, at:FB.F.serverTimestamp() }); }
 catch(e){ console.warn('perfil', e); toast('Não consegui salvar o perfil agora'); }
@@ -2304,13 +2361,14 @@ box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dat
 if($('fAdd')) $('fAdd').onclick = shareProfile;
 }
 function shareProfile(){
-if(!signedIn()) return toast('Entre com o Google para ter um perfil');
+if(!signedIn()) return toast('Entre na sua conta para ter um perfil');
 const url = REDIRECT + '?u=' + FB.user.uid;
 if(navigator.share && isPhone()) navigator.share({ title:'Meu perfil no Onda', text:'Me segue no Onda 🎧', url }).catch(()=>{});
 else navigator.clipboard.writeText(url).then(() => toast('Link do seu perfil copiado. Manda pros amigos!'), () => toast(url));
 }
 async function follow(uid, on){
-const p = await myProf(); if(!p) return toast('Entre com o Google para seguir pessoas');
+const p = await myProf(); if(!p) return toast('Entre na sua conta para seguir pessoas');
+if(needVerify()) return;
 const set = new Set(p.following || []); on ? set.add(uid) : set.delete(uid);
 await saveProf({ following:[...set] }); PF.ft = 0; paintFriends(true);
 toast(on ? 'Seguindo' : 'Você deixou de seguir');
@@ -2584,7 +2642,7 @@ $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === f
 `;
 $('jDyn2').innerHTML = `<h2>Fila da jam</h2>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
-$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre com o Google para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
+$('jShare').onclick = jamShare; $('jOut').onclick = jamLeave; if(host){ $('jLock').onclick = jamLock; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
 main.querySelectorAll('[data-jrm]').forEach(b => b.onclick = e => { e.stopPropagation(); jamRemove(Number(b.dataset.jrm)); });
 main.querySelectorAll('.row[data-jk]').forEach(r => r.onclick = e => { if(!e.target.closest('button') && Number(r.dataset.jk) !== d.i) jamPlayAt(Number(r.dataset.jk)); });
