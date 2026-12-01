@@ -123,6 +123,7 @@ h2{font-size:21px;margin:28px 0 12px}
 .ra{display:flex;align-items:center}
 .heart{width:38px;height:38px;display:grid;place-items:center;color:var(--mute);border-radius:50%}
 .heart:hover{color:var(--ink)}.heart.on{color:var(--acc)}
+.lothers{display:block;width:100%;text-align:left;padding:8px 10px;font-size:13px;color:var(--mute);border-radius:8px}.lothers:hover{color:var(--ink);background:var(--panel2)}
 .badge.sp{background:#1db954;color:#06140b}
 .badge{display:inline-block;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#ff3b30;color:#fff;font-weight:700;margin-right:6px;vertical-align:1px}
 .hero{display:flex;gap:24px;align-items:flex-end;margin-bottom:24px}
@@ -1286,11 +1287,15 @@ $('gNone').onclick = () => opts.forEach(o => o.setAttribute('aria-checked', 'fal
 $('mcancel').onclick = () => { if(!cur) store.set('gshow', JSON.stringify([...on])); closeModal(); };
 $('mok').onclick = () => { store.set('gshow', JSON.stringify(opts.filter(o => o.getAttribute('aria-checked') === 'true').map(o => o.dataset.gid))); closeModal(); renderLib(); if(/^(ytliked|ytpl):/.test(S.cur) && !gShown(S.cur.startsWith('ytliked') ? 'liked' : S.cur.split(':')[1])) go('home'); else if(S.view === 'home') go('home'); toast('Biblioteca atualizada'); };
 }
+/* playlists do Spotify de outras pessoas: o Spotify não mostra as músicas delas para apps, então ficam escondidas (dá para mostrar) */
+const spOther = p => !!(S.me?.id && p.owner?.id && p.owner.id !== S.me.id && !p.collaborative);
+const spShowOthers = () => store.get('spothers') === '1';
+function spOthersBtn(){ const n = S.spPls.filter(spOther).length; if(!n || (S.libF && S.libF !== 'sp')) return ''; return `<button class="lothers" data-spo="1">${spShowOthers() ? 'Esconder playlists de outras pessoas' : `Mostrar ${n} ${n === 1 ? 'playlist' : 'playlists'} de outras pessoas`}</button>`; }
 function libItems(){
 const a = [];
 a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${likedN()} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
 pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} vídeos`, cov:cov(p) }));
-S.spPls.forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
+S.spPls.filter(p => !spOther(p) || spShowOthers()).forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
 if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return a;
 }
@@ -1307,7 +1312,7 @@ const libHTML = () => libItems().filter(x => !S.libF || x.pin || LIBF[S.libF].k.
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
 const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
-function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + (S.libF ? '' : gAddBtn()); bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); if(S.view === 'library') viewLibrary(); }
+function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + spOthersBtn() + (S.libF ? '' : gAddBtn()); const so = $('lib').querySelector('[data-spo]'); if(so) so.onclick = () => { store.set('spothers', spShowOthers() ? null : '1'); renderLib(); }; bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); if(S.view === 'library') viewLibrary(); }
 function createPl(){ askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); }); }
 /* ---------- Telas ---------- */
 const main = $('main');
