@@ -2018,7 +2018,7 @@ FB.ready = (async () => {
 const [{ initializeApp }, A, F] = await Promise.all([import(FBV + 'firebase-app.js'), import(FBV + 'firebase-auth.js'), import(FBV + 'firebase-firestore-lite.js')]);
 const app = initializeApp(FB_CFG); FB.app = app; FB.A = A; FB.F = F; FB.auth = A.getAuth(app); FB.db = F.getFirestore(app);
 try{ A.useDeviceLanguage(FB.auth); }catch{}
-await new Promise(res => { let first = true; A.onAuthStateChanged(FB.auth, u => { const was = FB.user?.uid; FB.user = u; if(first){ first = false; res(); } else if(u?.uid !== was) onUser(); }); });
+await new Promise(res => { let first = true; A.onAuthStateChanged(FB.auth, u => { const was = FB.user?.uid; FB.user = u; if(first){ first = false; if(u && !u.isAnonymous && !store.get('histuid')) store.set('histuid', u.uid); res(); } else if(u?.uid !== was) onUser(); }); });
 if(!FB.user){ try{ await A.signInAnonymously(FB.auth); }catch{} } else onUser();
 return FB;
 })();
@@ -2034,7 +2034,7 @@ return FB.adminP;
 async function onUser(){
 await checkAdmin();
 renderAvatar();
-if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); }
+if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); hRestore().catch(()=>{}); }
 PF.me = null; PF.ft = 0; paintFriends(true); PF.lastNow = ''; pushNow();
 if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews(); else if(S.view === 'friends') viewFriends();
 rateBox($('nowRate')); rateBox($('qRate'));
@@ -2105,9 +2105,15 @@ $('vRe').onclick = async () => { try{ await FB.A.sendEmailVerification(FB.auth.c
 $('vOk').onclick = async () => { try{ await FB.A.reload(FB.auth.currentUser); FB.user = FB.auth.currentUser; if(FB.user.emailVerified){ await FB.user.getIdToken(true); closeModal(); toast('E-mail confirmado!'); onUser(); } else toast('Ainda não apareceu como confirmado. Abriu o link do e-mail?'); }catch(e){ toast(authErr(e)); } };
 }
 const needVerify = () => { if(signedIn() && !verified()){ verifyNote(); return true; } return false; };
+/* dados que são da conta: ao sair, vão para a nuvem e são apagados deste aparelho (senão iam parar na próxima conta que entrasse aqui) */
+const ACCT_KEYS = ['hist', 'histuid', 'ytsaved', 'pls', 'gshow', 'recent', 'notifs', 'dirty', 'ytkey', 'gtok', 'gexp', 'g', 'gme', 'gpls'];
+function acctClear(){ ACCT_KEYS.forEach(k => store.set(k, null)); HS.d = null; HS.dirty = false; ytCache.clear?.(); }
 async function fbSignOut(){
-if(!FB.auth) return; await FB.A.signOut(FB.auth); store.set('syncuid', null); FB.admin = false;
-toast('Você saiu da conta. Suas músicas continuam neste aparelho.');
+if(!FB.auth) return;
+if(signedIn()){ try{ hSave(true); HS.dirty = true; await Promise.race([Promise.all([hPush(), syncPush(true)]), new Promise(r => setTimeout(r, 4000))]); }catch{} }
+await FB.A.signOut(FB.auth); store.set('syncuid', null); FB.admin = false;
+acctClear(); G.token = null;
+toast('Você saiu da conta. Suas músicas e seu histórico ficam salvos nela.');
 try{ await FB.A.signInAnonymously(FB.auth); }catch{}
 renderAvatar();
 if(S.view === 'admin' || S.view === 'profile') go('home');
@@ -2398,8 +2404,17 @@ if(signedIn() && now - HS.pt > 120000) hPush();
 }
 const devId = () => { let d = store.get('devid'); if(!d){ d = Math.random().toString(36).slice(2, 10); store.set('devid', d); } return d; };
 async function hPush(){
-if(!signedIn() || !HS.dirty) return; HS.pt = Date.now(); HS.dirty = false;
+if(!signedIn() || !HS.dirty) return; if(!store.get('histuid')) await hRestore(); if(store.get('histuid') !== FB.user.uid) return; HS.pt = Date.now(); HS.dirty = false;
 try{ const F = FB.F; await F.setDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'hist_' + devId()), { h:HS.d ? JSON.stringify(HS.d) : (store.get('hist') || ''), dev:devInfo().dev, at:F.serverTimestamp() }); }catch(e){ HS.dirty = true; console.warn('hist', e); }
+}
+/* ao entrar numa conta: o histórico deste aparelho passa a ser o que a conta tem salvo para ele (nunca o de outra conta) */
+async function hRestore(){
+if(!signedIn()) return; const uid = FB.user.uid, owner = store.get('histuid');
+if(owner === uid) return;
+let cloud = null; try{ const F = FB.F, d = await F.getDoc(F.doc(FB.db, 'users', uid, 'lib', 'hist_' + devId())); cloud = d.exists() ? JSON.parse(d.data().h || 'null') : null; }catch{ return; }
+if(cloud?.days){ HS.d = cloud; store.set('hist', JSON.stringify(cloud)); }
+else if(owner){ HS.d = null; store.set('hist', null); }
+store.set('histuid', uid); HS.dirty = false;
 }
 /* junta o histórico de todos os aparelhos da conta */
 async function hAll(){
