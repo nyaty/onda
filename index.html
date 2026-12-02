@@ -935,7 +935,7 @@ const v = days >= KEY_GRACE.days || plays >= KEY_GRACE.plays; keyGate.c = { t:Da
 /* ========== 08b. Notificações (sino no topo) ========== */
 const NT = { list(){ try{ return JSON.parse(store.get('notifs') || '[]'); }catch{ return []; } }, save(l){ store.set('notifs', JSON.stringify(l.slice(0, 40))); ntPaint(); } };
 /* id igual substitui a anterior; se já existe uma recente (6 h) com o mesmo id, não repete */
-function notify(id, title, body = '', act = '', ico = '🔔'){ const l = NT.list(), old = l.find(x => x.id === id); if(old && Date.now() - old.at < 216e5) return; NT.save([{ id, title, body, act, ico, at:Date.now(), read:false }, ...l.filter(x => x.id !== id)]); }
+function notify(id, title, body = '', act = '', ico = '🔔', force){ const l = NT.list(), old = l.find(x => x.id === id); if(!force && old && Date.now() - old.at < 216e5) return; NT.save([{ id, title, body, act, ico, at:Date.now(), read:false }, ...l.filter(x => x.id !== id)]); }
 const ntDel = pre => NT.save(NT.list().filter(x => !x.id.startsWith(pre)));
 function ntPaint(){ const n = NT.list().filter(x => !x.read).length, d = $('ntDot'); if(!d) return; d.textContent = n > 9 ? '9+' : String(n); d.classList.toggle('hide', !n); }
 function ntOpen(){
@@ -946,6 +946,7 @@ m.innerHTML = '<b>Notificações</b>' + (l.length ? l.map(x => `<button class="n
 m.classList.remove('hide'); $('ntBtn').classList.add('on');
 NT.save(l.map(x => ({ ...x, read:true })));
 m.querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { const x = l.find(y => y.id === b.dataset.nt); m.classList.add('hide'); $('ntBtn').classList.remove('on'); ntAct(x?.act || ''); });
+if(window.Notification && Notification.permission === 'default' && signedIn()){ m.insertAdjacentHTML('beforeend', '<button class="ntclr" id="ntPerm">🔔 Avisar fora do Onda (convites de Jam)</button>'); $('ntPerm').onclick = () => Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Pronto! Você vai ver os convites mesmo com o Onda em outra aba' : 'Tudo bem, os avisos ficam só aqui no sino'); m.classList.add('hide'); $('ntBtn').classList.remove('on'); }); }
 if($('ntClr')) $('ntClr').onclick = () => { NT.save([]); m.classList.add('hide'); $('ntBtn').classList.remove('on'); };
 }
 function ntAct(a){
@@ -3105,15 +3106,34 @@ const cpls = () => CP.list;
 const cplRef = id => FB.F.doc(FB.db, 'cpls', id);
 const cplItem = it => ({ id:it.id || '', ...(it.sp ? { sp:it.sp } : {}), title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 80), thumb:it.thumb || '', ms:it.ms || 0, by:FB.user?.uid || '', at:it.at || Date.now() });
 async function inboxSend(uid, data){ const F = FB.F, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await F.setDoc(F.doc(FB.db, 'inbox', uid, 'items', id), { from:FB.user.uid, name:String(myName() || 'Alguém').slice(0, 40), type:data.type, code:String(data.code || '').slice(0, 40), title:String(data.title || '').slice(0, 100), at:Date.now() }); }
+/* caixa de entrada: cada aparelho guarda quais convites já viu (antes o primeiro aparelho a abrir apagava o convite e os outros nunca viam).
+o convite fica 1 dia no servidor e depois é apagado */
 async function inboxPull(){
-if(!signedIn()) return; const F = FB.F, me = FB.user.uid;
-let r; try{ r = await F.getDocs(F.query(F.collection(FB.db, 'inbox', me, 'items'), F.limit(20))); }catch(e){ return; }
+if(!signedIn() || inboxPull.busy) return; const F = FB.F, me = FB.user.uid; inboxPull.busy = true;
+try{
+let r; try{ r = await F.getDocs(F.query(F.collection(FB.db, 'inbox', me, 'items'), F.limit(30))); }catch(e){ return; }
+const sk = 'ibseen_' + me, seen = new Set((store.get(sk) || '').split(',').filter(Boolean)), fresh = [];
 for(const d of r.docs){
-const x = d.data(), who = x.name || 'Alguém';
-if(x.type === 'jam' && x.code && x.code !== J.code){ notify('jam-' + x.code + '-' + x.from, `${who} chamou você para ouvir junto`, 'Toque para entrar na jam', 'jam:' + x.code, '🎧'); toast(`${who} chamou você para uma jam 🎧 (veja no sino)`); }
-if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} convidou você para a playlist “${x.title || ''}”`, 'Toque para aceitar ou recusar em Amigos → Solicitações', 'req', '👥'); cplLoad(true); }
-F.deleteDoc(F.doc(FB.db, 'inbox', me, 'items', d.id)).catch(() => {});
+const x = d.data(), old = Date.now() - (x.at || 0) > 864e5;
+if(old){ F.deleteDoc(F.doc(FB.db, 'inbox', me, 'items', d.id)).catch(() => {}); seen.delete(d.id); continue; }
+if(seen.has(d.id)) continue; seen.add(d.id); fresh.push(x);
 }
+store.set(sk, [...seen].slice(-60).join(','));
+for(const x of fresh){
+const who = x.name || 'Alguém';
+if(x.type === 'jam' && x.code && x.code !== J.code){
+notify('jam-' + x.code + '-' + x.from, `${who} chamou você para ouvir junto`, 'Toque para entrar na jam', 'jam:' + x.code, '🎧', true);
+sysNote(`${who} chamou você pra Jam 🎧`, 'Toque para entrar e ouvir junto', () => ntAct('jam:' + x.code));
+if($('modal').classList.contains('hide') && !jamOn() && Date.now() - (x.at || 0) < 72e5) ask(`${who} chamou você pra Jam 🎧`, 'Bora ouvir junto? Você entra na sala e escuta a mesma música ao mesmo tempo.', 'Entrar na Jam').then(ok => ok && ntAct('jam:' + x.code));
+else toast(`${who} chamou você para uma jam 🎧 (veja no sino)`);
+}
+if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} convidou você para a playlist “${x.title || ''}”`, 'Toque para aceitar ou recusar em Amigos → Solicitações', 'req', '👥', true); sysNote(`${who} te convidou pra uma playlist 👥`, x.title || '', () => ntAct('req')); cplLoad(true); }
+}
+} finally { inboxPull.busy = false; }
+}
+/* aviso do sistema (fora da aba) quando o Onda está em segundo plano e a pessoa permitiu */
+function sysNote(title, body, onclick){
+try{ if(!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return; const n = new Notification(title, { body, tag:title }); n.onclick = () => { focus(); n.close(); onclick && onclick(); }; }catch{}
 }
 async function cplLoad(force){
 if(!signedIn()){ CP.list = []; return CP.list; }
@@ -3652,7 +3672,7 @@ else if(!big && dy < -40 && Math.abs(dy) > Math.abs(dx) && S.src === 'youtube') 
 sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) > Math.abs(dx)) ytView(false); });
 })();
 $('optBtn').addEventListener('click', playerOpts);
-setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
+setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
