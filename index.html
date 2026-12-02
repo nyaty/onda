@@ -263,6 +263,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 .pladd{background:var(--panel);border-radius:12px;padding:12px;margin:0 0 16px}.pladd .row{grid-template-columns:0 44px minmax(0,1fr) auto 52px}.pladd .chip{min-height:32px;padding:6px 12px;font-size:13px}.pladd .chip.on{color:var(--acc)}
 .plth{display:grid;grid-template-columns:28px 44px minmax(0,1fr) 130px auto 52px;gap:12px;margin-bottom:6px;border-bottom:1px solid var(--line);color:var(--mute);font-size:13px;position:sticky;top:40px;z-index:5;background:var(--bg);margin-left:calc(-1 * clamp(16px,2.5vw,32px));margin-right:calc(-1 * clamp(16px,2.5vw,32px));padding:10px calc(10px + clamp(16px,2.5vw,32px)) 8px}.plth span:last-child{text-align:right}.row.wad{grid-template-columns:28px 44px minmax(0,1fr) 130px auto 52px}.plth.wby,.row.wad.wby{grid-template-columns:28px 44px minmax(0,1fr) 120px 130px auto 52px}.row .ad{overflow:hidden;text-overflow:ellipsis}.row .ad{color:var(--mute);font-size:13px;white-space:nowrap}
 @media(max-width:760px){.plstick{margin-top:-6px;top:-6px}.plstick>div{left:-16px;right:-16px;padding:0 16px;height:56px;border-radius:0}.plstick b{font-size:18px}.hero.plh{margin-top:6px}.acts .chip{white-space:nowrap}.plth{display:none}.row.wad,.row.wad.wby{grid-template-columns:44px minmax(0,1fr) auto}.row.wad .ad{display:none}.plfind:focus-within input,.plfind.on input{width:110px}.pladd .row{grid-template-columns:44px minmax(0,1fr) auto}}
+.rqc img,.rqc .ph{width:48px;height:48px;border-radius:6px;flex:none;object-fit:cover}.rqc{display:flex;align-items:center;gap:12px;padding:8px 12px}.rqc .ft{flex:1;min-width:0;display:flex;flex-direction:column}.rqc .ft span{white-space:normal;color:var(--mute);font-size:13px}.rqc .jfol{flex:none}.rqdot{margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#111;font:700 11px/20px Outfit,sans-serif;vertical-align:1px}.rqn{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#111;font-size:12px;font-weight:700;text-align:center;margin-left:6px}.cplp.pend{opacity:.6;border:1px dashed var(--line);background:none}
 .cplm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 16px}.cplp{padding:6px 12px;border-radius:999px;background:var(--panel2);font-size:13px}.cplm .btn{padding:6px 14px;font-size:13px;min-height:0}
 .fpick{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto;margin:6px 0}.fpk{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;cursor:pointer}.fpk:hover{background:var(--panel2)}.fpk input{width:20px;height:20px;accent-color:var(--acc);flex:none}.fpk .fav{width:36px;height:36px}
 .kauto{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--panel2))}.kauto .btn{align-self:flex-start}.kauto small{color:var(--mute);font-size:13px;line-height:1.45}.kprog{font-size:14px;color:var(--ink)}.kprog:empty{display:none}.kprog.err{color:#ff8a7a}.kprog a{color:var(--acc2)}.kman summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0 10px}.kman[open] summary{margin-bottom:12px}
@@ -938,6 +939,7 @@ if(a === 'key') keyModal('req'); else if(a === 'key:quota') keyModal('quota');
 else if(a === 'profile') go('profile'); else if(a.startsWith('user:')) openUser(a.slice(5)); else if(a === 'jam') go('jam');
 else if(a.startsWith('jam:')){ const c = a.slice(4); if(J.code === c) go('jam'); else { J.join = c; go('jam'); } }
 else if(a.startsWith('cpl:')) open('cpl', a.slice(4));
+else if(a === 'req') go('friends');
 }
 /* a cada alguns minutos: novos seguidores e medalhas novas (a primeira vez só guarda o estado, sem avisar) */
 async function ntCheck(){
@@ -1631,7 +1633,7 @@ const FIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 main.innerHTML = `<div class="plstick" id="plStick"><div><button class="bigplay" id="aPlay2" aria-label="Tocar" title="Tocar">${PLAYI}</button><b>${esc(p.name)}</b></div></div><div class="hero plh">${cov(p, 'hc')}<div><small>${grp ? 'Playlist em grupo' : 'Playlist'}</small><h1>${esc(p.name)}</h1>${p.desc ? `<p class="pdesc">${esc(p.desc)}</p>` : ''}<p class="pmeta" id="plMeta">${meta()}</p></div></div>`
 + `<div class="acts"><button class="bigplay" id="aPlay" aria-label="Tocar" title="Tocar">${PLAYI}</button><button class="ic" id="aShuf" aria-label="Tocar em ordem aleatória" title="Tocar em ordem aleatória">${SHUFI}</button><button class="ic" id="aInv" aria-label="Convidar colaborador" title="${grp ? 'Convidar amigos' : 'Fazer em grupo com amigos'}">${PERS}</button><button class="ic" id="aMore" aria-label="Mais opções" title="Mais opções">${DOTS}</button></div>`
 + `<div class="plbar"><button class="chip${PLS.add ? ' on' : ''}" id="plAdd">${PLUS} Adicionar</button><button class="chip" id="plEdit">✎ Nome e detalhes</button><span class="plsp"></span><label class="plfind${PLS.q ? ' on' : ''}" title="Buscar na playlist">${FIND}<input id="plFind" type="search" placeholder="Buscar na playlist" value="${esc(PLS.q)}" autocomplete="off"></label><select id="plSort" class="plsort" aria-label="Ordenar">${[['custom', 'Ordem personalizada'], ['title', 'Título'], ['artist', 'Artista'], ['added', 'Adicionada em'], ['dur', 'Duração']].map(([v, l]) => `<option value="${v}"${PLS.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`
-+ (grp ? `<div class="cplm">${p.members.map(u => `<button class="cplp ${u === me ? '' : 'ulink'}" data-uid="${u === me ? '' : esc(u)}">${u === p.owner ? '♛ ' : ''}${esc(p.names?.[u] || 'Alguém')}${u === me ? ' (você)' : ''}</button>`).join('')}</div>` : '')
++ (grp ? `<div class="cplm">${p.members.map(u => `<button class="cplp ${u === me ? '' : 'ulink'}" data-uid="${u === me ? '' : esc(u)}">${u === p.owner ? '♛ ' : ''}${esc(p.names?.[u] || 'Alguém')}${u === me ? ' (você)' : ''}</button>`).join('')}${(p.invited || []).map(u => `<span class="cplp pend" title="Convite enviado, esperando aceitar">${esc(p.names?.[u] || 'Alguém')} · convidado</span>`).join('')}</div>` : '')
 + `<div class="pladd${PLS.add ? '' : ' hide'}" id="plAddBox"><input class="field" id="plAddQ" type="search" placeholder="Procure músicas para adicionar (Enter para buscar)" autocomplete="off"><div id="plAddR"></div></div>`
 + `<div class="plth${grp ? ' wby' : ''}"><span>#</span><span></span><span>Título</span>${grp ? '<span class="ad">Adicionada por</span>' : ''}<span class="ad">Adicionada em</span><span></span><span title="Duração">⏱</span></div><div id="plRows"></div>`;
 const rows = () => { const l = plSorted(p.items), box = $('plRows'); if(!box) return;
@@ -1948,7 +1950,7 @@ function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
 const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
-m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="friends">Amigos</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
+m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="friends">Amigos${CP.inv.length ? ` <span class="rqn">${CP.inv.length}</span>` : ''}</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
 m.classList.remove('hide');
 m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), friends: () => go('friends'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
@@ -2884,7 +2886,7 @@ async function paintFriends(force){
 const box = $('friends'); if(!box) return;
 if(!signedIn()){ box.innerHTML = ''; return; }
 if(force || Date.now() - PF.ft > 60000) await loadFriends();
-box.innerHTML = friendsHTML(frSort(PF.friends));
+box.innerHTML = friendsHTML(frSort(PF.friends)); reqBadge();
 box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
 if($('fAdd')) $('fAdd').onclick = shareProfile;
 }
@@ -2907,10 +2909,11 @@ const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}">
 /* quem se segue dos dois lados vira "Amigos"; o resto fica separado */
 const fanIds = new Set(fans.map(f => f.uid)), friends = fol.filter(f => fanIds.has(f.uid)), onlyMe = fol.filter(f => !fanIds.has(f.uid)), onlyThem = fans.filter(f => !mine.has(f.uid));
 const sec = (t, l, empty) => l.length ? `<h2>${t} · ${l.length}</h2><div class="frl">${l.map(card).join('')}</div>` : (empty ? `<h2>${t}</h2><p class="muted">${empty}</p>` : '');
-$('frBody').innerHTML = sec('Amigos', friends, 'Quando vocês se seguirem um ao outro, a pessoa aparece aqui. Mande o link do seu perfil pros amigos!')
+await cplLoad(true); if(S.view !== 'friends') return;
+$('frBody').innerHTML = reqHTML() + sec('Amigos', friends, 'Quando vocês se seguirem um ao outro, a pessoa aparece aqui. Mande o link do seu perfil pros amigos!')
 + sec('Você segue', onlyMe, '')
 + sec('Seguem você', onlyThem, '');
-main.querySelectorAll('.fr[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+main.querySelectorAll('.fr[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); bindReq(main);
 main.querySelectorAll('[data-ff]').forEach(b => b.onclick = async () => {
 const uid = b.dataset.ff, on = !mine.has(uid);
 if(!on && !await ask('Deixar de seguir?', 'Você para de ver o que essa pessoa está ouvindo.', 'Deixar de seguir', true)) return;
@@ -3051,7 +3054,7 @@ if(S.view === 'user') viewUser(); else if(S.view === 'profile') viewProfile();
 /* ========== 36b. Convites e playlists em grupo ==========
 Convites vão para a "caixa de entrada" da pessoa (inbox/{uid}/items); o Onda dela lê a cada minuto e vira notificação no sino.
 Playlists em grupo ficam em cpls/{id}: todo mundo da lista "members" pode ver, adicionar e tirar músicas e convidar amigos. */
-const CP = { list:[], t:0 };
+const CP = { list:[], inv:[], t:0 };
 const cpls = () => CP.list;
 const cplRef = id => FB.F.doc(FB.db, 'cpls', id);
 const cplItem = it => ({ id:it.id || '', ...(it.sp ? { sp:it.sp } : {}), title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 80), thumb:it.thumb || '', ms:it.ms || 0, by:FB.user?.uid || '', at:it.at || Date.now() });
@@ -3062,7 +3065,7 @@ let r; try{ r = await F.getDocs(F.query(F.collection(FB.db, 'inbox', me, 'items'
 for(const d of r.docs){
 const x = d.data(), who = x.name || 'Alguém';
 if(x.type === 'jam' && x.code && x.code !== J.code){ notify('jam-' + x.code + '-' + x.from, `${who} chamou você para ouvir junto`, 'Toque para entrar na jam', 'jam:' + x.code, '🎧'); toast(`${who} chamou você para uma jam 🎧 (veja no sino)`); }
-if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} colocou você na playlist “${x.title || ''}”`, 'Vocês podem adicionar e tirar músicas juntos', 'cpl:' + x.code, '👥'); cplLoad(true); }
+if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} convidou você para a playlist “${x.title || ''}”`, 'Toque para aceitar ou recusar em Amigos → Solicitações', 'req', '👥'); cplLoad(true); }
 F.deleteDoc(F.doc(FB.db, 'inbox', me, 'items', d.id)).catch(() => {});
 }
 }
@@ -3070,6 +3073,9 @@ async function cplLoad(force){
 if(!signedIn()){ CP.list = []; return CP.list; }
 if(!force && Date.now() - CP.t < 60000) return CP.list; CP.t = Date.now();
 try{ const F = FB.F, r = await F.getDocs(F.query(F.collection(FB.db, 'cpls'), F.where('members', 'array-contains', FB.user.uid), F.limit(50))); CP.list = r.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); }catch(e){ console.warn('cpls', e); }
+/* convites pendentes: playlists em que alguém te chamou e você ainda não aceitou */
+try{ const F = FB.F, r = await F.getDocs(F.query(F.collection(FB.db, 'cpls'), F.where('invited', 'array-contains', FB.user.uid), F.limit(30))); CP.inv = r.docs.map(d => ({ id:d.id, ...d.data() })); }catch(e){ CP.inv = []; }
+reqBadge();
 renderLib(); paintAdds(); return CP.list;
 }
 async function cplGet(id){ await fbInit(); const s = await FB.F.getDoc(cplRef(id)); const i = CP.list.findIndex(x => x.id === id); if(!s.exists()){ if(i >= 0) CP.list.splice(i, 1); return null; } const p = { id, ...s.data() }; if(i >= 0) CP.list[i] = p; else CP.list.unshift(p); return p; }
@@ -3077,7 +3083,7 @@ async function cplSave(id, patch){ await FB.F.setDoc(cplRef(id), { ...patch, at:
 async function cplCreate(name, items, friends){
 const F = FB.F, me = FB.user.uid, ref = F.doc(F.collection(FB.db, 'cpls')), names = { [me]:String(myName() || 'Você').slice(0, 40) };
 friends.forEach(f => { names[f.uid] = String(f.name || 'Amigo').slice(0, 40); });
-const d = { name:String(name).slice(0, 80), owner:me, members:[me, ...friends.map(f => f.uid)].slice(0, 20), names, items:items.slice(0, 1000).map(cplItem), at:Date.now() };
+const d = { name:String(name).slice(0, 80), owner:me, members:[me], invited:friends.map(f => f.uid).slice(0, 20), names, items:items.slice(0, 1000).map(cplItem), at:Date.now() };
 await F.setDoc(ref, d); CP.list.unshift({ id:ref.id, ...d }); renderLib();
 for(const f of friends) inboxSend(f.uid, { type:'cpl', code:ref.id, title:d.name }).catch(() => {});
 return ref.id;
@@ -3099,6 +3105,19 @@ const b = modal(`<h3>${esc(title)}</h3><p class="muted" style="margin-top:0">${e
 $('mcancel').onclick = closeModal; if(extra) $('fpX').onclick = () => { closeModal(); extra.run(); };
 if($('mok')) $('mok').onclick = () => { const ids = [...b.querySelectorAll('.fpk input:checked')].map(x => x.value); if(!ids.length) return toast('Escolha pelo menos uma pessoa'); closeModal(); onPick(list.filter(f => ids.includes(f.uid))); };
 }
+/* aceitar ou recusar o convite de uma playlist em grupo */
+async function cplAnswer(id, yes){
+const me = FB.user.uid;
+try{ const s = await FB.F.getDoc(cplRef(id)); if(!s.exists()) throw new Error('sumiu'); const d = s.data();
+await cplSave(id, { invited:(d.invited || []).filter(u => u !== me), ...(yes ? { members:[...new Set([...d.members, me])].slice(0, 20) } : {}) });
+CP.inv = CP.inv.filter(x => x.id !== id); ntDel('cpl-' + id); reqBadge();
+if(yes){ await cplLoad(true); toast(`Você entrou em “${d.name}” 👥`); open('cpl', id); } else toast('Convite recusado');
+}catch(e){ console.warn('cpl', e); CP.inv = CP.inv.filter(x => x.id !== id); reqBadge(); toast('Esse convite não vale mais'); }
+}
+const reqHTML = () => CP.inv.length ? `<h2>Solicitações · ${CP.inv.length}</h2><div class="frl">${CP.inv.map(p => `<div class="frc rqc">${cov(p, '')}<span class="ft"><b>${esc(p.name)}</b><span>${esc(p.names?.[p.owner] || 'Alguém')} convidou você para a playlist em grupo · ${p.items?.length || 0} músicas</span></span><button class="jfol on" data-rqn="${esc(p.id)}">Recusar</button><button class="jfol" data-rqy="${esc(p.id)}">Aceitar</button></div>`).join('')}</div>` : '';
+function bindReq(root){ root.querySelectorAll('[data-rqy]').forEach(b => b.onclick = () => { b.disabled = true; cplAnswer(b.dataset.rqy, true); }); root.querySelectorAll('[data-rqn]').forEach(b => b.onclick = () => { b.disabled = true; cplAnswer(b.dataset.rqn, false).then(() => { if(S.view === 'friends') viewFriends(); }); }); }
+/* número de solicitações no item "Amigos" do menu e na barra de amigos */
+function reqBadge(){ const n = CP.inv.length; document.querySelectorAll('.rqdot').forEach(x => x.remove()); if(!n) return; const h = document.querySelector('#friends .fhead b'); if(h) h.insertAdjacentHTML('beforeend', `<button class="rqdot" title="Solicitações">${n}</button>`); document.querySelectorAll('.rqdot').forEach(x => x.onclick = e => { e.stopPropagation(); go('friends'); }); }
 function jamInvite(){
 friendPick('Chamar para a jam', 'Quem você escolher recebe um aviso no sino do Onda e entra com um toque.', Object.keys(J.d?.members || {}), 'Chamar', async fs => {
 let ok = 0; for(const f of fs){ try{ await inboxSend(f.uid, { type:'jam', code:J.code, title:'' }); ok++; }catch(e){ console.warn('convite', e); } }
@@ -3109,14 +3128,14 @@ function cplInvite(p){
 if(p.items !== undefined && p.owner === undefined){
 /* playlist só sua: vira playlist em grupo */
 return friendPick('Fazer em grupo', 'A playlist vira uma playlist em grupo: vocês poderão adicionar e tirar músicas juntos.', [], 'Criar em grupo', async fs => {
-try{ const id = await cplCreate(p.name, p.items, fs); savePls(pls().filter(y => y.id !== p.id)); toast('Playlist em grupo criada 👥'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar a playlist em grupo agora'); }
+try{ const id = await cplCreate(p.name, p.items, fs); savePls(pls().filter(y => y.id !== p.id)); toast('Playlist em grupo criada 👥 Os convites foram enviados'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar a playlist em grupo agora'); }
 });
 }
-friendPick('Convidar para a playlist', 'Quem entrar pode adicionar e tirar músicas e convidar outros amigos.', p.members || [], 'Convidar', async fs => {
+friendPick('Convidar para a playlist', 'A pessoa recebe um pedido e só entra se aceitar. Quem entrar pode adicionar e tirar músicas.', [...(p.members || []), ...(p.invited || [])], 'Enviar convite', async fs => {
 try{ const cur = await cplGet(p.id); if(!cur) return; const names = { ...(cur.names || {}) }; fs.forEach(f => { names[f.uid] = String(f.name || 'Amigo').slice(0, 40); });
-await cplSave(p.id, { members:[...new Set([...cur.members, ...fs.map(f => f.uid)])].slice(0, 20), names });
+await cplSave(p.id, { invited:[...new Set([...(cur.invited || []), ...fs.map(f => f.uid)])].filter(u => !cur.members.includes(u)).slice(0, 20), names });
 for(const f of fs) inboxSend(f.uid, { type:'cpl', code:p.id, title:cur.name }).catch(() => {});
-toast(fs.length === 1 ? fs[0].name + ' entrou na playlist 👥' : fs.length + ' pessoas entraram na playlist 👥'); open('cpl', p.id); }
+toast(fs.length === 1 ? 'Convite enviado para ' + fs[0].name + ' 👥' : 'Convite enviado para ' + fs.length + ' pessoas 👥'); open('cpl', p.id); }
 catch(e){ console.warn('cpl', e); toast('Não consegui convidar agora'); }
 });
 }
@@ -3124,7 +3143,7 @@ function createPl(){
 const b = modal(`<h3>Nova playlist</h3><button class="opt" data-k="solo"><span class="ph cover">${NOTE}</span><b>Só minha</b><span></span></button><button class="opt" data-k="grp"><span class="ph cover">👥</span><b>Em grupo com amigos</b><span></span></button><p class="muted">Na playlist em grupo, todo mundo que você convidar pode adicionar e tirar músicas.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelector('[data-k=solo]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); });
-b.querySelector('[data-k=grp]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para criar playlist em grupo'); askName('Nome da playlist em grupo', 'Playlist da galera', n => friendPick('Com quem?', 'Escolha quem vai montar a playlist com você.', [], 'Criar', async fs => { try{ const id = await cplCreate(n, [], fs); toast('Playlist em grupo criada 👥'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar agora'); } })); };
+b.querySelector('[data-k=grp]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para criar playlist em grupo'); askName('Nome da playlist em grupo', 'Playlist da galera', n => friendPick('Com quem?', 'Escolha quem vai montar a playlist com você.', [], 'Criar', async fs => { try{ const id = await cplCreate(n, [], fs); toast('Playlist em grupo criada 👥 Os convites foram enviados'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar agora'); } })); };
 }
 /* ========== 37. Jam: ouvir junto com amigos ========== */
 const J = { pf:new Map(), code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
