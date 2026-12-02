@@ -713,15 +713,24 @@ location.href = 'https://accounts.spotify.com/authorize?' + p;
 async function tokenRequest(body){
 const r = await fetch('https://accounts.spotify.com/api/token', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams(body) });
 const j = await r.json();
-if(!r.ok) throw new Error(j.error_description || j.error || 'Falha no login');
+if(!r.ok){ const e = new Error(j.error_description || j.error || 'Falha no login'); e.code = j.error; throw e; }
 store.set('access', j.access_token);
 if(j.refresh_token) store.set('refresh', j.refresh_token);
 store.set('exp', String(Date.now() + (j.expires_in - 60) * 1000));
 return j.access_token;
 }
-async function refresh(){
-const rt = store.get('refresh'); if(!rt) throw new Error('sem refresh');
+/* renova o token uma vez só, mesmo com várias chamadas ou abas ao mesmo tempo (o Spotify troca o refresh token a cada renovação; duas renovações juntas derrubavam a sessão) */
+let refreshP = null;
+function refresh(){
+if(refreshP) return refreshP;
+const old = store.get('access');
+const run = async () => {
+if(store.get('access') && store.get('access') !== old && Date.now() < Number(store.get('exp') || 0)) return store.get('access');
+const rt = store.get('refresh'); if(!rt){ const e = new Error('sem refresh'); e.code = 'invalid_grant'; throw e; }
 return tokenRequest({ grant_type:'refresh_token', refresh_token: rt, client_id: store.get('cid') });
+};
+refreshP = (navigator.locks ? navigator.locks.request('onda-sp-refresh', run) : run()).finally(() => { refreshP = null; });
+return refreshP;
 }
 async function token(){
 if(Date.now() > Number(store.get('exp')||0)) return refresh();
@@ -3548,7 +3557,14 @@ async function start(ytOnly){
 try{
 if(ytOnly){ S.ytOnly = true; S.searchType = 'ytmusic'; } else if(store.get('player') === 'yt') S.searchType = 'ytmusic';
 else { store.set('ytonly', null); S.me = await api('/me'); }
-}catch(e){ return showGate('Sessão expirada. Entre de novo.'); }
+}catch(e){
+/* o Spotify falhou: não tira a pessoa do Onda, segue pelo YouTube e oferece reconectar */
+const dead = e.code === 'invalid_grant' || /revoked|invalid/i.test(e.message || '');
+if(dead){ store.set('access', null); store.set('refresh', null); store.set('exp', null); store.set('ytonly', '1'); }
+await start(true);
+setTimeout(() => dead ? ask('A conexão com o Spotify caiu', 'Você continua na sua conta do Onda, ouvindo pelo YouTube. Quer conectar o Spotify de novo?', 'Reconectar').then(ok => ok && login()) : toast('O Spotify não respondeu agora. Por enquanto tocando pelo YouTube.'), 800);
+return;
+}
 /* start() só liga os botões e timers uma vez (evita cliques e timers em dobro se for chamado de novo) */
 if(S.booted){ $('gate').classList.add('hide'); $('app').classList.remove('hide'); return; } S.booted = true;
 $('gate').classList.add('hide'); $('app').classList.remove('hide');
