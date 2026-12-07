@@ -775,7 +775,7 @@ body: opt.body ? JSON.stringify(opt.body) : undefined
 if(r.status === 401 && retry){ await refresh(); return api(path, opt, false); }
 if(r.status === 204 || r.status === 202) return null;
 const txt = await r.text();
-const j = txt ? JSON.parse(txt) : null;
+let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch{ j = null; } /* alguns comandos do player respondem texto em vez de JSON */
 if(!r.ok){
 const msg = j?.error?.message || ('Erro ' + r.status);
 if(r.status === 403 && /premium/i.test(msg)) throw new Error('Essa função exige Spotify Premium.');
@@ -840,7 +840,14 @@ const best = res.slice(0, 10).map(c => [score(c), c]).sort((a, b) => b[0] - a[0]
 it.id = best.id; m[it.sp] = best.id; const keys = Object.keys(m); if(keys.length > 3000) delete m[keys[0]]; store.set('sp2yt', JSON.stringify(m)); qcPut('sp|' + it.sp, [{ id:best.id }]);
 return it;
 }
-const ctl = async (path, method='POST') => { if(S.ytOnly) return toast('Escolha um vídeo do YouTube para tocar'); try{ await api('/me/player/' + path, { method }); setTimeout(poll, 350); }catch(e){ toast(e.message); } };
+const ctl = async (path, method='POST') => {
+if(S.ytOnly) return toast('Escolha um vídeo do YouTube para tocar');
+/* tocando neste navegador (player do Spotify dentro do Onda): usa o próprio player, que responde na hora */
+if(S.player && S.deviceId && S.deviceId === S.sdkDevice && (path === 'next' || path === 'previous')){ try{ await (path === 'next' ? S.player.nextTrack() : S.player.previousTrack()); setTimeout(poll, 600); return; }catch{} }
+const dv = S.deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + encodeURIComponent(S.deviceId) : '';
+try{ await api('/me/player/' + path + dv, { method }); setTimeout(poll, 400); setTimeout(poll, 1500); }
+catch(e){ if(dv){ try{ await api('/me/player/' + path, { method }); setTimeout(poll, 400); return; }catch(e2){ e = e2; } } toast('O Spotify não aceitou o comando: ' + e.message); poll(); }
+};
 /* ========== 07. Barra do player ========== */
 let base = 0, baseAt = 0;
 async function poll(){
@@ -3887,12 +3894,12 @@ $('prev').addEventListener('click', () => jamOn() ? jamSkip(-1) : yt() ? ytPrev(
 $('shuf').addEventListener('click', () => {
 if(jamOn()) return toast('Na jam a fila é a mesma para todos');
 if(yt()){ S.ytShuffle = !S.ytShuffle; toast(S.ytShuffle ? 'Aleatório ligado' : 'Aleatório desligado'); renderBar(); return; }
-ctl('shuffle?state=' + !S.pb?.shuffle_state, 'PUT');
+const ns = !S.pb?.shuffle_state; if(S.pb) S.pb.shuffle_state = ns; renderBar(); toast(ns ? 'Aleatório ligado' : 'Aleatório desligado'); ctl('shuffle?state=' + ns, 'PUT');
 });
 $('rep').addEventListener('click', () => {
 if(jamOn()) return toast('Na jam a fila é a mesma para todos');
 if(yt()){ S.ytRepeat = { off:'all', all:'one', one:'off' }[S.ytRepeat]; toast({ off:'Repetir desligado', all:'Repetindo a fila', one:'Repetindo esta música' }[S.ytRepeat]); renderBar(); return; }
-const nx = { off:'context', context:'track', track:'off' }[S.pb?.repeat_state || 'off']; ctl('repeat?state=' + nx, 'PUT');
+const nx = { off:'context', context:'track', track:'off' }[S.pb?.repeat_state || 'off']; if(S.pb) S.pb.repeat_state = nx; renderBar(); toast({ off:'Repetir desligado', context:'Repetindo a playlist', track:'Repetindo esta música' }[nx]); ctl('repeat?state=' + nx, 'PUT');
 });
 $('seek').addEventListener('pointerdown', () => { S.seeking = true; });
 $('seek').addEventListener('pointerup', () => { S.seeking = false; });
