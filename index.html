@@ -329,7 +329,7 @@ body.fson{overflow:hidden}
 #fsm #fsVol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff}
 #fsm #fsVol::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
 #fsm .fsmenu hr{border:0;border-top:1px solid #ffffff1a;margin:4px 6px}
-#fsm .fsmenu .fsauto{display:grid;width:10px;place-items:center}#fsm .fsmenu .fsauto .ico{width:16px;height:16px}
+#fsm .fsmenu .fsautob{justify-content:center}#fsm .fsmenu .fsautob .ck{margin-left:4px}#fsm .fsmenu .fsauto{display:grid;place-items:center}#fsm .fsmenu .fsauto .ico{width:16px;height:16px}
 @media(max-width:1100px){#fsm #fsVol{width:60px}}
 #fsm.idle{cursor:none}
 #fsm.noly .fsly{display:none}
@@ -2176,7 +2176,7 @@ $('fsVolB').onclick = () => { const v = Number($('vol').value); if(v > 0){ S.las
 $('fsVol').addEventListener('wheel', e => { e.preventDefault(); setVol(Math.max(0, Math.min(100, Number($('vol').value) + (e.deltaY < 0 ? 5 : -5)))); vol(); }, { passive:false });
 $('fsApp').onclick = e => { e.stopPropagation(); let mm = $('fsMenu'); if(mm){ mm.remove(); return; }
 const auto = playerPref() === 'auto', cur = auto ? 'auto' : S.src === 'youtube' ? 'yt' : 'sp';
-m.insertAdjacentHTML('beforeend', `<div class="fsmenu" id="fsMenu"><small>Ouvir por</small>${[['yt','YouTube',''],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['ytm','YouTube Music','Em breve'],['am','Apple Music','Em breve'],['amz','Amazon Music','Em breve'],['sc','SoundCloud','Em breve']].map(([v, l, dis]) => `<button data-app="${v}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}><i class="ap-${v}"></i>${l}${v === cur ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : dis ? `<em>${esc(dis)}</em>` : ''}</button>`).join('')}<hr><button data-app="auto"><span class="fsauto">${I_STAR}</span>Automático${cur === 'auto' ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : '<em>o Onda escolhe</em>'}</button></div>`);
+m.insertAdjacentHTML('beforeend', `<div class="fsmenu" id="fsMenu"><small>Ouvir por</small>${[['yt','YouTube',''],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['ytm','YouTube Music','Em breve'],['am','Apple Music','Em breve'],['amz','Amazon Music','Em breve'],['sc','SoundCloud','Em breve']].map(([v, l, dis]) => `<button data-app="${v}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}><i class="ap-${v}"></i>${l}${v === cur ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : dis ? `<em>${esc(dis)}</em>` : ''}</button>`).join('')}<hr><button data-app="auto" class="fsautob"><span class="fsauto">${I_STAR}</span>Automático${cur === 'auto' ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : ''}</button></div>`);
 mm = $('fsMenu'); const r = $('fsApp').getBoundingClientRect(); mm.style.left = Math.min(innerWidth - 290, r.left + r.width / 2 - 140) + 'px'; mm.style.bottom = (innerHeight - r.top + 10) + 'px';
 mm.querySelectorAll('[data-app]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mm.remove(); if(b.dataset.app !== cur) setPlayerPref(b.dataset.app, b.dataset.app !== 'auto'); setTimeout(appBtn, 300); setTimeout(appBtn, 1500); });
 };
