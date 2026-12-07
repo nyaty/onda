@@ -150,7 +150,7 @@ h2{font-size:21px;margin:28px 0 12px}
 .ic:hover{color:var(--ink)}.ic.on{color:var(--acc)}
 .ic svg{width:22px;height:22px}
 .acts .ic svg{width:28px;height:28px}
-.empty{color:var(--mute);padding:24px 0}
+.empty{color:var(--mute);padding:24px 0}.empty.sm{padding:8px 4px;font-size:13px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{padding:8px 14px;border-radius:999px;background:var(--panel);font-size:14px;min-height:38px}
 .chip.on{background:var(--ink);color:var(--base)}
@@ -1343,11 +1343,30 @@ if($('nowq')) bindYtRows($('nowq'), nxt, i => { S.ytI = b + i; ytLoad(S.ytQueue[
 const it = S.pb.item, art = (it.album?.images || it.images || [])[0];
 key = 's:' + it.id;
 app.classList.remove('idle','vidon'); app.classList.add('nowon'); n.classList.remove('vid');
-if(n.dataset.k !== key){ n.innerHTML = `${art ? `<img class="nowart" src="${esc(art.url)}" alt="">` : ''}<h3>${esc(it.name)}</h3><div class="sub">${esc(artists(it.artists) || it.show?.name)}</div><div id="nowRate"></div>`; rateBox($('nowRate')); }
+if(n.dataset.k !== key){ n.innerHTML = `${art ? `<img class="nowart" src="${esc(art.url)}" alt="">` : ''}<h3>${esc(it.name)}</h3><div class="sub">${esc(artists(it.artists) || it.show?.name)}</div>${it.type === 'track' ? `<div class="nowact"><button class="heart" data-like="${esc(it.id)}" aria-label="Curtir" title="Curtir">${heart(S.liked?.has(it.id))}</button><button class="heart" data-spadd="${esc(it.id)}" aria-label="Salvar em playlist" title="Salvar em playlist">${PLUS}</button><button class="heart" id="spQBtn" aria-label="Fila" title="Ver a fila">${I_QUE}</button></div>` : ''}<div id="nowRate"></div><h4 id="spQH">A seguir</h4><div class="nowq" id="spq"><div class="empty sm">Carregando a fila…</div></div>`; rateBox($('nowRate'));
+if(it.type === 'track'){ S.spIndex = S.spIndex || new Map(); S.spIndex.set(it.id, it); checkLiked([it.id]); }
+if($('spQBtn')) $('spQBtn').onclick = () => { spQueue(true); $('spQH').scrollIntoView({ behavior:'smooth', block:'start' }); };
+spQueue(); }
 } else { app.classList.remove('nowon','vidon'); app.classList.add('idle'); n.innerHTML = ''; }
 n.dataset.k = key;
 if(!n.contains(RSZR)) n.appendChild(RSZR);
 setBelow(); lyCheck(); themeFor(curTrack()?.thumb || ''); paintNowCard(); nowJamPaint(); nowJamPanel(); clearTimeout(PF.pt); PF.pt = setTimeout(pushNow, 4000);
+}
+/* fila do Spotify (as próximas 20) embaixo da música, como no painel do Spotify */
+async function spQueue(force){
+const box = $('spq'); if(!box) return; const cur = S.pb?.item?.id;
+if(!force && spQueue.k === cur && spQueue.at > Date.now() - 20000 && spQueue.q){ paint(spQueue.q); return; }
+let r; try{ r = await api('/me/player/queue'); }catch(e){ if($('spq')) $('spq').innerHTML = '<div class="empty sm">Não deu para ver a fila do Spotify agora.</div>'; return; }
+const q = (r?.queue || []).filter(t => t && t.type === 'track').slice(0, 20);
+Object.assign(spQueue, { k:cur, at:Date.now(), q }); paint(q);
+function paint(q){
+const box = $('spq'); if(!box) return;
+if(!q.length){ box.innerHTML = '<div class="empty sm">Nada na fila. Quando a música acabar, o Spotify escolhe a próxima.</div>'; return; }
+box.innerHTML = trackRows(q);
+/* tocar uma da fila: pula até ela (o Spotify não deixa escolher direto da fila) */
+box.querySelectorAll('.row[data-i]').forEach(rw => rw.onclick = async e => { if(e.target.closest('button')) return; const i = Number(rw.dataset.i); toast('Pulando para “' + q[i].name + '”…'); for(let k = 0; k <= i; k++){ try{ await api('/me/player/next', { method:'POST' }); }catch{ break; } } spQueue.at = 0; setTimeout(() => poll?.(), 600); });
+checkLiked(q.map(t => t.id));
+}
 }
 /* o clipe acompanha a rolagem do painel da direita (ele fica por cima, fixo na tela) */
 $('now').addEventListener('scroll', () => { const n = $('now'); document.documentElement.style.setProperty('--nsc', (n.classList.contains('vid') ? n.scrollTop : 0) + 'px'); }, { passive:true });
