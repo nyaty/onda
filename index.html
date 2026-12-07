@@ -104,7 +104,7 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .nowact{display:flex;gap:2px;margin:8px 0 6px}
 .now h4{font-size:15px;margin:8px 4px 4px}
 /* o painel inteiro rola quando não cabe (com a jam em cima, a nota e a fila passavam por baixo da barra) */
-.now{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}.now>*{flex-shrink:0}.app.nowon .yt:not(.big):not(.reel){translate:0 calc(-1 * var(--nsc, 0px));clip-path:inset(var(--nsc, 0px) 0 0 0 round 8px)}.nowq{flex:1 0 auto;min-height:0}
+.now{overflow-y:auto;overflow-x:hidden}.now>*{flex-shrink:0}.app.nowon .yt:not(.big):not(.reel){translate:0 calc(-1 * var(--nsc, 0px));clip-path:inset(var(--nsc, 0px) 0 0 0 round 8px)}.nowq{flex:1 0 auto;min-height:0}
 .nowq .row{grid-template-columns:44px minmax(0,1fr) auto;padding:6px 4px}.nowq .row .n,.nowq .row .d{display:none}
 .bar{grid-column:1/-1;grid-row:3;padding:6px 8px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;align-items:center;gap:16px}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
@@ -265,6 +265,7 @@ body.resizing{cursor:col-resize;user-select:none}body.resizing iframe{pointer-ev
 .plth{display:grid;grid-template-columns:28px 44px minmax(0,1fr) 130px auto 52px;gap:12px;margin-bottom:6px;border-bottom:1px solid var(--line);color:var(--mute);font-size:13px;position:sticky;top:40px;z-index:5;background:var(--bg);margin-left:calc(-1 * clamp(16px,2.5vw,32px));margin-right:calc(-1 * clamp(16px,2.5vw,32px));padding:10px calc(10px + clamp(16px,2.5vw,32px)) 8px}.plth span:last-child{text-align:right}.row.wad{grid-template-columns:28px 44px minmax(0,1fr) 130px auto 52px}.plth.wby,.row.wad.wby{grid-template-columns:28px 44px minmax(0,1fr) 120px 130px auto 52px}.row .ad{overflow:hidden;text-overflow:ellipsis}.row .ad{color:var(--mute);font-size:13px;white-space:nowrap}
 @media(max-width:760px){.plstick{margin-top:-6px;top:-6px}.plstick>div{left:-16px;right:-16px;padding:0 16px;height:56px;border-radius:0}.plstick b{font-size:18px}.hero.plh{margin-top:6px}.acts .chip{white-space:nowrap}.plth{display:none}.row.wad,.row.wad.wby{grid-template-columns:44px minmax(0,1fr) auto}.row.wad .ad{display:none}.plfind:focus-within input,.plfind.on input{width:110px}.pladd .row{grid-template-columns:44px minmax(0,1fr) auto}}
 .rqc img,.rqc .ph{width:48px;height:48px;border-radius:6px;flex:none;object-fit:cover}.rqc{display:flex;align-items:center;gap:12px;padding:8px 12px}.rqc .ft{flex:1;min-width:0;display:flex;flex-direction:column}.rqc .ft span{white-space:normal;color:var(--mute);font-size:13px}.rqc .jfol{flex:none}.rqdot{margin-left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#111;font:700 11px/20px Outfit,sans-serif;vertical-align:1px}.rqn{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#111;font-size:12px;font-weight:700;text-align:center;margin-left:6px}.cplp.pend{opacity:.6;border:1px dashed var(--line);background:none}
+.ico{width:1.05em;height:1.05em;vertical-align:-.17em;flex:none}.li .lt span .ico{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.chip .ico{width:15px;height:15px;margin-right:6px;vertical-align:-3px}.grpt .ico{width:13px;height:13px;vertical-align:-2px}.nrshow{display:inline-flex;align-items:center;gap:6px}.nrshow .ico{width:14px;height:14px}.ntico{display:grid;place-items:center}.ntico .ico{width:20px;height:20px}.ph.cover>.ico{width:22px;height:22px}#ntPerm .ico{margin-right:4px}.ctxm .ci .ico{width:16px;height:16px;vertical-align:middle}
 .ctxm{position:fixed;z-index:200;min-width:220px;max-width:300px;padding:6px;border-radius:10px;background:#282828;box-shadow:0 12px 32px #000a,0 0 0 1px #ffffff12;animation:ctxin .1s ease-out}.ctxm button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:6px;text-align:left;font-size:14px;color:var(--ink)}.ctxm button:hover,.ctxm button:focus{background:#ffffff1a;outline:none}.ctxm button.dg{color:#ff8a8a}.ctxm .ci{width:18px;text-align:center;color:var(--mute);flex:none}.ctxm hr{border:0;border-top:1px solid #ffffff1a;margin:4px 6px}.ctxt{padding:8px 12px 6px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@keyframes ctxin{from{opacity:0;transform:scale(.97)}}
 .njp{margin:0 0 6px}.njt{margin:0 0 10px;font-size:22px}.njrow1{display:flex;align-items:center;gap:8px;margin-bottom:12px}.njavs{display:inline-flex;margin-right:2px}.njavs .jav{width:32px;height:32px;font-size:13px;box-shadow:0 0 0 2px var(--bg)}.njavs .jav+.jav{margin-left:-8px}.njavs .jav.more{font-size:11px}.njbt{padding:7px 16px;border-radius:999px;border:1px solid #ffffff55;font-weight:700;font-size:14px}.njbt:hover{border-color:var(--ink)}.njcard{position:relative;background:var(--panel2);border-radius:12px;padding:14px 14px 0;margin-bottom:12px;overflow:hidden}.njcard b{display:block;font-size:14px;padding-right:30px}.njcard p{margin:4px 0 12px;color:var(--mute);font-size:13px;padding-right:20px}.njqr{display:flex;align-items:center;justify-content:space-around;gap:12px;padding:14px 0;margin:0 -14px;border-top:1px solid var(--line);padding-left:14px;padding-right:14px}.njqr img{width:120px;height:120px;border-radius:8px;background:#fff}.njcp{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px}.njcp svg{width:18px;height:18px}.njsw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);margin:4px 0 12px;cursor:pointer}.njsw input{display:none}.njsw i{width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none;transition:background .2s}.njsw i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}.njsw input:checked+i{background:var(--acc)}.njsw input:checked+i::after{transform:translateX(18px)}.njnote{font-size:13px;color:var(--mute);margin:0 0 12px}.njnow{margin:6px 0 0;font-size:15px}
 .njam{position:relative;background:var(--panel2);border-radius:12px;padding:16px 44px 16px 16px;margin:14px 0}.njam p{margin:0 0 12px;color:var(--ink);font-size:14px;line-height:1.45}.njx{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;color:var(--mute);border-radius:50%}.njx:hover{color:var(--ink);background:#ffffff14}.njx svg{width:18px;height:18px}.njb{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--acc);color:#111;font-weight:700;font-size:14px}.njb svg{width:18px;height:18px}.njb:hover{transform:scale(1.03)}
@@ -688,6 +689,28 @@ const fmt = ms => { const s = Math.floor((ms||0)/1000), h = Math.floor(s/3600), 
 const fmtLong = ms => { const m = Math.round((ms||0)/60000), h = Math.floor(m/60); return h ? `${h} h ${m%60} min` : `${m} min`; };
 const img = (images, cls='') => { const u = images && images.length ? (images[images.length>1?1:0] || images[0]).url : ''; return u ? `<img src="${esc(u)}" alt="" loading="lazy" class="${cls}">` : `<span class="ph ${cls}"></span>`; };
 const artists = a => (a||[]).map(x => x.name).join(', ');
+/* ícones (no lugar de emojis) */
+const I_GRP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 13.6c2.6.2 4.5 2.1 4.5 4.9"/></svg>';
+const I_HP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="14" width="4.5" height="6" rx="1.5"/><rect x="17" y="14" width="4.5" height="6" rx="1.5"/></svg>';
+const I_BELL = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+const I_WARN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>';
+const I_KEY = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg>';
+const I_HI = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.5-1.6L7 14"/></svg>';
+const I_LINK = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+const I_IMG = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>';
+const I_USR = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+const I_PLAY = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg>';
+const I_NEXT = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h10M4 18h6"/><path d="m16 15 4 3-4 3z" fill="currentColor"/></svg>';
+const I_QUE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
+const I_ADD = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+const I_LIKE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z" fill="currentColor"/></svg>';
+const I_UNLIKE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>';
+const I_RM = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const I_CLIP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const I_OPEN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const I_ED = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const I_OUT = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>';
+const I_STAR = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 const NOTE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>';
 const PLAYI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSEI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
@@ -944,11 +967,11 @@ function ntOpen(){
 const m = $('ntMenu'); $('avMenu').classList.add('hide');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); $('ntBtn').classList.remove('on'); return; }
 const l = NT.list();
-m.innerHTML = '<b>Notificações</b>' + (l.length ? l.map(x => `<button class="nti ${x.read ? '' : 'new'}" data-nt="${esc(x.id)}"><span>${esc(x.ico)}</span><span><strong>${esc(x.title)}</strong>${x.body ? `<small>${esc(x.body)}</small>` : ''}<em>${ago(x.at)}</em></span></button>`).join('') + '<button class="ntclr" id="ntClr">Limpar notificações</button>' : '<p class="ntempty">Nada por aqui ainda. Avisos do Onda, novos seguidores e medalhas aparecem aqui.</p>');
+m.innerHTML = '<b>Notificações</b>' + (l.length ? l.map(x => `<button class="nti ${x.read ? '' : 'new'}" data-nt="${esc(x.id)}"><span class="ntico">${({ '🎧':I_HP, '👥':I_GRP, '⚠️':I_WARN, '🔑':I_KEY, '👋':I_HI })[x.ico] || I_BELL}</span><span><strong>${esc(x.title)}</strong>${x.body ? `<small>${esc(x.body)}</small>` : ''}<em>${ago(x.at)}</em></span></button>`).join('') + '<button class="ntclr" id="ntClr">Limpar notificações</button>' : '<p class="ntempty">Nada por aqui ainda. Avisos do Onda, novos seguidores e medalhas aparecem aqui.</p>');
 m.classList.remove('hide'); $('ntBtn').classList.add('on');
 NT.save(l.map(x => ({ ...x, read:true })));
 m.querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { const x = l.find(y => y.id === b.dataset.nt); m.classList.add('hide'); $('ntBtn').classList.remove('on'); ntAct(x?.act || ''); });
-if(window.Notification && Notification.permission === 'default' && signedIn()){ m.insertAdjacentHTML('beforeend', '<button class="ntclr" id="ntPerm">🔔 Avisar fora do Onda (convites de Jam)</button>'); $('ntPerm').onclick = () => Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Pronto! Você vai ver os convites mesmo com o Onda em outra aba' : 'Tudo bem, os avisos ficam só aqui no sino'); m.classList.add('hide'); $('ntBtn').classList.remove('on'); }); }
+if(window.Notification && Notification.permission === 'default' && signedIn()){ m.insertAdjacentHTML('beforeend', '<button class="ntclr" id="ntPerm">'+I_BELL+' Avisar fora do Onda (convites de Jam)</button>'); $('ntPerm').onclick = () => Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Pronto! Você vai ver os convites mesmo com o Onda em outra aba' : 'Tudo bem, os avisos ficam só aqui no sino'); m.classList.add('hide'); $('ntBtn').classList.remove('on'); }); }
 if($('ntClr')) $('ntClr').onclick = () => { NT.save([]); m.classList.add('hide'); $('ntBtn').classList.remove('on'); };
 }
 function ntAct(a){
@@ -1058,7 +1081,7 @@ $('mok').onclick = ok; i.onkeydown = e => { if(e.key === 'Enter') ok(); }; $('mc
 function addMenu(vid){
 const it = S.ytIndex.get(vid); if(!it) return;
 const l = pls();
-const b = modal(`<h3>Salvar na playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-pl="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)}</b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}${cpls().map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-cp="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)} <small class="muted">👥 em grupo</small></b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>Salvar na playlist</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist</b><span></span></button>${l.map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-pl="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)}</b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}${cpls().map(p => { const has = p.items.some(x => x.id === vid); return `<button class="opt" data-cp="${esc(p.id)}" data-has="${has ? 1 : ''}">${cov(p)}<b>${esc(p.name)} <small class="muted grpt">${I_GRP} em grupo</small></b><span class="pk ${has ? 'on' : ''}">${has ? CHK : PLUS}</span></button>`; }).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { x.dataset.has ? rmFromPl(x.dataset.pl, vid) : addToPl(x.dataset.pl, it); closeModal(); });
 b.querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { x.dataset.has ? cplRm(x.dataset.cp, vid) : cplAdd(x.dataset.cp, it); closeModal(); });
@@ -1069,7 +1092,7 @@ function spAddMenu(tid){
 const t = S.spIndex?.get(tid); if(!t) return;
 const l = pls(), g = cpls(), sp = S.ytOnly ? [] : S.spPls.filter(p => p && (p.owner?.id === S.me?.id || p.collaborative));
 const row = (attr, id, c, n, extra = '') => `<button class="opt" ${attr}="${esc(id)}">${c}<b>${esc(n)}${extra}</b><span class="pk">${PLUS}</span></button>`;
-const b = modal(`<h3>Salvar “${esc(t.name)}”</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist do Onda</b><span></span></button>${l.map(p => row('data-pl', p.id, cov(p), p.name)).join('')}${g.map(p => row('data-cp', p.id, cov(p), p.name, ' <small class="muted">👥 em grupo</small>')).join('')}${sp.length ? '<p class="muted" style="margin:12px 0 4px">Suas playlists do Spotify</p>' + sp.map(p => row('data-spl', p.id, img(p.images), p.name)).join('') : ''}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>Salvar “${esc(t.name)}”</h3><button class="opt" data-new="1"><span class="ph cover">${PLUS}</span><b>Nova playlist do Onda</b><span></span></button>${l.map(p => row('data-pl', p.id, cov(p), p.name)).join('')}${g.map(p => row('data-cp', p.id, cov(p), p.name, ` <small class="muted grpt">${I_GRP} em grupo</small>`)).join('')}${sp.length ? '<p class="muted" style="margin:12px 0 4px">Suas playlists do Spotify</p>' + sp.map(p => row('data-spl', p.id, img(p.images), p.name)).join('') : ''}<div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 /* nas playlists do Onda a música toca pelo YouTube: acha o vídeo uma vez (fica guardado para todo mundo) */
 const asItem = async () => { const it = spItem(t); if(!it.id){ toast('Procurando a música no YouTube…'); try{ await resolveSp(it); }catch{ toast('Não achei essa música no YouTube'); return null; } } return it; };
@@ -1088,7 +1111,7 @@ bindKeyForm(() => { closeModal(); if(S.view === 'home') viewHome(); });
 function keyForm(){
 return `<div class="keybox"><p>${keyGate() || store.get('ytkey') ? 'Com a sua própria chave, você tem 10.000 unidades de busca por dia só para você (cerca de 100 buscas).' : 'Por enquanto você usa a chave do Onda. Depois de 7 dias ou 50 músicas, vai precisar da sua própria chave para continuar buscando.'} ${signedIn() ? 'A chave fica guardada na sua conta e funciona em todos os seus aparelhos.' : 'Ela fica guardada neste aparelho (entre na sua conta para levar a outros aparelhos).'} Por segurança, a chave nunca é mostrada aqui.</p>
 <p class="keyst">${store.get('ytkey') ? 'Usando a sua chave (termina em …' + esc(store.get('ytkey').slice(-4)) + '). <button class="lnk" id="ytkeyDel" type="button">Voltar à chave padrão</button>' : keyGate() ? 'Você ainda não tem uma chave.' : 'Usando a chave padrão do Onda.'}</p>
-${store.get('ytkey') ? '' : `<div class="kauto"><button class="btn" id="ytkeyAuto" type="button">✨ Criar minha chave automaticamente</button><small>Entre com a sua conta Google e o Onda cria tudo sozinho (cerca de 1 minuto). Se o Google mostrar “O Google não verificou este app”, toque em <b>Avançado</b> → <b>Acessar Onda</b>. A conta precisa ter a verificação em duas etapas ligada. A permissão é usada só para criar a chave e é devolvida em seguida.</small><div class="kprog" id="ytkeyProg"></div></div>`}
+${store.get('ytkey') ? '' : `<div class="kauto"><button class="btn" id="ytkeyAuto" type="button">Criar minha chave automaticamente</button><small>Entre com a sua conta Google e o Onda cria tudo sozinho (cerca de 1 minuto). Se o Google mostrar “O Google não verificou este app”, toque em <b>Avançado</b> → <b>Acessar Onda</b>. A conta precisa ter a verificação em duas etapas ligada. A permissão é usada só para criar a chave e é devolvida em seguida.</small><div class="kprog" id="ytkeyProg"></div></div>`}
 <details class="kman"${store.get('ytkey') ? ' open' : ''}><summary>${store.get('ytkey') ? 'Trocar por outra chave' : 'Prefiro fazer na mão'}</summary>
 <div class="keyrow"><input class="field" id="ytkey" type="password" placeholder="Colar nova chave" autocomplete="off" spellcheck="false"><button class="btn" id="ytkeySave" type="button">Salvar</button></div>
 <ol><li>Antes de tudo: o Google Cloud só abre para contas com <b>verificação em duas etapas</b> ligada. Se aparecer “Acesso ao Google Cloud bloqueado”, ative em <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">myaccount.google.com → Verificação em duas etapas</a>, espere alguns minutos e atualize a página.</li>
@@ -1632,12 +1655,12 @@ function libItems(){
 const a = [];
 a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${likedN()} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
 pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} ${p.items.length === 1 ? 'música' : 'músicas'}`, cov:cov(p) }));
-cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, sub:`👥 Em grupo · ${(p.members || []).length} pessoas`, cov:cov(p) }));
+cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, grp:true, sub:`Em grupo · ${(p.members || []).length} pessoas`, cov:cov(p) }));
 S.spPls.filter(p => !spOther(p) || spShowOthers()).forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
 if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return a;
 }
-const LIBF = { mine:{ t:'Criadas por você', k:['pl'] }, grp:{ t:'👥 Em grupo', k:['cpl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
+const LIBF = { mine:{ t:'Criadas por você', k:['pl'] }, grp:{ t:I_GRP + 'Em grupo', k:['cpl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
 function libChips(){
 const has = Object.fromEntries(Object.entries(LIBF).map(([f,d]) => [f, libItems().some(x => d.k.includes(x.k))]));
 if(S.libF && !has[S.libF]) S.libF = '';
@@ -1646,7 +1669,7 @@ if(avail.length < 2 && !S.libF) return '';
 return `<div class="lchips">${S.libF ? `<button class="chip lx" data-lf="" aria-label="Limpar filtro" title="Limpar filtro">${XI}</button><button class="chip on" data-lf="">${LIBF[S.libF].t}</button>` : avail.map(f => `<button class="chip" data-lf="${f}">${LIBF[f].t}</button>`).join('')}</div>`;
 }
 function bindChips(root){ root.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { S.libF = b.dataset.lf; store.set('libf', S.libF || null); renderLib(); }); }
-const libHTML = () => libItems().filter(x => !S.libF || x.pin || LIBF[S.libF].k.includes(x.k)).map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" title="${esc(x.name)}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${esc(x.sub)}</span></span></button>`).join('');
+const libHTML = () => libItems().filter(x => !S.libF || x.pin || LIBF[S.libF].k.includes(x.k)).map(x => `<button class="li ${S.cur === x.k + ':' + (x.id||'') ? 'on' : ''}" title="${esc(x.name)}" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span class="lt"><b>${esc(x.name)}</b><span>${x.pin ? PIN : ''}${x.grp ? I_GRP : ''}${esc(x.sub)}</span></span></button>`).join('');
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
 const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
@@ -1722,7 +1745,7 @@ closeModal(); renderLib(); open(grp ? 'cpl' : 'pl', p.id); };
 $('aMore').onclick = () => {
 if(grp){
 const own = p.owner === me;
-const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="inv"><span class="ph cover">👥</span><b>Convidar amigos</b><span></span></button><button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Nome e detalhes</b><span></span></button><button class="opt danger" data-a="out"><span class="ph cover">${XI}</span><b>${own ? 'Excluir para todos' : 'Sair da playlist'}</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="inv"><span class="ph cover">${I_GRP}</span><b>Convidar amigos</b><span></span></button><button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Nome e detalhes</b><span></span></button><button class="opt danger" data-a="out"><span class="ph cover">${XI}</span><b>${own ? 'Excluir para todos' : 'Sair da playlist'}</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelector('[data-a="inv"]').onclick = () => cplInvite(p);
 b.querySelector('[data-a="ed"]').onclick = () => $('plEdit').click();
@@ -1733,7 +1756,7 @@ $('mok').onclick = async () => { try{ if(own) await FB.F.deleteDoc(cplRef(p.id))
 };
 return;
 }
-const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Nome e detalhes</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">👥</span><b>Fazer em grupo com amigos</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+const b = modal(`<h3>${esc(p.name)}</h3><button class="opt" data-a="cov"><span class="ph cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>Trocar capa</b><span></span></button><button class="opt" data-a="ed"><span class="ph cover">✎</span><b>Nome e detalhes</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">${I_GRP}</span><b>Fazer em grupo com amigos</b><span></span></button><button class="opt danger" data-a="del"><span class="ph cover">${XI}</span><b>Excluir playlist</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelector('[data-a="cov"]').onclick = () => coverModal(p);
 b.querySelector('[data-a="ed"]').onclick = () => $('plEdit').click();
@@ -1759,7 +1782,7 @@ m.style.left = Math.max(8, Math.min(x, W - r.width - 8)) + 'px'; m.style.top = M
 m.querySelectorAll('[data-ci]').forEach(b => b.onclick = e => { e.stopPropagation(); const it = items[Number(b.dataset.ci)]; ctxClose(); try{ it.run(); }catch(err){ console.warn('ctx', err); } });
 m.querySelector('button')?.focus({ preventScroll:true });
 }
-const CI = { play:'▶', next:'⤵', queue:'☰', add:'+', like:'♥', unlike:'♡', rm:'✕', link:'🔗', clip:'⛶', open:'↗', ed:'✎', cov:'🖼', grp:'👥', jam:'🎧', user:'👤', out:'⎋' };
+const CI = { play:I_PLAY, next:I_NEXT, queue:I_QUE, add:I_ADD, like:I_LIKE, unlike:I_UNLIKE, rm:I_RM, link:I_LINK, clip:I_CLIP, open:I_OPEN, ed:I_ED, cov:I_IMG, grp:I_GRP, jam:I_HP, user:I_USR, out:I_OUT };
 /* música: devolve o item (formato do YouTube) a partir da linha clicada */
 function ctxTrack(row){
 const u = row.dataset.uri || '';
@@ -1810,7 +1833,7 @@ return items;
 function ctxFriendItems(el){
 const uid = el.dataset.uid, f = PF.friends.find(y => y.uid === uid);
 return [{ t:'Ver perfil', ico:CI.user, run:() => openUser(uid) },
-jamOn() ? { t:'Chamar para a jam', ico:CI.jam, run:() => inboxSend(uid, { type:'jam', code:J.code, title:'' }).then(() => toast('Convite enviado para ' + (f?.name || 'seu amigo') + ' 🎧'), () => toast('Não consegui enviar o convite agora')) } : { t:'Começar jam e chamar', ico:CI.jam, run:() => jamName(async () => { await jamCreate(true); if(jamOn()) inboxSend(uid, { type:'jam', code:J.code, title:'' }).then(() => toast('Jam criada e convite enviado 🎧'), () => {}); }) },
+jamOn() ? { t:'Chamar para a jam', ico:CI.jam, run:() => inboxSend(uid, { type:'jam', code:J.code, title:'' }).then(() => toast('Convite enviado para ' + (f?.name || 'seu amigo') + ''), () => toast('Não consegui enviar o convite agora')) } : { t:'Começar jam e chamar', ico:CI.jam, run:() => jamName(async () => { await jamCreate(true); if(jamOn()) inboxSend(uid, { type:'jam', code:J.code, title:'' }).then(() => toast('Jam criada e convite enviado'), () => {}); }) },
 f ? '-' : null, f ? { t:'Deixar de seguir', ico:CI.rm, danger:true, run:() => ask('Deixar de seguir ' + (f.name || 'essa pessoa') + '?', '', 'Deixar de seguir', true).then(ok => ok && follow(uid, false)) } : null];
 }
 function ctxOpen(e){
@@ -2644,7 +2667,7 @@ tops[0] ? `<div class="rs c3"><p>Sua música do ano</p>${tops[0].thumb ? `<img c
 tops.length > 1 ? `<div class="rs c4"><p>Seu top ${tops.length}</p><ol class="rlist">${tops.map(t => `<li>${t.thumb ? `<img src="${esc(t.thumb)}" alt="">` : ''}<span><b>${esc(t.title)}</b><small>${esc(t.channel)}</small></span></li>`).join('')}</ol></div>` : '',
 arts[0] ? `<div class="rs c5"><p>Artista do ano</p><h1>${esc(arts[0][0])}</h1><p>${fmtH(arts[0][1])} juntos</p>${arts.length > 1 ? `<ol class="rlist small">${arts.slice(1).map(([a, v]) => `<li><span><b>${esc(a)}</b><small>${fmtH(v)}</small></span></li>`).join('')}</ol>` : ''}</div>` : '',
 `<div class="rs c6"><p>Você é da</p><h1>${part}</h1><p>Seu horário favorito é por volta das ${peak}h.${bestDay ? `<br>Seu dia mais intenso foi ${dBr(bestDay[0])}, com ${fmtH(bestDay[1])}.` : ''}</p></div>`,
-`<div class="rs c1"><h1>Valeu por ouvir com o Onda 🎧</h1><p>Mostra pros amigos:</p><button class="btn" id="rShare">Compartilhar imagem</button></div>`
+`<div class="rs c1"><h1>Valeu por ouvir com o Onda</h1><p>Mostra pros amigos:</p><button class="btn" id="rShare">Compartilhar imagem</button></div>`
 ].filter(Boolean);
 let i = 0;
 const box = document.createElement('div'); box.className = 'retro'; document.body.appendChild(box);
@@ -2826,8 +2849,8 @@ const visRev = x => x && !x.hidden;
 /* bloco de nota do que está tocando (painel e fila) */
 async function rateBox(box){
 const it = curItem(); if(!box || !it) return;
-if(box.id === 'nowRate' && store.get('nratex') === '1'){ box.innerHTML = '<button class="nrshow" id="nrShow">★ Mostrar nota</button>'; $('nrShow').onclick = () => { store.set('nratex', null); rateBox(box); }; return; }
-if(box.id === 'nowRate') setTimeout(() => { const r = box.querySelector('.rbox'); if(!r || r.querySelector('.njx')) return; r.classList.add('rclose'); r.insertAdjacentHTML('afterbegin', `<button class="njx" aria-label="Fechar nota" title="Fechar nota">${XI}</button>`); r.querySelector('.njx').onclick = () => { store.set('nratex', '1'); rateBox(box); toast('Nota escondida. Dá pra mostrar de novo em "★ Mostrar nota"'); }; });
+if(box.id === 'nowRate' && store.get('nratex') === '1'){ box.innerHTML = '<button class="nrshow" id="nrShow">' + I_STAR + 'Mostrar nota</button>'; $('nrShow').onclick = () => { store.set('nratex', null); rateBox(box); }; return; }
+if(box.id === 'nowRate') setTimeout(() => { const r = box.querySelector('.rbox'); if(!r || r.querySelector('.njx')) return; r.classList.add('rclose'); r.insertAdjacentHTML('afterbegin', `<button class="njx" aria-label="Fechar nota" title="Fechar nota">${XI}</button>`); r.querySelector('.njx').onclick = () => { store.set('nratex', '1'); rateBox(box); toast('Nota escondida. Dá pra mostrar de novo em "Mostrar nota"'); }; });
 if(!signedIn()){ box.innerHTML = '<div class="rbox"><span class="ravg">Entre na sua conta para dar nota e escrever resenhas.</span><button class="chip" data-rin="1">Entrar</button></div>'; box.querySelector('[data-rin]').onclick = () => fbSignIn().catch(()=>{}); return; }
 const me = RV.mine[it.id]?.r || 0;
 box.innerHTML = `<div class="rbox rgrid"><small class="rlab">Sua nota</small><span class="rme">${dots(me, 'big')}</span><div class="ravg" id="rAvg">…</div><button class="chip" data-review="1">${RV.mine[it.id]?.text ? 'Editar resenha' : 'Escrever resenha'}</button></div>`;
@@ -3070,7 +3093,7 @@ await follow(uid, on); viewFriends();
 function shareProfile(){
 if(!signedIn()) return toast('Entre na sua conta para ter um perfil');
 const url = REDIRECT + '?u=' + (PF.me?.handle ? '@' + PF.me.handle : FB.user.uid);
-if(navigator.share && isPhone()) navigator.share({ title:'Meu perfil no Onda', text:'Me segue no Onda 🎧', url }).catch(()=>{});
+if(navigator.share && isPhone()) navigator.share({ title:'Meu perfil no Onda', text:'Me segue no Onda', url }).catch(()=>{});
 else navigator.clipboard.writeText(url).then(() => toast('Link do seu perfil copiado. Manda pros amigos!'), () => toast(url));
 }
 async function follow(uid, on){
@@ -3223,11 +3246,11 @@ for(const x of fresh){
 const who = x.name || 'Alguém';
 if(x.type === 'jam' && x.code && x.code !== J.code){
 notify('jam-' + x.code + '-' + x.from, `${who} chamou você para ouvir junto`, 'Toque para entrar na jam', 'jam:' + x.code, '🎧', true);
-sysNote(`${who} chamou você pra Jam 🎧`, 'Toque para entrar e ouvir junto', () => ntAct('jam:' + x.code));
-if($('modal').classList.contains('hide') && !jamOn() && Date.now() - (x.at || 0) < 72e5) ask(`${who} chamou você pra Jam 🎧`, 'Bora ouvir junto? Você entra na sala e escuta a mesma música ao mesmo tempo.', 'Entrar na Jam').then(ok => ok && ntAct('jam:' + x.code));
-else toast(`${who} chamou você para uma jam 🎧 (veja no sino)`);
+sysNote(`${who} chamou você pra Jam`, 'Toque para entrar e ouvir junto', () => ntAct('jam:' + x.code));
+if($('modal').classList.contains('hide') && !jamOn() && Date.now() - (x.at || 0) < 72e5) ask(`${who} chamou você pra Jam`, 'Bora ouvir junto? Você entra na sala e escuta a mesma música ao mesmo tempo.', 'Entrar na Jam').then(ok => ok && ntAct('jam:' + x.code));
+else toast(`${who} chamou você para uma jam (veja no sino)`);
 }
-if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} convidou você para a playlist “${x.title || ''}”`, 'Toque para aceitar ou recusar em Amigos → Solicitações', 'req', '👥', true); sysNote(`${who} te convidou pra uma playlist 👥`, x.title || '', () => ntAct('req')); cplLoad(true); }
+if(x.type === 'cpl' && x.code){ notify('cpl-' + x.code, `${who} convidou você para a playlist “${x.title || ''}”`, 'Toque para aceitar ou recusar em Amigos → Solicitações', 'req', '👥', true); sysNote(`${who} te convidou pra uma playlist`, x.title || '', () => ntAct('req')); cplLoad(true); }
 }
 } finally { inboxPull.busy = false; }
 }
@@ -3256,7 +3279,7 @@ return ref.id;
 }
 async function cplAdd(id, it){
 try{ const p = await cplGet(id); if(!p) return toast('Essa playlist em grupo não existe mais'); if(p.items.some(x => x.id === it.id)) return toast('Já está em ' + p.name);
-p.items = [...p.items, cplItem(it)].slice(0, 1000); await cplSave(id, { items:p.items }); toast('Adicionado a ' + p.name + ' 👥'); renderLib(); paintAdds(); }
+p.items = [...p.items, cplItem(it)].slice(0, 1000); await cplSave(id, { items:p.items }); toast('Adicionado a ' + p.name + ''); renderLib(); paintAdds(); }
 catch(e){ console.warn('cpl', e); toast('Não consegui salvar na playlist em grupo agora'); }
 }
 async function cplRm(id, vid){
@@ -3279,7 +3302,7 @@ const b = modal(`<h3>${esc(title)}</h3><p class="muted" style="margin-top:0">${e
 b.classList.add('fpbox');
 $('mcancel').onclick = closeModal;
 if($('fpCopy')) $('fpCopy').onclick = () => navigator.clipboard.writeText(share).then(() => toast('Link copiado. Manda pros amigos!'), () => toast(share));
-if($('fpShare')) $('fpShare').onclick = () => navigator.share({ title:'Jam no Onda', text:'Vem ouvir comigo no Onda 🎧', url:share }).catch(()=>{});
+if($('fpShare')) $('fpShare').onclick = () => navigator.share({ title:'Jam no Onda', text:'Vem ouvir comigo no Onda', url:share }).catch(()=>{});
 const paint = () => { if(!$('mok')) return; $('mok').disabled = !sel.size; $('mok').textContent = sel.size ? `${btn} (${sel.size})` : btn; };
 b.querySelectorAll('.fpk').forEach(r => r.onclick = () => { const u = r.dataset.fu; sel.has(u) ? sel.delete(u) : sel.add(u); r.classList.toggle('on', sel.has(u)); r.setAttribute('aria-pressed', sel.has(u)); paint(); });
 if($('fpQ')) $('fpQ').oninput = e => { const v = e.target.value.trim().toLowerCase(); b.querySelectorAll('.fpk').forEach(r => r.classList.toggle('hide', !!v && !r.querySelector('b').textContent.toLowerCase().includes(v))); };
@@ -3291,7 +3314,7 @@ const me = FB.user.uid;
 try{ const s = await FB.F.getDoc(cplRef(id)); if(!s.exists()) throw new Error('sumiu'); const d = s.data();
 await cplSave(id, { invited:(d.invited || []).filter(u => u !== me), ...(yes ? { members:[...new Set([...d.members, me])].slice(0, 20) } : {}) });
 CP.inv = CP.inv.filter(x => x.id !== id); ntDel('cpl-' + id); reqBadge();
-if(yes){ await cplLoad(true); toast(`Você entrou em “${d.name}” 👥`); open('cpl', id); } else toast('Convite recusado');
+if(yes){ await cplLoad(true); toast(`Você entrou em “${d.name}”`); open('cpl', id); } else toast('Convite recusado');
 }catch(e){ console.warn('cpl', e); CP.inv = CP.inv.filter(x => x.id !== id); reqBadge(); toast('Esse convite não vale mais'); }
 }
 const reqHTML = () => CP.inv.length ? `<h2>Solicitações · ${CP.inv.length}</h2><div class="frl">${CP.inv.map(p => `<div class="frc rqc">${cov(p, '')}<span class="ft"><b>${esc(p.name)}</b><span>${esc(p.names?.[p.owner] || 'Alguém')} convidou você para a playlist em grupo · ${p.items?.length || 0} músicas</span></span><button class="jfol on" data-rqn="${esc(p.id)}">Recusar</button><button class="jfol" data-rqy="${esc(p.id)}">Aceitar</button></div>`).join('')}</div>` : '';
@@ -3301,29 +3324,29 @@ function reqBadge(){ const n = CP.inv.length; document.querySelectorAll('.rqdot'
 function jamInvite(){
 friendPick('Chamar para a jam', 'Mostre o QR code, mande o link ou chame quem você segue (a pessoa recebe um aviso no sino).', Object.keys(J.d?.members || {}), 'Chamar', async fs => {
 let ok = 0; for(const f of fs){ try{ await inboxSend(f.uid, { type:'jam', code:J.code, title:'' }); ok++; }catch(e){ console.warn('convite', e); } }
-toast(ok ? `Convite enviado para ${ok === 1 ? fs[0].name : ok + ' pessoas'} 🎧` : 'Não consegui enviar o convite agora');
+toast(ok ? `Convite enviado para ${ok === 1 ? fs[0].name : ok + ' pessoas'}` : 'Não consegui enviar o convite agora');
 }, { share:jamLink(J.code) });
 }
 function cplInvite(p){
 if(p.items !== undefined && p.owner === undefined){
 /* playlist só sua: vira playlist em grupo */
 return friendPick('Fazer em grupo', 'A playlist vira uma playlist em grupo: vocês poderão adicionar e tirar músicas juntos.', [], 'Criar em grupo', async fs => {
-try{ const id = await cplCreate(p.name, p.items, fs); savePls(pls().filter(y => y.id !== p.id)); toast('Playlist em grupo criada 👥 Os convites foram enviados'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar a playlist em grupo agora'); }
+try{ const id = await cplCreate(p.name, p.items, fs); savePls(pls().filter(y => y.id !== p.id)); toast('Playlist em grupo criada. Os convites foram enviados'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar a playlist em grupo agora'); }
 });
 }
 friendPick('Convidar para a playlist', 'A pessoa recebe um pedido e só entra se aceitar. Quem entrar pode adicionar e tirar músicas.', [...(p.members || []), ...(p.invited || [])], 'Enviar convite', async fs => {
 try{ const cur = await cplGet(p.id); if(!cur) return; const names = { ...(cur.names || {}) }; fs.forEach(f => { names[f.uid] = String(f.name || 'Amigo').slice(0, 40); });
 await cplSave(p.id, { invited:[...new Set([...(cur.invited || []), ...fs.map(f => f.uid)])].filter(u => !cur.members.includes(u)).slice(0, 20), names });
 for(const f of fs) inboxSend(f.uid, { type:'cpl', code:p.id, title:cur.name }).catch(() => {});
-toast(fs.length === 1 ? 'Convite enviado para ' + fs[0].name + ' 👥' : 'Convite enviado para ' + fs.length + ' pessoas 👥'); open('cpl', p.id); }
+toast(fs.length === 1 ? 'Convite enviado para ' + fs[0].name + '' : 'Convite enviado para ' + fs.length + ' pessoas'); open('cpl', p.id); }
 catch(e){ console.warn('cpl', e); toast('Não consegui convidar agora'); }
 });
 }
 function createPl(){
-const b = modal(`<h3>Nova playlist</h3><button class="opt" data-k="solo"><span class="ph cover">${NOTE}</span><b>Só minha</b><span></span></button><button class="opt" data-k="grp"><span class="ph cover">👥</span><b>Em grupo com amigos</b><span></span></button><p class="muted">Na playlist em grupo, todo mundo que você convidar pode adicionar e tirar músicas.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
+const b = modal(`<h3>Nova playlist</h3><button class="opt" data-k="solo"><span class="ph cover">${NOTE}</span><b>Só minha</b><span></span></button><button class="opt" data-k="grp"><span class="ph cover">${I_GRP}</span><b>Em grupo com amigos</b><span></span></button><p class="muted">Na playlist em grupo, todo mundo que você convidar pode adicionar e tirar músicas.</p><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
 $('mcancel').onclick = closeModal;
 b.querySelector('[data-k=solo]').onclick = () => askName('Nova playlist', 'Minha playlist nº ' + (pls().length + 1), n => { const p = newPl(n); open('pl', p.id); });
-b.querySelector('[data-k=grp]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para criar playlist em grupo'); askName('Nome da playlist em grupo', 'Playlist da galera', n => friendPick('Com quem?', 'Escolha quem vai montar a playlist com você.', [], 'Criar', async fs => { try{ const id = await cplCreate(n, [], fs); toast('Playlist em grupo criada 👥 Os convites foram enviados'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar agora'); } })); };
+b.querySelector('[data-k=grp]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para criar playlist em grupo'); askName('Nome da playlist em grupo', 'Playlist da galera', n => friendPick('Com quem?', 'Escolha quem vai montar a playlist com você.', [], 'Criar', async fs => { try{ const id = await cplCreate(n, [], fs); toast('Playlist em grupo criada. Os convites foram enviados'); open('cpl', id); }catch(e){ console.warn('cpl', e); toast('Não consegui criar agora'); } })); };
 }
 /* ========== 37. Jam: ouvir junto com amigos ========== */
 const J = { pf:new Map(), code:null, d:null, unsub:null, off:0, hb:0, dt:0, FS:null, db:null, loaded:null, lt:0, blocked:false, join:null, peek:null };
@@ -3362,7 +3385,7 @@ await F.setDoc(jRef(code), { host:uid, open:true, created:F.serverTimestamp(), m
 await jamClock(jRef(code));
 if(q.length && S.ytPlaying) await F.updateDoc(jRef(code), { playing:true, pos:ytp.getCurrentTime(), at:jNow(), rev:2 });
 stat('jams');
-jamListen(code); if(stay) toast('Jam criada! Chame a galera pelo painel ao lado 🎧'); else { go('jam'); jamShare(); }
+jamListen(code); if(stay) toast('Jam criada! Chame a galera pelo painel ao lado'); else { go('jam'); jamShare(); }
 }catch(e){ console.warn('jam', e); toast('Não deu pra criar a jam agora'); }
 }
 async function jamPeek(code){
@@ -3574,7 +3597,7 @@ else await jamSpCmd('seek?position_ms=' + Math.max(0, Math.round(jPos(J.d || d) 
 }catch{}finally{ J.spBusy = false; }
 }
 function jamShare(){
-const url = jamLink(J.code), txt = 'Vem ouvir comigo no Onda 🎧';
+const url = jamLink(J.code), txt = 'Vem ouvir comigo no Onda';
 if(navigator.share && isPhone()) navigator.share({ title:'Jam no Onda', text:txt, url }).catch(()=>{});
 else navigator.clipboard.writeText(url).then(() => toast('Link da jam copiado. Manda pros amigos!'), () => toast(url));
 }
