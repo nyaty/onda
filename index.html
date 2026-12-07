@@ -397,6 +397,18 @@ body.fson{overflow:hidden}
 #fsm .fsctl{background:#0009;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 16px 40px #0007,inset 0 1px 0 #ffffff14}
 #fsm .fsctl .fsnow{align-self:center}
 #fsm .fspr i{background:color-mix(in srgb,var(--acc) 70%,#fff)}
+/* acabamento: vidro igual no histórico e no player, escurecimento conforme o fundo, barra na cor do vídeo */
+#fsm{--shade:.45;--fsacc:#fff}
+#fsm .fsrec,#fsm .fsctl{background:rgb(8 8 12 / var(--shade))!important;border:1px solid #ffffff1f!important;box-shadow:0 20px 50px #0006,inset 0 1px 0 #ffffff1a!important}
+#fsm .fsrec b,#fsm .fsrec i,#fsm .fsctl .fsnow{text-shadow:0 1px 3px #0009}
+#fsm[data-bar=video] .fspr i{background:var(--fsacc)}#fsm[data-bar=branco] .fspr i{background:#fff}
+#fsm[data-bar=video] #fsVol{background:linear-gradient(90deg,var(--fsacc) var(--v,50%),#ffffff33 var(--v,50%))}
+#fsm .fspr i,#fsm #fsVol{transition:background .8s}
+/* intervalo instrumental: ondas no lugar da nota */
+#fsm .fswave{display:inline-flex;align-items:center;gap:.11em;height:1.1em;vertical-align:middle}
+#fsm .fswave i{display:block;width:.085em;height:1em;border-radius:1em;background:currentColor;transform:scaleY(.18);animation:fswv 1s ease-in-out infinite alternate;will-change:transform}
+@keyframes fswv{to{transform:scaleY(var(--h))}}
+#fsm.paused .fswave i{animation-play-state:paused}
 /* profundidade do carrossel */
 #fsm .fscar{perspective:700px}
 #fsm .fsc.l1{transform:rotateY(42deg) translateX(40px) translateZ(-40px) scale(.85)}
@@ -2225,6 +2237,7 @@ const m = $('fsm'); if(!m) return; const tr = curTrack();
 if(FS.key && FS.key !== (tr?.key || '')){ m.classList.remove('swap'); void m.offsetWidth; m.classList.add('swap'); }
 FS.key = tr?.key || '';
 m.classList.toggle('vid', S.src === 'youtube' && !!tr); $('yt').classList.toggle('fsbg', S.src === 'youtube' && !!tr);
+fsColors(S.src === 'youtube' && S.ytQueue?.[S.ytI] ? fsThumb(S.ytQueue[S.ytI]) : tr?.thumb);
 m.querySelector('.fsbg').style.backgroundImage = tr?.thumb ? `url("${String(S.src === 'youtube' ? fsThumb(S.ytQueue[S.ytI]) : tr.thumb).replace(/"/g, '%22')}")` : '';
 FS.view = 0; fsPaintCards();
 $('fsT').textContent = tr?.title || 'Nada tocando'; $('fsA').textContent = tr?.artist || '';
@@ -2236,6 +2249,11 @@ $('fsRec').querySelectorAll('[data-fr]').forEach(b => b.onclick = () => ytPlay(r
 FS.lines = []; FS.cur = -2; fsLine(tr ? `${esc(tr.title)}<small>${esc(tr.artist)}</small>` : '', true);
 if(tr){ const k = tr.key; findLyrics(tr).then(r => { if(!FS.on || FS.key !== k) return; FS.lines = r?.lines || []; FS.off = lyOff(k); FS.cur = -2; }).catch(() => {}); }
 }
+const FSWAVE = (() => { let s = '<span class="fswave" aria-label="Instrumental">'; for(let k = 0; k < 15; k++){ const c = 1 - Math.abs(k - 7) / 8; s += `<i style="--h:${(.3 + c * .7).toFixed(2)};opacity:${(.35 + c * .65).toFixed(2)};animation-duration:${(.55 + (k * 37 % 9) / 12).toFixed(2)}s;animation-delay:-${(k * 53 % 10) / 10}s"></i>`; } return s + '</span>'; })();
+/* cor da barra e escurecimento do histórico/player a partir da imagem do vídeo */
+async function fsColors(url){ const m = $('fsm'); if(!m || !url) return; try{ const col = await coverColor(url); if(col && $('fsm') === m) m.style.setProperty('--fsacc', `hsl(${Math.round(col[0] * 360)} ${col[3] ? 15 : Math.round(Math.min(.9, Math.max(.45, col[1])) * 100)}% 66%)`);
+const im = new Image(); im.crossOrigin = 'anonymous'; await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); const c = document.createElement('canvas'); c.width = 16; c.height = 9; const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(im, 0, 0, 16, 9);
+const d = g.getImageData(0, 0, 16, 9).data; let t = 0; for(let i = 0; i < d.length; i += 4) t += (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255; if($('fsm') === m) m.style.setProperty('--shade', (.3 + t / (d.length / 4) * .5).toFixed(2)); }catch{} }
 function fsLine(html, title){ const el = $('fsLy'); if(!el) return; el.classList.add('out'); setTimeout(() => { el.innerHTML = html; el.classList.toggle('ti', !!title); el.classList.remove('out'); }, 180); }
 function fsTick(){
 if(!FS.on) return;
@@ -2245,12 +2263,12 @@ const ds = d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:
 const tr = curTrack();
 if((tr?.key || '') !== FS.key){ fsBuild(); FS.appBtn?.(); }
 if(document.activeElement !== $('fsVol')) FS.vol?.();
-const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
+const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing; $('fsm')?.classList.toggle('paused', !playing);
 $('fsPP').innerHTML = playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const pos = curPos(), dur = tr?.ms || 0; if(FS.seek == null) $('fsPr').firstChild.style.width = dur ? Math.min(100, pos / dur * 100) + '%' : '0%';
 if(FS.lines.length && !$('fsm').classList.contains('noly')){
 const p = pos + 300 + (FS.off || 0); let i = -1; for(let k = 0; k < FS.lines.length; k++){ if(FS.lines[k].t <= p) i = k; else break; }
-if(i !== FS.cur){ FS.cur = i; const x = i >= 0 ? FS.lines[i].x : ''; fsLine(x && x !== '♪' ? esc(x) : (i < 0 ? `${esc(tr.title)}<small>${esc(tr.artist)}</small>` : '♪'), i < 0); }
+if(i !== FS.cur){ FS.cur = i; const x = i >= 0 ? FS.lines[i].x : ''; fsLine(x && x !== '♪' ? esc(x) : (i < 0 ? `${esc(tr.title)}<small>${esc(tr.artist)}</small>` : FSWAVE), i < 0); }
 }
 }
 function fsWake(){ const m = $('fsm'); if(!m || m.classList.contains('edit')) return; m.classList.remove('idle'); clearTimeout(FS.idle); if(FS.idleMs !== 0) FS.idle = setTimeout(() => { if(!$('fsSetP')?.classList.contains('on')) m.classList.add('idle'); }, FS.idleMs || 3000); }
@@ -2272,12 +2290,12 @@ $('fsX').onclick = fsClose; $('fsPrev').onclick = () => $('prev').click(); $('fs
 $('fsLyB').onclick = () => { const no = m.classList.toggle('noly'); store.set('fsnoly', no ? '1' : null); FS.cur = -2; };
 m.addEventListener('mousemove', fsWake); m.addEventListener('click', fsWake);
 /* ajustes: tamanho/fonte do relógio, letra, opacidade, painéis, modo imersivo */
-const FSD = { clk:1, font:'fina', ly:1, op:1, pn:1, idle:3, keep:['clk', 'date'] };
+const FSD = { bar:'video', clk:1, font:'fina', ly:1, op:1, pn:1, idle:3, keep:['clk', 'date'] };
 const fsGet = () => { try{ return { ...FSD, ...JSON.parse(store.get('fsset') || '{}') }; }catch{ return { ...FSD }; } };
-const fsApply = c => { m.style.setProperty('--clk-s', c.clk); m.style.setProperty('--ly-s', c.ly); m.style.setProperty('--ui-o', c.op); m.style.setProperty('--pn-s', c.pn); m.dataset.font = c.font; m.className = m.className.replace(/\bkeep-\S+/g, '').trim(); c.keep.forEach(k => m.classList.add('keep-' + k)); FS.idleMs = c.idle * 1000; };
+const fsApply = c => { m.style.setProperty('--clk-s', c.clk); m.style.setProperty('--ly-s', c.ly); m.style.setProperty('--ui-o', c.op); m.style.setProperty('--pn-s', c.pn); m.dataset.font = c.font; m.dataset.bar = c.bar; m.className = m.className.replace(/\bkeep-\S+/g, '').trim(); c.keep.forEach(k => m.classList.add('keep-' + k)); FS.idleMs = c.idle * 1000; };
 let C = fsGet(); fsApply(C);
 const setP = () => { const p = $('fsSetP'), sl = (k, l, a, b, st) => `<label><span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${C[k]}"></label>`;
-p.innerHTML = `<b>Ajustes</b>${sl('clk', 'Tamanho do relógio', .5, 1.6, .05)}<label><span>Fonte do relógio</span><select data-k="font">${[['fina','Fina'],['forte','Forte'],['mono','Digital'],['serif','Clássica']].map(([v, l]) => `<option value="${v}"${C.font === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>${sl('ly', 'Tamanho da letra', .6, 1.5, .05)}${sl('op', 'Opacidade dos elementos', .3, 1, .05)}${sl('pn', 'Tamanho dos painéis', .7, 1.3, .05)}
+p.innerHTML = `<b>Ajustes</b>${sl('clk', 'Tamanho do relógio', .5, 1.6, .05)}<label><span>Fonte do relógio</span><select data-k="font">${[['fina','Fina'],['forte','Forte'],['mono','Digital'],['serif','Clássica']].map(([v, l]) => `<option value="${v}"${C.font === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label><span>Cor da barra</span><select data-k="bar">${[['video','Do vídeo'],['onda','Destaque'],['branco','Branco']].map(([v, l]) => `<option value="${v}"${C.bar === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>${sl('ly', 'Tamanho da letra', .6, 1.5, .05)}${sl('op', 'Opacidade dos elementos', .3, 1, .05)}${sl('pn', 'Tamanho dos painéis', .7, 1.3, .05)}
 <hr><b>Modo imersivo</b><label><span>Esconder após</span><select data-k="idle">${[[3,'3 segundos'],[5,'5 segundos'],[10,'10 segundos'],[30,'30 segundos'],[0,'Nunca']].map(([v, l]) => `<option value="${v}"${+C.idle === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><small>Continuam visíveis depois:</small>${[['clk','Relógio'],['date','Data'],['ly','Letra da música'],['rec','Histórico de músicas'],['car','Carrossel de capas']].map(([k, l]) => `<label class="ck"><span>${l}</span><input type="checkbox" data-keep="${k}"${C.keep.includes(k) ? ' checked' : ''}><i></i></label>`).join('')}<div class="fssetb"><button data-a="reset">Restaurar padrão</button></div>`;
 p.querySelectorAll('[data-k]').forEach(i => i.oninput = () => { C[i.dataset.k] = i.tagName === 'SELECT' && i.dataset.k !== 'idle' ? i.value : Number(i.value); fsApply(C); store.set('fsset', JSON.stringify(C)); });
 p.querySelectorAll('[data-keep]').forEach(i => i.onchange = () => { C.keep = [...p.querySelectorAll('[data-keep]:checked')].map(x => x.dataset.keep); fsApply(C); store.set('fsset', JSON.stringify(C)); });
