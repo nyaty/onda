@@ -43,7 +43,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
 .main.pbg{background:linear-gradient(180deg,var(--pc) 0,var(--pc) 34vh,color-mix(in srgb,var(--tint) 80%,transparent) 62vh,color-mix(in srgb,var(--bg) 58%,transparent) 100vh) color-mix(in srgb,var(--bg) 58%,transparent)}
 .ig{display:flex;align-items:center;gap:clamp(18px,5vw,48px);margin:6px 0 18px}.igav{width:clamp(96px,14vw,150px);aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none;background:var(--panel2);display:grid;place-items:center;font-size:48px;font-weight:700;padding:0;cursor:pointer}.igav img{width:100%;height:100%;object-fit:cover}.igr{min-width:0}
 .igt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.igt h1{margin:0;font-size:clamp(24px,3.4vw,34px);font-weight:700;overflow-wrap:anywhere}.igtag{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--panel2);color:var(--mute)}
-.ignm{display:block;margin:4px 0 10px}p.ignm{color:var(--ink)}.igc{display:flex;gap:6px 22px;flex-wrap:wrap}.igc>*{color:var(--mute);font-size:15px}.igc b{color:var(--ink);font-size:17px;margin-right:2px}.lnk0{padding:0;font-size:inherit}.lnk0:hover{color:var(--ink)}
+.ignm{display:block;margin:4px 0 10px}p.ignm{color:var(--ink)}.igc{display:flex;gap:6px 22px;flex-wrap:wrap}.igc>*{color:var(--mute);font-size:15px}.igc i{font-style:normal}.igc b{color:var(--ink);font-size:17px;margin-right:2px}.lnk0{padding:0;font-size:inherit}.lnk0:hover{color:var(--ink)}
 .igb{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:720px;margin:0 0 10px}.igb .btn{width:100%;border-radius:10px;background:var(--panel2)}.igm{font-size:13px;margin:0 0 18px}
 .igb3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}.igb3 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 12px;white-space:nowrap}.igb3 svg{width:17px;height:17px;flex:none}.igb3 span{overflow:hidden;text-overflow:ellipsis}
 .kpis.kp4{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 12px}.kp4 .kc{min-height:86px;display:flex;flex-direction:column;justify-content:center}
@@ -504,6 +504,19 @@ body.fson{overflow:hidden}
 .medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.medal{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--panel);opacity:.4;filter:grayscale(1)}.medal.on{opacity:1;filter:none;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 25%,#1c1a22),#1c1a22)}.medal span{font-size:26px}.medal b{font-size:14px}.medal small{font-size:12px;color:var(--mute)}
 .pubc{max-width:720px;border-radius:14px;background:var(--panel);overflow:hidden;margin:16px 0 8px;padding-bottom:14px}.pubb{height:70px}.pubt{display:flex;flex-direction:column;padding:12px 16px 12px}.pubt span{color:var(--mute);font-size:14px}.pubc .acts{padding:0 16px}
 .thbox{background:var(--panel);border-radius:12px;padding:14px 16px;margin:6px 0}.thbox b{display:block}.thbox>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 10px}.thsw{display:flex;flex-wrap:wrap;gap:8px}.thsw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}.thsw button.on{border-color:#fff}.thsw .auto,.thsw .off{width:auto;padding:0 12px;border-radius:999px;background:var(--panel2);font-size:13px;font-weight:600}
+.mbox.epm{width:min(720px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;padding:0;overflow:hidden;position:relative}
+.eph{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px}.eph h3{margin:0}.epx{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}.epx:hover{background:var(--panel);color:var(--ink)}.epx svg{width:18px;height:18px}
+.eppv{margin:0 20px;border-radius:14px;overflow:hidden;background:var(--panel);flex:none}.eppb{height:74px;transition:background .3s}
+.eppi{display:flex;align-items:flex-end;gap:14px;padding:0 16px 12px;margin-top:-34px}.eppi .epav{width:72px;height:72px;font-size:28px;border:3px solid var(--panel)}.eppi>div{min-width:0;padding-bottom:2px}.eppi b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eppi small{display:block;color:var(--mute);font-size:12.5px;min-height:1em}.eppi p{margin:4px 0 0;font-size:13px;color:color-mix(in srgb,var(--ink) 75%,transparent);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.eptabs{display:flex;margin:14px 20px 0;align-self:flex-start}
+.epbody{flex:1;min-height:0;overflow:auto;padding:14px 20px 6px}.epbody section{display:none}.epbody section.on{display:block;animation:cfgin .2s ease}
+.epbody .epbt{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 14px}
+.epgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.epbody label>span,.eplbl{display:block;font-size:13px;color:color-mix(in srgb,var(--ink) 72%,transparent);margin:0 0 6px;font-weight:600}.epbody label em{font-style:normal;font-weight:500;color:var(--mute);float:right}
+.epfull{display:block;margin-top:12px}.epbody textarea.field{resize:none;font:inherit;line-height:1.4;width:100%;box-sizing:border-box}
+.chk.eprow{align-items:flex-start;margin:0}.epbody .eprow>span{font-size:14px;color:var(--ink);font-weight:400;margin:0}.eprow input{margin-top:3px}.eprow b{display:block;font-weight:600}.eprow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.epfoot{margin:0;padding:12px 20px 16px;border-top:1px solid var(--line);background:var(--panel2);flex:none}
+.epconf{position:absolute;left:20px;right:20px;bottom:76px;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 20px 50px #000a;animation:cfgin .15s ease}.epconf b{display:block}.epconf span{display:block;color:var(--mute);font-size:13px;margin:2px 0 10px}.epconf .mrow{margin:0}
+@media(max-width:560px){.epgrid{grid-template-columns:1fr}.mbox.epm{max-height:92vh}.eppb{height:56px}}
 .bans{display:flex;flex-wrap:wrap;gap:8px}.bans button{width:44px;height:44px;border-radius:10px;border:3px solid transparent}.bans button.on{border-color:#fff}.bans .banph{width:auto;padding:0 12px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--ink)}
 .chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}.ulink{cursor:pointer}.ulink:hover{text-decoration:underline}
 @media(max-width:760px){.ubanner{height:120px}.uhead{margin-top:-46px;padding:0 6px}.uav{width:92px;height:92px;font-size:34px}.uinfo{padding-top:0;flex-basis:100%}.uacts{padding-top:0}}
@@ -1313,9 +1326,11 @@ b.querySelectorAll('[data-cv]').forEach(x => x.onclick = () => setCover(p.id, th
 }
 const totalMs = items => items.reduce((a,x) => a + (x.ms||0), 0);
 /* ========== 10. Janelas (modal) ========== */
-function modal(html){ const m = $('modal'); m.innerHTML = '<div class="mbox" role="dialog">' + html + '</div>'; m.classList.remove('hide'); return m.firstChild; }
+const pl = (n, one, many) => `${n} ${Number(n) === 1 ? one : many}`;
+function modal(html){ MODAL_GUARD = null; const m = $('modal'); m.innerHTML = '<div class="mbox" role="dialog">' + html + '</div>'; m.classList.remove('hide'); return m.firstChild; }
 function ask(title, text, ok, danger){ return new Promise(res => { modal(`<h3>${esc(title)}</h3>${text ? `<p class="muted" style="margin:0">${esc(text)}</p>` : ''}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn${danger ? ' danger' : ''}" id="mok">${esc(ok || 'Confirmar')}</button></div>`); $('mcancel').onclick = () => { closeModal(); res(false); }; $('mok').onclick = () => { closeModal(); res(true); }; $('modal').onclick = e => { if(e.target.id === 'modal'){ closeModal(); res(false); } }; }); }
-function closeModal(){ $('modal').classList.add('hide'); $('modal').innerHTML = ''; }
+let MODAL_GUARD = null;
+function closeModal(force){ if(force !== true && MODAL_GUARD && MODAL_GUARD()) return; MODAL_GUARD = null; $('modal').classList.add('hide'); $('modal').innerHTML = ''; }
 function askName(title, value, cb){
 modal(`<h3>${esc(title)}</h3><input class="field" id="mname" value="${esc(value)}" maxlength="60" aria-label="Nome"><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
 const i = $('mname'); i.focus(); i.select();
@@ -1936,7 +1951,7 @@ const gShow = () => { try { return JSON.parse(store.get('gshow')); } catch { ret
 const gShown = id => { const l = gShow(); return !l || l.includes(id); };
 function gHide(id){ const all = ['liked', ...gPls().map(p => p.id)]; const l = (gShow() || all).filter(x => x !== id); store.set('gshow', JSON.stringify(l)); renderLib(); go('home'); toast('Escondida da biblioteca. Dá pra trazer de volta no menu do perfil.'); }
 function gChoose(){
-const all = [{ id:'liked', name:'Curtidos no YouTube', sub:'Todos os vídeos em que você deu like', cov:`<span class="ph cover yts">${heart(true)}</span>` }, ...gPls().map(p => ({ id:p.id, name:p.name, sub:p.count + ' vídeos', cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : `<span class="ph cover yts">${NOTE}</span>` }))];
+const all = [{ id:'liked', name:'Curtidos no YouTube', sub:'Todos os vídeos em que você deu like', cov:`<span class="ph cover yts">${heart(true)}</span>` }, ...gPls().map(p => ({ id:p.id, name:p.name, sub:pl(p.count, 'vídeo', 'vídeos'), cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : `<span class="ph cover yts">${NOTE}</span>` }))];
 const cur = gShow(), on = new Set(cur || all.map(x => x.id));
 const box = modal(`<h3>O que aparece na sua biblioteca?</h3><p>Ligue só as playlists do YouTube que você quer ver no Onda.</p><div class="mlinks"><button id="gAll">Mostrar todas</button><button id="gNone">Esconder todas</button></div><div class="gsel">${all.map(x => `<button class="opt" role="switch" aria-checked="${on.has(x.id)}" data-gid="${esc(x.id)}">${x.cov}<span><b>${esc(x.name)}</b><br><span>${esc(x.sub)}</span></span><span class="sw"></span></button>`).join('')}</div><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
 const opts = [...box.querySelectorAll('[data-gid]')];
@@ -1975,11 +1990,11 @@ el.addEventListener('drop', e => { e.preventDefault(); if(!dragKey || dragKey ==
 }
 function libItems(){
 const a = [];
-a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${likedN()} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
+a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${pl(likedN(), 'música', 'músicas')}`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
 pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.items.length} ${p.items.length === 1 ? 'música' : 'músicas'}`, cov:cov(p) }));
-cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, grp:true, sub:`Em grupo · ${(p.members || []).length} pessoas`, cov:cov(p) }));
+cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, grp:true, sub:`Em grupo · ${pl((p.members || []).length, 'pessoa', 'pessoas')}`, cov:cov(p) }));
 S.spPls.filter(p => !spOther(p) || spShowOthers()).forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
-if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
+if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${pl(p.count, 'vídeo', 'vídeos')}`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
 return libSort(a);
 }
 const LIBF = { mine:{ t:'Criadas por você', k:['pl'] }, grp:{ t:I_GRP + 'Em grupo', k:['cpl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
@@ -2192,12 +2207,12 @@ function ytListMenu(title, items, hide){
 const b = modal(`<h3>${esc(title)}</h3><button class="opt" data-a="new"><span class="ph cover">${PLUS}</span><b>Copiar para uma playlist nova do Onda</b><span></span></button><button class="opt" data-a="add"><span class="ph cover">${I_QUE}</span><b>Adicionar todas a uma playlist…</b><span></span></button><button class="opt" data-a="q"><span class="ph cover">${I_NEXT}</span><b>Adicionar todas à fila</b><span></span></button><button class="opt danger" data-a="hide"><span class="ph cover">${I_RM}</span><b>Esconder da biblioteca</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 const copy = () => items.map(x => ({ ...cleanIt(x), at:Date.now() }));
-b.querySelector('[data-a="new"]').onclick = () => askName('Nova playlist', title, n => { const all = pls(), p = { id:'p' + Date.now().toString(36), name:n, items:copy() }; all.push(p); savePls(all); renderLib(); toast(`Playlist “${n}” criada com ${items.length} músicas`); open('pl', p.id); });
+b.querySelector('[data-a="new"]').onclick = () => askName('Nova playlist', title, n => { const all = pls(), p = { id:'p' + Date.now().toString(36), name:n, items:copy() }; all.push(p); savePls(all); renderLib(); toast(`Playlist “${n}” criada com ${pl(items.length, 'música', 'músicas')}`); open('pl', p.id); });
 b.querySelector('[data-a="add"]').onclick = () => { const all = pls(); if(!all.length) return toast('Você ainda não tem playlists. Use “Copiar para uma playlist nova”');
-const m = modal(`<h3>Adicionar ${items.length} músicas em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
+const m = modal(`<h3>Adicionar ${pl(items.length, 'música', 'músicas')} em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
 $('mcancel').onclick = closeModal;
-m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${add.length} músicas adicionadas a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
-b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!items.length) return; if(jamOn()){ (async () => { for(const x of items.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(items, 0); S.ytQueue.push(...items); renderQueue(); toast(`${items.length} músicas na fila`); };
+m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${pl(add.length, 'música', 'músicas')} ${add.length === 1 ? 'adicionada' : 'adicionadas'} a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
+b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!items.length) return; if(jamOn()){ (async () => { for(const x of items.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(items, 0); S.ytQueue.push(...items); renderQueue(); toast(`${pl(items.length, 'música', 'músicas')} na fila`); };
 b.querySelector('[data-a="hide"]').onclick = () => { closeModal(); hide(); };
 }
 /* Músicas curtidas: mesma página das playlists (busca, ordem, adicionar, barra fixa), sem o que não faz sentido aqui (capa, nome, convidar) */
@@ -2239,13 +2254,13 @@ const l = ytSaved();
 const b = modal(`<h3>Músicas curtidas</h3><button class="opt" data-a="new"><span class="ph cover">${PLUS}</span><b>Criar playlist com essas músicas</b><span></span></button><button class="opt" data-a="add"><span class="ph cover">${I_QUE}</span><b>Adicionar todas a uma playlist…</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">${I_GRP}</span><b>Fazer playlist em grupo com elas</b><span></span></button><button class="opt" data-a="q"><span class="ph cover">${I_NEXT}</span><b>Adicionar todas à fila</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
 $('mcancel').onclick = closeModal;
 const copy = () => l.map(x => ({ ...cleanIt(x), at:Date.now() }));
-b.querySelector('[data-a="new"]').onclick = () => { if(!l.length) return toast('Você ainda não curtiu nenhuma música'); askName('Nova playlist', 'Minhas curtidas', n => { const all = pls(); const p = { id:'p' + Date.now().toString(36), name:n, items:copy() }; all.push(p); savePls(all); renderLib(); toast(`Playlist “${n}” criada com ${l.length} músicas`); open('pl', p.id); }); };
+b.querySelector('[data-a="new"]').onclick = () => { if(!l.length) return toast('Você ainda não curtiu nenhuma música'); askName('Nova playlist', 'Minhas curtidas', n => { const all = pls(); const p = { id:'p' + Date.now().toString(36), name:n, items:copy() }; all.push(p); savePls(all); renderLib(); toast(`Playlist “${n}” criada com ${pl(l.length, 'música', 'músicas')}`); open('pl', p.id); }); };
 b.querySelector('[data-a="add"]').onclick = () => { if(!l.length) return toast('Você ainda não curtiu nenhuma música'); const all = pls(); if(!all.length) return toast('Você ainda não tem playlists. Use “Criar playlist com essas músicas”');
-const m = modal(`<h3>Adicionar ${l.length} músicas em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
+const m = modal(`<h3>Adicionar ${pl(l.length, 'música', 'músicas')} em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
 $('mcancel').onclick = closeModal;
-m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${add.length} músicas adicionadas a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
+m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${pl(add.length, 'música', 'músicas')} ${add.length === 1 ? 'adicionada' : 'adicionadas'} a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
 b.querySelector('[data-a="grp"]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); if(!l.length) return toast('Você ainda não curtiu nenhuma música'); closeModal(); cplInvite({ id:'', name:'Curtidas de ' + (myName() || 'você').split(' ')[0], items:copy() }); };
-b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!l.length) return; if(jamOn()){ (async () => { for(const x of l.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(l, 0); S.ytQueue.push(...l); renderQueue(); toast(`${l.length} músicas na fila`); };
+b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!l.length) return; if(jamOn()){ (async () => { for(const x of l.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(l, 0); S.ytQueue.push(...l); renderQueue(); toast(`${pl(l.length, 'música', 'músicas')} na fila`); };
 };
 }
 /* ========== 19d. Modo tela cheia ==========
@@ -2604,7 +2619,7 @@ let cached = null; try{ cached = JSON.parse(store.get(ck) || 'null'); }catch{}
 const show = (items, stale) => {
 if(S.cur !== key) return;
 const cover = kind === 'ytliked' ? `<span class="ph cover yts hc">${heart(true)}</span>` : items[0]?.thumb ? `<img class="hc" src="${esc(items[0].thumb)}" alt="">` : `<span class="ph cover hc">${NOTE}</span>`;
-main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(true) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + '<div id="plRows"></div>';
+main.innerHTML = hero('Playlist do YouTube', title, `${pl(items.length, 'vídeo', 'vídeos')} · ${fmtLong(totalMs(items))}`, cover) + acts(true) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + '<div id="plRows"></div>';
 listTools(key, title, items, (box, l) => { box.innerHTML = items.length ? (l.length ? ytRows(l, { rate:true }) : '<div class="empty">Nada encontrado nessa playlist.</div>') : '<div class="empty">Nenhum vídeo disponível aqui.</div>'; bindYtRows(box, l); ytActs(l); });
 $('aMore').onclick = () => ytListMenu(title, items, () => gHide(kind === 'ytliked' ? 'liked' : id));
 if(stale) $('gRe').onclick = () => gConnect(() => open(kind, id));
@@ -2638,7 +2653,7 @@ const r = await api(url).catch(() => null); if(!r) break;
 tr.push(...(r.items || []).map(x => x.track).filter(Boolean));
 if(r.total != null && r.total !== S.spLikedN){ S.spLikedN = r.total; renderLib(); }
 if(S.cur !== key || !$('spLk')) return;
-const hp = main.querySelector('.hero p'); if(hp) hp.textContent = likedN() + ' músicas';
+const hp = main.querySelector('.hero p'); if(hp) hp.textContent = pl(likedN(), 'música', 'músicas');
 if(!items.length && tr.length) spActs({ uris: tr.slice(0, 300).map(t => t.uri) }, tr);
 $('spLk').innerHTML = trackRows(tr) + (r.next ? `<div class="empty">Carregando mais… (${tr.length} de ${r.total})</div>` : '');
 bindRows($('spLk'), tr); tr.forEach(t => { S.liked.add(t.id); S.checked.add(t.id); }); paintHearts();
@@ -2663,7 +2678,7 @@ const key = S.cur, tr = []; let url = '/me/tracks?limit=50';
 while(url){
 const r = await api(url); tr.push(...r.items.map(x => x.track).filter(Boolean));
 if(S.cur !== key) return;
-main.innerHTML = hero('Playlist', 'Músicas curtidas', `${r.total} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + trackRows(tr) + (r.next ? `<div class="empty">Carregando mais… (${tr.length} de ${r.total})</div>` : '');
+main.innerHTML = hero('Playlist', 'Músicas curtidas', `${pl(r.total, 'música', 'músicas')}`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + trackRows(tr) + (r.next ? `<div class="empty">Carregando mais… (${tr.length} de ${r.total})</div>` : '');
 bindRows(main, tr); tr.forEach(t=>{ S.liked.add(t.id); S.checked.add(t.id); }); paintHearts(); spActs({ uris: tr.slice(0, 300).map(t=>t.uri) }, tr);
 url = r.next && tr.length < 3000 ? r.next.replace('https://api.spotify.com/v1', '') : null;
 }
@@ -2671,7 +2686,7 @@ url = r.next && tr.length < 3000 ? r.next.replace('https://api.spotify.com/v1', 
 const p = await api('/playlists/' + id);
 const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
 const mine = !!(S.me?.id && p.owner?.id === S.me.id) || p.collaborative;
-main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(true) + (tr.length ? '<div id="plRows"></div>' : `<div class="empty">${mine ? 'Playlist vazia.' : `Essa playlist é de ${esc(p.owner?.display_name || 'outra pessoa')}. Desde fevereiro de 2026 o Spotify só mostra para apps as músicas de playlists que são suas ou colaborativas. Dá para tocar mesmo assim no botão de play.`}</div>`);
+main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pl(pi.total ?? tr.length, 'música', 'músicas')}`, img(p.images, 'hc')) + acts(true) + (tr.length ? '<div id="plRows"></div>' : `<div class="empty">${mine ? 'Playlist vazia.' : `Essa playlist é de ${esc(p.owner?.display_name || 'outra pessoa')}. Desde fevereiro de 2026 o Spotify só mostra para apps as músicas de playlists que são suas ou colaborativas. Dá para tocar mesmo assim no botão de play.`}</div>`);
 spActs({ context_uri: p.uri }, tr);
 if(tr.length){ tr.forEach(t => { t.title = t.name; t.channel = artists(t.artists); t.ms = t.duration_ms; });
 listTools('playlist:' + id, p.name, tr, (box, l, changed) => { box.innerHTML = l.length ? trackRows(l) : '<div class="empty">Nada encontrado nessa playlist.</div>'; bindRows(box, l, changed ? null : p.uri); if(changed) spActs({ uris:l.slice(0, 50).map(t => t.uri) }, l); else spActs({ context_uri: p.uri }, tr); }); }
@@ -2934,7 +2949,7 @@ store.set('dirty', null); store.set('syncuid', FB.user.uid);
 }catch(e){ console.warn('sync', e); if(!SY.warned){ SY.warned = true; toast('Não consegui salvar na nuvem agora. Fica salvo neste aparelho.'); } }
 }
 /* ========== 24. Minha conta: página do perfil e configurações ========== */
-const ago = d => { if(!d) return '—'; const t = d.toDate ? d.toDate() : new Date(d), m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : m < 43200 ? `há ${Math.round(m / 1440)} dias` : t.toLocaleDateString('pt-BR'); };
+const ago = d => { if(!d) return '—'; const t = d.toDate ? d.toDate() : new Date(d), m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : m < 43200 ? `há ${pl(Math.round(m / 1440), 'dia', 'dias')}` : t.toLocaleDateString('pt-BR'); };
 const dmy = d => d ? (d.toDate ? d.toDate() : new Date(d)).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }) : '—';
 function connHTML(){
 const ic = { sp:'<path d="M4 15v-6M8 18V6M12 15V9M16 20V4M20 15V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>', yt:'<path d="M9 6.5v11l9-5.5z" fill="currentColor"/>', sc:'<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z" fill="currentColor"/>', am:'<path d="M15 4v10.5a2.5 2.5 0 1 1-2-2.45V7.2L9 8.1v8.4a2.5 2.5 0 1 1-2-2.45V6.5z" fill="currentColor"/>', ytm:'<path d="M5 14v-2a7 7 0 0 1 14 0v2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="13" width="4" height="6" rx="1.5" fill="currentColor"/><rect x="16" y="13" width="4" height="6" rx="1.5" fill="currentColor"/>', amz:'<path d="M4 12h2l2-4 3 8 3-10 3 9 2-3h1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' };
@@ -3070,7 +3085,7 @@ if(S.view !== 'profile') return;
 const pp0 = await myProf(); if(S.view !== 'profile') return;
 profBg(pp0);
 const hd = pp0?.handle || '';
-main.innerHTML = `<div class="ptop"><div><div class="ig"><button class="igav" id="pAvB" title="Trocar foto">${myPhoto() ? `<img src="${esc(myPhoto())}" alt="" referrerpolicy="no-referrer">` : esc((myName() || '?').charAt(0))}</button><div class="igr"><div class="igt"><h1>${esc(hd || myName() || 'Você')}</h1>${isAdmin() ? '<span class="igtag">Administrador</span>' : ''}</div>${hd ? `<p class="ignm">${esc(myName())}</p>` : '<button class="lnk ignm" id="pHnew">Escolher um nome de usuário (@)</button>'}<div class="igc"><span><b id="igN">–</b> notas</span><button class="lnk0" id="igFb"><b id="igF">–</b> seguidores</button><button class="lnk0" id="igSb"><b id="igS">${(pp0?.following || []).length}</b> seguindo</button></div></div></div>
+main.innerHTML = `<div class="ptop"><div><div class="ig"><button class="igav" id="pAvB" title="Trocar foto">${myPhoto() ? `<img src="${esc(myPhoto())}" alt="" referrerpolicy="no-referrer">` : esc((myName() || '?').charAt(0))}</button><div class="igr"><div class="igt"><h1>${esc(hd || myName() || 'Você')}</h1>${isAdmin() ? '<span class="igtag">Administrador</span>' : ''}</div>${hd ? `<p class="ignm">${esc(myName())}</p>` : '<button class="lnk ignm" id="pHnew">Escolher um nome de usuário (@)</button>'}<div class="igc"><span><b id="igN">–</b> <i id="igNl">notas</i></span><button class="lnk0" id="igFb"><b id="igF">–</b> <i id="igFl">seguidores</i></button><button class="lnk0" id="igSb"><b id="igS">${(pp0?.following || []).length}</b> seguindo</button></div></div></div>
 <div class="igb igb3"><button class="btn ghost" id="pEdN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar perfil</span></button><button class="btn ghost" id="pShr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Compartilhar</span></button><button class="btn ghost" id="pSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></button></div>
 <p class="muted igm">${esc(u.email || '')} · no Onda desde ${dmy(d.createdAt)}</p>
 <div class="kpis kp4"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b id="igH">–</b><span>ouvindo música</span></div></div>
@@ -3079,7 +3094,7 @@ main.innerHTML = `<div class="ptop"><div><div class="ig"><button class="igav" id
 `; $('pSet').onclick = () => go('settings'); profSum();
 $('pEdN').onclick = editProfile; $('pAvB').onclick = editProfile; $('pShr').onclick = shareProfile; if($('pHnew')) $('pHnew').onclick = editProfile;
 $('igFb').onclick = $('igSb').onclick = () => go('friends');
-(async () => { try{ const F = FB.F; const [rv, fo] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', FB.user.uid), F.limit(300))), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', FB.user.uid), F.limit(500))) ]); if($('igN')) $('igN').textContent = rv.docs.map(x => x.data()).filter(x => visRev(x) && x.r > 0).length; if($('igF')) $('igF').textContent = fo.docs.filter(x => x.id !== FB.user.uid).length; }catch{} })();
+(async () => { try{ const F = FB.F; const [rv, fo] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', FB.user.uid), F.limit(300))), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', FB.user.uid), F.limit(500))) ]); if($('igN')) { const n = rv.docs.map(x => x.data()).filter(x => visRev(x) && x.r > 0).length; $('igN').textContent = n; $('igNl').textContent = n === 1 ? 'nota' : 'notas'; } if($('igF')){ const n = fo.docs.filter(x => x.id !== FB.user.uid).length; $('igF').textContent = n; $('igFl').textContent = n === 1 ? 'seguidor' : 'seguidores'; } }catch{} })();
 myProf().then(pp => { const c = $('pubC'); if(!c || !pp) return; c.innerHTML = `<div class="pubb" style="${banStyle(pp)}"></div><div class="pubt"><b>Perfil público</b><span>${pp.bio ? esc(pp.bio) : 'É o que seus amigos veem: banner, medalhas, o que você está ouvindo e suas notas.'}</span></div><div class="acts" style="margin:0;flex-wrap:wrap"><button class="btn" id="pubV">Ver</button><button class="btn ghost" id="pubE">Editar</button><button class="btn ghost" id="pubS">Copiar link</button></div>`; $('pubV').onclick = () => openUser(FB.user.uid); $('pubE').onclick = editProfile; $('pubS').onclick = shareProfile; });
 }
 /* resumo dos hábitos ao lado do perfil (dados reais do histórico, somando os aparelhos da conta) */
@@ -3127,9 +3142,9 @@ const d1 = days.slice(-1), d7 = days.slice(-7);
 const act7 = users.filter(u => u.lastSeen?.toDate && Date.now() - u.lastSeen.toDate() < 7 * 864e5).length;
 const kp = (lbl, k) => `<div class="kc"><b>${sum(d1, k)}</b><span>${lbl} hoje</span><small>${sum(d7, k)} em 7 dias · ${sum(days, k)} em 30</small></div>`;
 const maxV = Math.max(1, ...days.map(d => d.visits || 0));
-const chart = days.map((d, i) => `<div class="cb" title="${d.id.split('-').reverse().join('/')}: ${d.visits || 0} aberturas, ${d.uniques || 0} aparelhos, ${d.plays || 0} músicas"><i style="height:${(d.visits || 0) / maxV * 100}%"></i><em style="height:${(d.uniques || 0) / maxV * 100}%"></em><small>${i % 3 === 2 ? d.id.slice(8) : ''}</small></div>`).join('');
+const chart = days.map((d, i) => `<div class="cb" title="${d.id.split('-').reverse().join('/')}: ${pl(d.visits || 0, 'abertura', 'aberturas')}, ${pl(d.uniques || 0, 'aparelho', 'aparelhos')}, ${pl(d.plays || 0, 'música', 'músicas')}"><i style="height:${(d.visits || 0) / maxV * 100}%"></i><em style="height:${(d.uniques || 0) / maxV * 100}%"></em><small>${i % 3 === 2 ? d.id.slice(8) : ''}</small></div>`).join('');
 const hours = sumMaps(days, 'hours'); const maxH = Math.max(1, ...Object.values(hours));
-const hchart = Array.from({ length:24 }, (_, h) => { const v = hours['h' + String(h).padStart(2, '0')] || 0; return `<div class="cb" title="${h}h: ${v} aberturas"><i style="height:${v / maxH * 100}%"></i><small>${h % 3 ? '' : h}</small></div>`; }).join('');
+const hchart = Array.from({ length:24 }, (_, h) => { const v = hours['h' + String(h).padStart(2, '0')] || 0; return `<div class="cb" title="${h}h: ${pl(v, 'abertura', 'aberturas')}"><i style="height:${v / maxH * 100}%"></i><small>${h % 3 ? '' : h}</small></div>`; }).join('');
 const tr = sumMaps(days, 'tracks'), titles = Object.assign({}, ...days.map(d => d.titles || {}));
 const top = Object.entries(tr).sort((a, b) => b[1] - a[1]).slice(0, 15);
 main.innerHTML = `<h1 style="margin-bottom:6px">Painel do administrador</h1><p class="muted" style="margin-top:0">Últimos 30 dias · horário de Brasília</p>
@@ -3358,7 +3373,7 @@ const part = peak < 6 ? 'madrugada' : peak < 12 ? 'manhã' : peak < 18 ? 'tarde'
 const slides = [
 `<div class="rs c1"><span class="jk">Onda</span><h1>Sua Retrospectiva ${ry}</h1><p>Tudo que você ouviu no Onda${H.first > ry + '-01-01' ? ` desde ${dBr(H.first)}` : ' este ano'}. Toque para continuar.</p></div>`,
 `<div class="rs c2"><p>Você passou</p><h1 class="big">${Math.round(A.s / 60).toLocaleString('pt-BR')}</h1><p>minutos ouvindo música.<br>Isso dá ${fmtH(A.s)}${A.active > 1 ? `, em ${A.active} dias diferentes` : ''}.</p></div>`,
-tops[0] ? `<div class="rs c3"><p>Sua música do ano</p>${tops[0].thumb ? `<img class="rimg" src="${esc(tops[0].thumb)}" alt="">` : ''}<h1>${esc(tops[0].title)}</h1><p>${esc(tops[0].channel)} · ${tops[0].n} vezes · ${fmtH(tops[0].v)}</p></div>` : '',
+tops[0] ? `<div class="rs c3"><p>Sua música do ano</p>${tops[0].thumb ? `<img class="rimg" src="${esc(tops[0].thumb)}" alt="">` : ''}<h1>${esc(tops[0].title)}</h1><p>${esc(tops[0].channel)} · ${pl(tops[0].n, 'vez', 'vezes')} · ${fmtH(tops[0].v)}</p></div>` : '',
 tops.length > 1 ? `<div class="rs c4"><p>Seu top ${tops.length}</p><ol class="rlist">${tops.map(t => `<li>${t.thumb ? `<img src="${esc(t.thumb)}" alt="">` : ''}<span><b>${esc(t.title)}</b><small>${esc(t.channel)}</small></span></li>`).join('')}</ol></div>` : '',
 arts[0] ? `<div class="rs c5"><p>Artista do ano</p><h1>${esc(arts[0][0])}</h1><p>${fmtH(arts[0][1])} juntos</p>${arts.length > 1 ? `<ol class="rlist small">${arts.slice(1).map(([a, v]) => `<li><span><b>${esc(a)}</b><small>${fmtH(v)}</small></span></li>`).join('')}</ol>` : ''}</div>` : '',
 `<div class="rs c6"><p>Você é da</p><h1>${part}</h1><p>Seu horário favorito é por volta das ${peak}h.${bestDay ? `<br>Seu dia mais intenso foi ${dBr(bestDay[0])}, com ${fmtH(bestDay[1])}.` : ''}</p></div>`,
@@ -3435,7 +3450,7 @@ const M = MIX[k]; if(!M) return;
 let items = []; try{ items = await mixItems(k); }catch(e){ console.warn('mix', e); }
 if(S.cur !== 'mix:' + k) return;
 const cover = `<span class="ph cover hc mixc" style="background:linear-gradient(135deg,${M[2]},${M[3]})"><b>${esc(M[0])}</b></span>`;
-main.innerHTML = hero('Feita pelo Onda', M[0], esc(M[1]) + ` · ${items.length} músicas`, cover) + acts(false) + (items.length ? ytRows(items) : `<div class="empty">${k === 'news' ? 'Não achei lançamentos recentes dos seus artistas.' : k === 'disc' ? 'Não deu pra carregar agora. Tente mais tarde.' : 'Ouça mais umas músicas que esse mix se monta sozinho.'}</div>`);
+main.innerHTML = hero('Feita pelo Onda', M[0], esc(M[1]) + ` · ${pl(items.length, 'música', 'músicas')}`, cover) + acts(false) + (items.length ? ytRows(items) : `<div class="empty">${k === 'news' ? 'Não achei lançamentos recentes dos seus artistas.' : k === 'disc' ? 'Não deu pra carregar agora. Tente mais tarde.' : 'Ouça mais umas músicas que esse mix se monta sozinho.'}</div>`);
 ytActs(items); bindYtRows(main, items);
 }
 /* ========== 34. Letra: tradução e ajuste de sincronia ========== */
@@ -3825,7 +3840,7 @@ if(p) profBg(p);
 if(!p){ main.innerHTML = '<div class="empty">' + (isAdmin() ? 'Essa pessoa ainda não tem perfil público (ele é criado quando ela ouve a primeira música logada).' : 'Esse perfil não existe ou ainda não foi ativado.') + '</div>'; return; }
 const me = signedIn() && FB.user.uid === uid, mine = await myProf(), following = !!mine?.following?.includes(uid);
 const top = (p.top || []).map(x => x.id.startsWith('s:') ? { sp:x.id.slice(2), id:spMap()[x.id.slice(2)] || '', title:x.title, channel:x.artist, thumb:x.thumb } : { id:x.id, title:x.title, channel:x.artist, thumb:x.thumb });
-main.innerHTML = `<div class="ubanner" style="${banStyle(p)}"></div><div class="uhead"><span class="uav">${(p.cphoto || p.photo) ? `<img src="${esc(p.cphoto || p.photo)}" alt="" referrerpolicy="no-referrer">` : esc((p.name || '?').charAt(0))}</span><div class="uinfo"><h1>${esc(p.name || 'Alguém')}</h1>${p.handle ? `<p class="uhandle">@${esc(p.handle)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}<div class="ucount"><span><b>${(p.following || []).length}</b> seguindo</span><span><b>${fol}</b> seguidores</span><span><b>${revs.filter(x => x.r).length}</b> notas</span></div></div><div class="uacts">${me ? '<button class="btn ghost" id="uEdit">Editar perfil</button><button class="btn" id="uShare">Compartilhar</button>' : signedIn() ? `<button class="btn ${following ? 'ghost' : ''}" id="uFol">${following ? 'Seguindo ✓' : 'Seguir'}</button>` : '<button class="btn" id="uIn">Entrar para seguir</button>'}</div></div>
+main.innerHTML = `<div class="ubanner" style="${banStyle(p)}"></div><div class="uhead"><span class="uav">${(p.cphoto || p.photo) ? `<img src="${esc(p.cphoto || p.photo)}" alt="" referrerpolicy="no-referrer">` : esc((p.name || '?').charAt(0))}</span><div class="uinfo"><h1>${esc(p.name || 'Alguém')}</h1>${p.handle ? `<p class="uhandle">@${esc(p.handle)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}<div class="ucount"><span><b>${(p.following || []).length}</b> seguindo</span><span><b>${fol}</b> ${fol === 1 ? 'seguidor' : 'seguidores'}</span><span><b>${revs.filter(x => x.r).length}</b> ${revs.filter(x => x.r).length === 1 ? 'nota' : 'notas'}</span></div></div><div class="uacts">${me ? '<button class="btn ghost" id="uEdit">Editar perfil</button><button class="btn" id="uShare">Compartilhar</button>' : signedIn() ? `<button class="btn ${following ? 'ghost' : ''}" id="uFol">${following ? 'Seguindo ✓' : 'Seguir'}</button>` : '<button class="btn" id="uIn">Entrar para seguir</button>'}</div></div>
 ${p.now && p.showNow !== false ? `<div class="unow">${p.now.thumb ? `<img src="${esc(p.now.thumb)}" alt="">` : ''}<span><small>${p.now.playing && Date.now() - p.now.at < 480000 ? 'Ouvindo agora' : 'Ouviu por último'}</small><b>${esc(p.now.title)}</b><span>${esc(p.now.artist)}</span></span><button class="vpp" id="uPlay" aria-label="Ouvir também">${PLAYI}</button></div>` : ''}
 <h2>Medalhas</h2>${modBadges(p.badges, mod).length ? medalsHTML(modBadges(p.badges, mod), false) : '<p class="muted">Nenhuma medalha ainda.</p>'}
 ${top.length ? '<h2>Mais ouvidas no mês</h2>' + ytRows(top) : ''}
@@ -3873,14 +3888,39 @@ if(needVerify()) return;
 const p = await myProf(); if(!p) return;
 let ban = Number(p.banner) || 0, ph = { big:myPhoto(), small:myPhotoS() }, phChanged = false;
 const gPhoto = FB.user.providerData?.find(x => x.photoURL)?.photoURL || FB.user.photoURL || '';
-const m = modal(`<h3>Editar perfil</h3><div class="epf"><span class="epav" id="pAv"></span><div class="epbt"><button class="btn ghost" id="pPh" type="button">Trocar foto</button>${gPhoto ? '<button class="lnk" id="pPhG" type="button">Usar a foto do Google</button>' : ''}<button class="lnk" id="pPhX" type="button">Remover foto</button><input type="file" id="pPhF" accept="image/*" hidden></div></div><p class="muted" style="margin:14px 0 6px">Nome de usuário</p><div class="hfield"><span>@</span><input class="field" id="pHandle" maxlength="21" placeholder="seu.nome" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(p.handle || '')}"></div><small class="hmsg" id="pHmsg">Letras minúsculas, números, ponto e _. É o seu link: onda/@nome</small><p class="muted" style="margin:14px 0 6px">Nome que aparece no Onda</p><input class="field" id="pName" maxlength="40" placeholder="Seu nome" value="${esc(myName())}"><p class="muted" style="margin:14px 0 6px">Banner</p><div class="seg" style="display:inline-flex;margin-bottom:10px"><button type="button" data-bst="mesh" class="${p.bstyle !== 'flat' ? 'on' : ''}">Mesclado</button><button type="button" data-bst="flat" class="${p.bstyle === 'flat' ? 'on' : ''}">Liso</button></div><div class="bans"><button data-ban="-1" class="banph ${ban === -1 ? 'on' : ''}" title="Pegar a cor que combina com a sua foto">Da foto</button>${BANNERS.map((b, i) => `<button data-ban="${i}" class="${i === ban ? 'on' : ''}" style="background:linear-gradient(135deg,${b[0]},${b[1]})" aria-label="Cor ${i + 1}"></button>`).join('')}</div><p class="muted" style="margin:14px 0 6px">Sobre você</p><input class="field" id="pBio" maxlength="160" placeholder="Ex.: viciado em lo-fi e trilha de anime" value="${esc(p.bio || '')}"><label class="chk"><input type="checkbox" id="pNow" ${p.showNow !== false ? 'checked' : ''}> Mostrar para meus amigos o que estou ouvindo</label><div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar</button></div>`);
+const m = modal(`<div class="eph"><h3>Editar perfil</h3><button class="epx" id="epX" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="eppv" id="epPv"><div class="eppb" id="epPb"></div><div class="eppi"><span class="epav" id="pAv"></span><div><b id="epPn"></b><small id="epPh"></small><p id="epPbio"></p></div></div></div>
+<div class="seg eptabs" role="tablist"><button type="button" data-ept="pf" class="on">Perfil</button><button type="button" data-ept="ap">Aparência</button><button type="button" data-ept="pv">Privacidade</button></div>
+<div class="epbody"><section data-eps="pf" class="on"><div class="epbt"><button class="btn ghost" id="pPh" type="button">Trocar foto</button>${gPhoto ? '<button class="lnk" id="pPhG" type="button">Usar a foto do Google</button>' : ''}<button class="lnk" id="pPhX" type="button">Remover foto</button><input type="file" id="pPhF" accept="image/*" hidden></div>
+<div class="epgrid"><label><span>Nome de usuário</span><div class="hfield"><span>@</span><input class="field" id="pHandle" maxlength="21" placeholder="seu.nome" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(p.handle || '')}"></div><small class="hmsg" id="pHmsg">Letras minúsculas, números, ponto e _. É o seu link: onda/@nome</small></label>
+<label><span>Nome de exibição</span><input class="field" id="pName" maxlength="40" placeholder="Seu nome" value="${esc(myName())}"></label></div>
+<label class="epfull"><span>Sobre você <em id="pBioN"></em></span><textarea class="field" id="pBio" maxlength="160" rows="2" placeholder="Ex.: viciado em lo-fi e trilha de anime">${esc(p.bio || '')}</textarea></label></section>
+<section data-eps="ap"><span class="eplbl">Estilo do banner</span><div class="seg" style="display:inline-flex;margin-bottom:14px"><button type="button" data-bst="mesh" class="${p.bstyle !== 'flat' ? 'on' : ''}">Mesclado</button><button type="button" data-bst="flat" class="${p.bstyle === 'flat' ? 'on' : ''}">Liso</button></div>
+<span class="eplbl">Cor do banner</span><div class="bans"><button type="button" data-ban="-1" class="banph ${ban === -1 ? 'on' : ''}" title="Pegar a cor que combina com a sua foto">Da foto</button>${BANNERS.map((b, i) => `<button type="button" data-ban="${i}" class="${i === ban ? 'on' : ''}" style="background:linear-gradient(135deg,${b[0]},${b[1]})" aria-label="Cor ${i + 1}"></button>`).join('')}</div></section>
+<section data-eps="pv"><label class="chk eprow"><input type="checkbox" id="pNow" ${p.showNow !== false ? 'checked' : ''}><span><b>Mostrar o que estou ouvindo</b><small>Seus amigos veem a música que está tocando no seu perfil</small></span></label><p class="muted" style="margin:12px 0 0;font-size:13px">As outras opções de privacidade (histórico, estatísticas, medalhas, notas e atividade) chegam numa próxima etapa.</p></section></div>
+<div class="epconf" id="epConf" hidden><b>Descartar alterações?</b><span>O que você mudou ainda não foi salvo.</span><div class="mrow"><button class="btn ghost" type="button" id="epKeep">Continuar editando</button><button class="btn danger" type="button" id="epDrop">Descartar</button></div></div>
+<div class="mrow epfoot"><button class="btn ghost" id="mcancel">Cancelar</button><button class="btn" id="mok">Salvar alterações</button></div>`); m.classList.add('epm');
 m.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => { ban = Number(b.dataset.ban); m.querySelectorAll('[data-ban]').forEach(x => x.classList.toggle('on', x === b)); });
 let bst = p.bstyle === 'flat' ? 'flat' : 'mesh';
 m.querySelectorAll('[data-bst]').forEach(b => b.onclick = () => { bst = b.dataset.bst; m.querySelectorAll('[data-bst]').forEach(x => x.classList.toggle('on', x === b)); });
 const paintAv = () => { $('pAv').innerHTML = ph.big ? `<img src="${esc(ph.big)}" alt="" referrerpolicy="no-referrer">` : esc(($('pName')?.value || myName() || '?').trim().charAt(0).toUpperCase()); };
 paintAv();
+let bcolPv = p.banner === -1 ? p.bcol : null;
+const pvPaint = () => { const nm = $('pName').value.trim() || myName() || 'Você', h = handleClean($('pHandle').value); $('epPn').textContent = nm; $('epPh').textContent = h ? '@' + h : ''; $('epPbio').textContent = $('pBio').value.trim(); $('pBioN').textContent = $('pBio').value.length + '/160';
+$('epPb').setAttribute('style', banStyle({ banner:ban, bstyle:bst, bcol:ban === -1 ? (bcolPv || [p.bcol?.[0] ?? 15, p.bcol?.[1] ?? 60]) : null })); };
+const snap = () => JSON.stringify([$('pHandle').value, $('pName').value, $('pBio').value, ban, bst, $('pNow').checked, phChanged ? ph.big : null]), snap0 = snap();
+const dirty = () => snap() !== snap0;
+const fromPhoto = async () => { if(ban !== -1) return; try{ const c = ph.big ? await coverColor(ph.big) : null; if(c){ bcolPv = [Math.round(c[0] * 360), Math.round((c[3] ? Math.max(.2, c[1]) : Math.min(.85, Math.max(.45, c[1]))) * 100)]; pvPaint(); } }catch{} };
+m.querySelectorAll('[data-ept]').forEach(b => b.onclick = () => { m.querySelectorAll('[data-ept]').forEach(x => x.classList.toggle('on', x === b)); m.querySelectorAll('[data-eps]').forEach(x => x.classList.toggle('on', x.dataset.eps === b.dataset.ept)); });
+['pHandle', 'pName', 'pBio'].forEach(id => $(id).addEventListener('input', pvPaint));
+m.querySelectorAll('[data-ban],[data-bst]').forEach(b => b.addEventListener('click', () => { pvPaint(); fromPhoto(); }));
+const conf = on => { $('epConf').hidden = !on; };
+MODAL_GUARD = () => { if(!dirty()) return false; conf(true); return true; };
+$('epKeep').onclick = () => conf(false); $('epDrop').onclick = () => closeModal(true);
+$('epX').onclick = () => closeModal();
+pvPaint(); fromPhoto();
 $('pPh').onclick = () => $('pPhF').click();
-$('pPhF').onchange = async () => { const f = $('pPhF').files[0]; if(!f) return; try{ ph = await readPhoto(f); phChanged = true; paintAv(); }catch{ toast('Não consegui abrir essa imagem. Tente outra (JPG ou PNG).'); } };
+$('pPhF').onchange = async () => { const f = $('pPhF').files[0]; if(!f) return; try{ ph = await readPhoto(f); phChanged = true; paintAv(); fromPhoto(); }catch{ toast('Não consegui abrir essa imagem. Tente outra (JPG ou PNG).'); } };
 if($('pPhG')) $('pPhG').onclick = () => { ph = { big:gPhoto, small:gPhoto }; phChanged = true; paintAv(); };
 $('pPhX').onclick = () => { ph = { big:'', small:'' }; phChanged = true; paintAv(); };
 $('pName').oninput = () => { if(!ph.big) paintAv(); };
@@ -3895,23 +3935,23 @@ if(!handleOk(h)) return hMsg('Use de 3 a 20 caracteres (sem ponto no começo, no
 hMsg('Verificando…');
 hT = setTimeout(async () => { try{ const s = await FB.F.getDoc(FB.F.doc(FB.db, 'handles', h)); if(handleClean($('pHandle')?.value) !== h) return; const free = !s.exists() || s.data().uid === FB.user.uid; hState = { h, ok:free }; hMsg(free ? '@' + h + ' está livre ✓' : '@' + h + ' já é de outra pessoa', !free); }catch{ hMsg('Não consegui verificar agora.', true); } }, 400);
 };
-$('mcancel').onclick = closeModal;
+$('mcancel').onclick = () => closeModal();
 $('mok').onclick = async () => {
 const nm = $('pName').value.trim().replace(/\s+/g, ' ').slice(0, 40); if(!nm) return toast('Digite um nome');
 const nh = handleClean($('pHandle').value), hChanged = nh && nh !== (p.handle || '');
 if(hChanged && (!handleOk(nh) || !hState.ok || hState.h !== nh)) return toast('Escolha um nome de usuário livre (veja a mensagem embaixo do campo)');
-const nameChanged = nm !== myName(), show = $('pNow').checked, b = $('mok'); b.disabled = true; b.textContent = 'Salvando…';
+const nameChanged = nm !== myName(), show = $('pNow').checked, b = $('mok'); b.disabled = true; b.textContent = 'Salvando…'; const bt0 = 'Salvar alterações';
 const oldH = p.handle || '';
-if(hChanged){ try{ await FB.F.setDoc(FB.F.doc(FB.db, 'handles', nh), { uid:FB.user.uid, at:FB.F.serverTimestamp() }); }catch(e){ b.disabled = false; b.textContent = 'Salvar'; return toast('@' + nh + ' acabou de ser pego por outra pessoa. Tente outro.'); } }
+if(hChanged){ try{ await FB.F.setDoc(FB.F.doc(FB.db, 'handles', nh), { uid:FB.user.uid, at:FB.F.serverTimestamp() }); }catch(e){ b.disabled = false; b.textContent = bt0; return toast('@' + nh + ' acabou de ser pego por outra pessoa. Tente outro.'); } }
 const patch = { banner:ban, bstyle:bst, bio:$('pBio').value.trim(), showNow:show, now:show ? p.now : null };
 if(nameChanged) patch.cname = nm;
 if(hChanged) patch.handle = nh;
 if(phChanged){ patch.cphoto = ph.big; patch.cphotoS = ph.small; }
-if(ban === -1){ try{ const c = ph.big ? await coverColor(ph.big) : null; if(!c){ toast('Sua foto não tem cor para combinar. Escolha uma das cores.'); b.disabled = false; b.textContent = 'Salvar'; return; } patch.bcol = [Math.round(c[0] * 360), Math.round((c[3] ? Math.max(.2, c[1]) : Math.min(.85, Math.max(.45, c[1]))) * 100)]; }catch{ toast('Não consegui ler a cor da foto. Escolha uma das cores.'); b.disabled = false; b.textContent = 'Salvar'; return; } }
+if(ban === -1){ try{ const c = ph.big ? await coverColor(ph.big) : null; if(!c){ toast('Sua foto não tem cor para combinar. Escolha uma das cores.'); b.disabled = false; b.textContent = bt0; return; } patch.bcol = [Math.round(c[0] * 360), Math.round((c[3] ? Math.max(.2, c[1]) : Math.min(.85, Math.max(.45, c[1]))) * 100)]; }catch{ toast('Não consegui ler a cor da foto. Escolha uma das cores.'); b.disabled = false; b.textContent = bt0; return; } }
 const saved = await saveProf(patch);
 if(hChanged){ if(saved && oldH) FB.F.deleteDoc(FB.F.doc(FB.db, 'handles', oldH)).catch(()=>{}); if(!saved){ FB.F.deleteDoc(FB.F.doc(FB.db, 'handles', nh)).catch(()=>{}); p.handle = oldH; } }
 if(nameChanged) FB.A.updateProfile(FB.auth.currentUser, { displayName:nm }).catch(()=>{});
-closeModal(); toast('Perfil atualizado'); renderAvatar(); touchProfile().catch(()=>{});
+closeModal(true); toast('Perfil atualizado'); renderAvatar(); touchProfile().catch(()=>{});
 if(nameChanged || phChanged) refreshMyReviews();
 if(S.view === 'user') viewUser(); else if(S.view === 'profile') viewProfile();
 };
