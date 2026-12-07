@@ -309,7 +309,19 @@ body.fson{overflow:hidden}
 #fsm .fsx{position:absolute;top:22px;right:24px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0006;color:#fff}
 #fsm .fsx svg{width:22px;height:22px}
 #fsm .fsctl,#fsm .fsrec,#fsm .fsx,#fsm .fscar{transition:opacity .4s}
-#fsm.idle .fsctl,#fsm.idle .fsrec,#fsm.idle .fsx{opacity:0;pointer-events:none}
+#fsm.idle .fsctl,#fsm.idle .fsrec,#fsm.idle .fsx,#fsm.idle .fsmenu{opacity:0;pointer-events:none}
+#fsm .fsapp{width:auto!important;height:34px!important;border-radius:999px!important;padding:0 12px;gap:8px;display:inline-flex!important;align-items:center;font-size:13px;font-weight:700;background:#ffffff1a}
+#fsm .fsapp i,#fsm .fsmenu i{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+#fsm i.ap-yt{background:#ff2d2d}#fsm i.ap-sp{background:#1ed760}#fsm i.ap-sc{background:#ff7700}
+#fsm .fsmenu{position:fixed;width:220px;padding:8px;border-radius:16px;background:#1c1c1ef2;backdrop-filter:blur(20px);border:1px solid #ffffff1f;box-shadow:0 20px 50px #000a;z-index:3;animation:ctxin .12s ease-out}
+#fsm .fsmenu small{display:block;padding:4px 10px 6px;font-size:12px;opacity:.6}
+#fsm .fsmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:10px;color:#fff;font-size:14px;font-weight:600;text-align:left}
+#fsm .fsmenu button:hover:not(:disabled){background:#ffffff14}
+#fsm .fsmenu button:disabled{opacity:.45;cursor:default}
+#fsm .fsmenu em{margin-left:auto;font-size:11px;font-style:normal;opacity:.8}
+#fsm .fsmenu .ck{margin-left:auto;display:grid}#fsm .fsmenu .ck .ico{width:18px;height:18px}
+#fsm .fscar{cursor:grab;touch-action:pan-y;transition:transform .2s}#fsm .fscar:active{cursor:grabbing}
+#fsm .fspr{height:6px;margin-top:2px}#fsm .fspr:hover{height:8px}
 #fsm.idle{cursor:none}
 #fsm.noly .fsly{display:none}
 .yt.fsbg{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;border-radius:0!important;z-index:69!important;translate:none!important;clip-path:none!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:none!important;box-shadow:none!important;background:#000!important}
@@ -2086,10 +2098,10 @@ const d = new Date();
 $('fsClk').textContent = d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }).replace(/^0/, '');
 const ds = d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' }); $('fsDate').textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
 const tr = curTrack();
-if((tr?.key || '') !== FS.key) fsBuild();
+if((tr?.key || '') !== FS.key){ fsBuild(); FS.appBtn?.(); }
 const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
 $('fsPP').innerHTML = playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-const pos = curPos(), dur = tr?.ms || 0; $('fsPr').firstChild.style.width = dur ? Math.min(100, pos / dur * 100) + '%' : '0%';
+const pos = curPos(), dur = tr?.ms || 0; if(FS.seek == null) $('fsPr').firstChild.style.width = dur ? Math.min(100, pos / dur * 100) + '%' : '0%';
 if(FS.lines.length && !$('fsm').classList.contains('noly')){
 const p = pos + 300 + (FS.off || 0); let i = -1; for(let k = 0; k < FS.lines.length; k++){ if(FS.lines[k].t <= p) i = k; else break; }
 if(i !== FS.cur){ FS.cur = i; const x = i >= 0 ? FS.lines[i].x : ''; fsLine(x && x !== '♪' ? esc(x) : (i < 0 ? `${esc(tr.title)}<small>${esc(tr.artist)}</small>` : '♪'), i < 0); }
@@ -2107,12 +2119,35 @@ document.body.insertAdjacentHTML('beforeend', `<div id="fsm" class="${store.get(
 <button class="fsx" id="fsX" aria-label="Sair da tela cheia" title="Sair (Esc)">${SV('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')}</button>
 <div class="fsctl"><button id="fsPrev" aria-label="Anterior">${SV('<path d="M18 5v14L8 12z"/><path d="M6 5v14"/>', 1)}</button><button id="fsPP" aria-label="Tocar ou pausar"></button><button id="fsNext" aria-label="Próxima">${SV('<path d="M6 5v14l10-7z"/><path d="M18 5v14"/>', 1)}</button>
 <div class="fsnow"><b id="fsT"></b><small id="fsA"></small><div class="fspr" id="fsPr"><i></i></div></div>
-<button id="fsLyB" aria-label="Mostrar ou esconder a letra" title="Letra">${SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button></div></div>`);
+<button id="fsApp" class="fsapp" aria-label="Escolher o app" title="Por qual app ouvir"></button><button id="fsLyB" aria-label="Mostrar ou esconder a letra" title="Letra">${SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button></div></div>`);
 const m = $('fsm');
 $('fsX').onclick = fsClose; $('fsPrev').onclick = () => $('prev').click(); $('fsNext').onclick = () => $('next').click(); $('fsPP').onclick = () => $('pp').click();
 $('fsLyB').onclick = () => { const no = m.classList.toggle('noly'); store.set('fsnoly', no ? '1' : null); FS.cur = -2; };
-$('fsPr').onclick = e => { const tr = curTrack(); if(!tr?.ms) return; const r = $('fsPr').getBoundingClientRect(); seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * tr.ms); };
 m.addEventListener('mousemove', fsWake); m.addEventListener('click', fsWake);
+/* escolher o app (YouTube / Spotify), como um menu que sobe do botão */
+const appBtn = () => { const v = playerPref(), cur = S.src === 'youtube' ? 'yt' : 'sp'; $('fsApp').innerHTML = `<i class="ap-${cur}"></i>${cur === 'yt' ? 'YouTube' : 'Spotify'}`; };
+appBtn(); FS.appBtn = appBtn;
+$('fsApp').onclick = e => { e.stopPropagation(); let mm = $('fsMenu'); if(mm){ mm.remove(); return; }
+const cur = S.src === 'youtube' ? 'yt' : 'sp';
+m.insertAdjacentHTML('beforeend', `<div class="fsmenu" id="fsMenu"><small>Ouvir por</small>${[['yt','YouTube',''],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['sc','SoundCloud','Em breve']].map(([v, l, dis]) => `<button data-app="${v}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}><i class="ap-${v}"></i>${l}${v === cur ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : dis ? `<em>${esc(dis)}</em>` : ''}</button>`).join('')}</div>`);
+mm = $('fsMenu'); const r = $('fsApp').getBoundingClientRect(); mm.style.left = Math.min(innerWidth - 230, r.left + r.width / 2 - 110) + 'px'; mm.style.bottom = (innerHeight - r.top + 10) + 'px';
+mm.querySelectorAll('[data-app]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mm.remove(); if(b.dataset.app !== cur) setPlayerPref(b.dataset.app, true); setTimeout(appBtn, 1500); });
+};
+m.addEventListener('click', e => { if(!e.target.closest('#fsMenu, #fsApp')) $('fsMenu')?.remove(); });
+/* arrastar as capas para os lados (ou rolar o mouse em cima delas) troca de música */
+const car = $('fsCar'); let dx0 = null, moved = false, wheelAt = 0;
+car.addEventListener('pointerdown', e => { dx0 = e.clientX; moved = false; car.setPointerCapture?.(e.pointerId); });
+car.addEventListener('pointermove', e => { if(dx0 == null) return; const d = e.clientX - dx0; if(Math.abs(d) > 8){ moved = true; car.style.transform = `translateX(calc(-50% + ${d * .6}px))`; } });
+car.addEventListener('pointerup', e => { if(dx0 == null) return; const d = e.clientX - dx0; dx0 = null; car.style.transform = ''; if(d < -50) $('next').click(); else if(d > 50) $('prev').click(); });
+car.addEventListener('pointercancel', () => { dx0 = null; car.style.transform = ''; });
+car.addEventListener('click', e => { if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+car.addEventListener('wheel', e => { e.preventDefault(); if(Date.now() - wheelAt < 700) return; wheelAt = Date.now(); (e.deltaY + e.deltaX > 0 ? $('next') : $('prev')).click(); }, { passive:false });
+/* barra de progresso: dá para arrastar */
+const pr = $('fsPr'); let seeking = false;
+const at = e => { const r = pr.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+pr.addEventListener('pointerdown', e => { seeking = true; FS.seek = at(e); pr.setPointerCapture?.(e.pointerId); pr.firstChild.style.width = FS.seek * 100 + '%'; });
+pr.addEventListener('pointermove', e => { if(!seeking) return; FS.seek = at(e); pr.firstChild.style.width = FS.seek * 100 + '%'; });
+pr.addEventListener('pointerup', () => { if(!seeking) return; seeking = false; const tr = curTrack(); if(tr?.ms) seekTo(FS.seek * tr.ms); setTimeout(() => { FS.seek = null; }, 800); });
 if(S.src === 'youtube') $('yt').classList.add('fsbg');
 fsBuild(); fsTick(); fsWake(); FS.t = setInterval(fsTick, 250);
 try{ document.documentElement.requestFullscreen?.({ navigationUI:'hide' }).catch(() => {}); }catch{}
@@ -2608,9 +2643,21 @@ if(store.get('ui_anim') === '0') h.add('noanim');
 if(store.get('ui_compact') === '1') h.add('compact');
 }
 uiApply();
+/* por qual app as músicas tocam (Personalizar e tela cheia). now = troca também a que está tocando */
+const playerPref = () => store.get('player') || (S.ytOnly || spYtMode() ? 'yt' : 'sp');
+function setPlayerPref(v, now){
+if(v === 'sp' && S.ytOnly) return toast('Conecte o Spotify primeiro (Configurações)');
+store.set('player', v); store.set('spyt', v === 'yt' ? '1' : null); store.set('jamsp', v === 'yt' ? '0' : null); store.set('jammode', v === 'yt' ? 'yt' : 'auto');
+if(!S.ytOnly) S.searchType = v === 'yt' ? 'ytmusic' : 'track';
+J.spSig = ''; if(jamOn()){ J.loaded = null; jamApply(); }
+toast(v === 'yt' ? 'Tocando pelo YouTube' : 'Tocando pelo Spotify');
+if(!now || jamOn()) return;
+if(v === 'yt' && S.src !== 'youtube' && S.pb?.item?.type === 'track'){ const t = S.pb.item; api('/me/player/pause', { method:'PUT' }).catch(() => {}); if(S.pb) S.pb.is_playing = false; playSpViaYt([t, ...(spQueue.q || [])], 0); }
+else if(v === 'sp' && S.src === 'youtube'){ const q = S.ytQueue.slice(S.ytI).filter(x => x?.sp); if(!S.ytQueue[S.ytI]?.sp) return toast('Essa música é só do YouTube. As próximas do Spotify já vão tocar por lá'); try{ ytp?.pauseVideo(); }catch{} play({ uris:q.slice(0, 50).map(x => 'spotify:track:' + x.sp) }, null, 0); }
+}
 function persHTML(){
 const seg = (k, t, sub, opts, cur) => `<div class="pset"><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div><div class="seg">${opts.map(([v, l, dis]) => `<button data-ps="${k}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}>${l}</button>`).join('')}</div></div>`;
-const player = store.get('player') || (S.ytOnly || spYtMode() ? 'yt' : 'sp');
+const player = playerPref();
 return '<h2>Personalizar</h2><div class="pers">'
 + seg('player', 'Player preferido', 'Por onde as músicas tocam quando dá para escolher (inclusive na jam)', [['yt','YouTube'],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['sc','SoundCloud', 'Em breve']], player)
 + seg('ui_glass', 'Painéis', 'Deixa a cor da música aparecer por trás dos painéis', [['0','Opacos'],['1','Translúcidos'],['2','Bem translúcidos']], store.get('ui_glass') || '1')
@@ -2628,10 +2675,7 @@ main.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => {
 const k = b.dataset.ps, v = b.dataset.v;
 if(k === 'player'){
 if(v === 'sc') return toast('SoundCloud ainda não está disponível no Onda');
-store.set('player', v); store.set('spyt', v === 'yt' ? '1' : null); store.set('jamsp', v === 'yt' ? '0' : null); store.set('jammode', v === 'yt' ? 'yt' : 'auto');
-if(!S.ytOnly) S.searchType = v === 'yt' ? 'ytmusic' : 'track';
-J.spSig = ''; if(jamOn()){ J.loaded = null; jamApply(); }
-toast(v === 'yt' ? 'Player preferido: YouTube' : 'Player preferido: Spotify');
+setPlayerPref(v);
 } else { store.set(k, v); uiApply(); }
 b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
 });
