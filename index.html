@@ -1006,15 +1006,18 @@ if(store.get('ytkey')) return store.get('ytkey');
 if(keyGate()){ keyAsk('req'); throw new Error('Configure sua chave do YouTube para continuar buscando (Perfil → Configurações)'); }
 return YT_KEY_DEFAULT;
 };
+const LIKED_MAX = 2000;
 const ytSaved = () => { try { return JSON.parse(store.get('ytsaved') || '[]'); } catch { return []; } };
 const isYtSaved = id => ytSaved().some(x => x.id === id);
 function toggleYtSave(id){
 let list = ytSaved(); const on = list.some(x => x.id === id);
-if(on) list = list.filter(x => x.id !== id); else { const it = S.ytIndex.get(id) || S.ytQueue.find(x => x.id === id); if(!it) return toast('Não deu pra salvar essa música, tente de novo'); list.unshift(it); }
-store.set('ytsaved', JSON.stringify(list.slice(0,500)));
+if(on) list = list.filter(x => x.id !== id); else { const it = S.ytIndex.get(id) || S.ytQueue.find(x => x.id === id); if(!it) return toast('Não deu pra salvar essa música, tente de novo'); list.unshift({ ...it, at:Date.now() }); }
+if(!on && list.length > LIKED_MAX) toast(`Você chegou no limite de ${LIKED_MAX} curtidas: a mais antiga saiu da lista`);
+store.set('ytsaved', JSON.stringify(list.slice(0, LIKED_MAX)));
 document.querySelectorAll('[data-ytsave]').forEach(b => { if(b.dataset.ytsave === id){ b.classList.toggle('on', !on); b.innerHTML = heart(!on); } });
 toast(on ? 'Removida das Músicas curtidas' : 'Adicionada às Músicas curtidas');
 renderLib(); if(R.open) renderReel(true);
+if(S.cur === 'ytsaved:' && $('plRows')) PLS.lkRows?.();
 }
 const pls = () => { try { return JSON.parse(store.get('pls') || '[]'); } catch { return []; } };
 function savePls(l){ store.set('pls', JSON.stringify(l)); renderLib(); paintAdds(); if(R.open) renderReel(true); }
@@ -1849,6 +1852,54 @@ e.preventDefault(); ctxShow(e.clientX, e.clientY, title, items);
 document.addEventListener('contextmenu', ctxOpen);
 ['click', 'scroll', 'resize', 'blur'].forEach(ev => addEventListener(ev, e => { if(!CTX.el || (ev === 'blur' && e.target !== window) || (ev === 'scroll' && CTX.el.contains(e.target)) || (ev === 'click' && CTX.el.contains(e.target))) return; ctxClose(); }, true));
 addEventListener('keydown', e => { if(!CTX.el) return; if(e.key === 'Escape') ctxClose(); if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const bs = [...CTX.el.querySelectorAll('button')], i = bs.indexOf(document.activeElement); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]?.focus(); } });
+/* Músicas curtidas: mesma página das playlists (busca, ordem, adicionar, barra fixa), sem o que não faz sentido aqui (capa, nome, convidar) */
+function likedPage(items){
+if(PLS.key !== 'ytsaved') Object.assign(PLS, { key:'ytsaved', q:'', sort:'custom', add:false });
+const FIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+const meta = () => { const l = ytSaved(), n = l.length; return `<span class="pavs"><span class="pav">${myPhotoS() ? `<img src="${esc(myPhotoS())}" alt="" referrerpolicy="no-referrer">` : esc((myName() || 'V').charAt(0).toUpperCase())}</span></span><b>${esc(myName() || 'Você')}</b> <span>• ${n} ${n === 1 ? 'música' : 'músicas'}${n ? ', ' + fmtLong(totalMs(l)) : ''}</span>`; };
+main.innerHTML = `<div class="plstick" id="plStick"><div><button class="bigplay" id="aPlay2" aria-label="Tocar" title="Tocar">${PLAYI}</button><b>Músicas curtidas</b></div></div><div class="hero plh"><span class="ph cover lk hc">${heart(true)}</span><div><small>Playlist fixada</small><h1>Músicas curtidas</h1><p class="pmeta" id="plMeta">${meta()}</p></div></div>`
++ `<div class="acts"><button class="bigplay" id="aPlay" aria-label="Tocar" title="Tocar">${PLAYI}</button><button class="ic" id="aShuf" aria-label="Tocar em ordem aleatória" title="Tocar em ordem aleatória">${SHUFI}</button><button class="ic" id="aMore" aria-label="Mais opções" title="Mais opções">${DOTS}</button></div>`
++ `<div class="plbar"><button class="chip${PLS.add ? ' on' : ''}" id="plAdd">${PLUS} Adicionar</button><span class="plsp"></span><label class="plfind${PLS.q ? ' on' : ''}" title="Buscar nas curtidas">${FIND}<input id="plFind" type="search" placeholder="Buscar nas curtidas" value="${esc(PLS.q)}" autocomplete="off"></label><select id="plSort" class="plsort" aria-label="Ordenar">${[['custom', 'Mais recentes'], ['title', 'Título'], ['artist', 'Artista'], ['dur', 'Duração']].map(([v, l]) => `<option value="${v}"${PLS.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`
++ `<div class="pladd${PLS.add ? '' : ' hide'}" id="plAddBox"><input class="field" id="plAddQ" type="search" placeholder="Procure músicas para curtir (Enter para buscar)" autocomplete="off"><div id="plAddR"></div></div>`
++ `<div class="plth"><span>#</span><span></span><span>Título</span><span class="ad">Curtida em</span><span></span><span title="Duração">⏱</span></div><div id="plRows"></div>`
++ (S.ytOnly ? '' : '<h2>Curtidas no Spotify</h2><div id="spLk"><div class="empty">Carregando…</div></div>');
+const rows = () => { const all = ytSaved(), l = plSorted(all), box = $('plRows'); if(!box) return;
+box.innerHTML = all.length ? (l.length ? ytRows(l, { rate:true, added:true }) : '<div class="empty">Nada encontrado nas suas curtidas.</div>') : '<div class="empty">Toque no coração de qualquer música (ou em <b>+ Adicionar</b>) para ela aparecer aqui.</div>';
+bindYtRows(box, l); ytActs(l); $('plMeta').innerHTML = meta(); };
+rows(); rateChips(items, 'Músicas curtidas');
+$('aPlay2').onclick = () => $('aPlay').click();
+try{ PLS.io?.disconnect(); PLS.io = new IntersectionObserver(([e]) => { const st = $('plStick'); if(st) st.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0) + 80); }, { root:main, rootMargin:'-64px 0px 0px 0px' }); PLS.io.observe(main.querySelector('.acts')); }catch{}
+$('plFind').oninput = e => { PLS.q = e.target.value; e.target.parentElement.classList.toggle('on', !!PLS.q); rows(); };
+$('plSort').onchange = e => { PLS.sort = e.target.value; rows(); };
+/* tirou o coração de uma música aqui: some da lista na hora */
+PLS.lkRows = rows;
+/* + Adicionar: procura e curte sem sair da página */
+let addItems = [], aq = null;
+const addRes = (list, title) => { const box = $('plAddR'); if(!box) return; if(list){ addItems = list; box.dataset.t = title || ''; } const has = new Set(ytSaved().map(x => x.id));
+addItems.forEach(v => S.ytIndex.set(v.id, v));
+box.innerHTML = addItems.length ? (box.dataset.t ? `<p class="muted" style="margin:10px 0 4px">${esc(box.dataset.t)}</p>` : '') + '<div class="list">' + addItems.map((v, i) => `<div class="row plar"><span class="n"></span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></span><span class="ra"><button class="chip${has.has(v.id) ? ' on' : ''}" data-lka="${i}"${has.has(v.id) ? ' disabled' : ''}>${has.has(v.id) ? 'Curtida' : 'Curtir'}</button></span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '';
+box.querySelectorAll('[data-lka]').forEach(b => b.onclick = () => { const it = addItems[Number(b.dataset.lka)]; if(ytSaved().some(x => x.id === it.id)) return; toggleYtSave(it.id); rows(); addRes(); }); };
+const sugg = async () => { const has = new Set(ytSaved().map(x => x.id)); const rec = (typeof recentList === 'function' ? recentList() : []).filter(x => x && x.id && !has.has(x.id)).slice(0, 8); addRes(rec, rec.length ? 'Tocadas recentemente' : ''); };
+const addSearch = async v => { v = v.trim(); if(v.length < 3) return sugg(); $('plAddR').innerHTML = '<div class="empty">Procurando…</div>'; try{ const r = await ytSearch(v, true); if($('plAddQ')?.value.trim() === v) addRes(r.slice(0, 10), ''); }catch(e){ $('plAddR').innerHTML = `<div class="empty">${esc(e.message)}</div>`; } };
+$('plAdd').onclick = () => { PLS.add = !PLS.add; $('plAddBox').classList.toggle('hide', !PLS.add); $('plAdd').classList.toggle('on', PLS.add); if(PLS.add){ if(!addItems.length) sugg(); $('plAddQ').focus(); } };
+$('plAddQ').oninput = e => { clearTimeout(aq); const v = e.target.value; aq = setTimeout(() => addSearch(v), v.trim().length < 3 ? 0 : 1600); };
+$('plAddQ').onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(aq); addSearch(e.target.value); } };
+if(PLS.add) sugg();
+/* ⋯ mais opções */
+$('aMore').onclick = () => {
+const l = ytSaved();
+const b = modal(`<h3>Músicas curtidas</h3><button class="opt" data-a="new"><span class="ph cover">${PLUS}</span><b>Criar playlist com essas músicas</b><span></span></button><button class="opt" data-a="add"><span class="ph cover">${I_QUE}</span><b>Adicionar todas a uma playlist…</b><span></span></button><button class="opt" data-a="grp"><span class="ph cover">${I_GRP}</span><b>Fazer playlist em grupo com elas</b><span></span></button><button class="opt" data-a="q"><span class="ph cover">${I_NEXT}</span><b>Adicionar todas à fila</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+const copy = () => l.map(x => ({ ...cleanIt(x), at:Date.now() }));
+b.querySelector('[data-a="new"]').onclick = () => { if(!l.length) return toast('Você ainda não curtiu nenhuma música'); askName('Nova playlist', 'Minhas curtidas', n => { const all = pls(); const p = { id:'p' + Date.now().toString(36), name:n, items:copy() }; all.push(p); savePls(all); renderLib(); toast(`Playlist “${n}” criada com ${l.length} músicas`); open('pl', p.id); }); };
+b.querySelector('[data-a="add"]').onclick = () => { if(!l.length) return toast('Você ainda não curtiu nenhuma música'); const all = pls(); if(!all.length) return toast('Você ainda não tem playlists. Use “Criar playlist com essas músicas”');
+const m = modal(`<h3>Adicionar ${l.length} músicas em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
+$('mcancel').onclick = closeModal;
+m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${add.length} músicas adicionadas a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
+b.querySelector('[data-a="grp"]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); if(!l.length) return toast('Você ainda não curtiu nenhuma música'); closeModal(); cplInvite({ id:'', name:'Curtidas de ' + (myName() || 'você').split(' ')[0], items:copy() }); };
+b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!l.length) return; if(jamOn()){ (async () => { for(const x of l.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(l, 0); S.ytQueue.push(...l); renderQueue(); toast(`${l.length} músicas na fila`); };
+};
+}
 /* ========== 20. Telas ========== */
 const main = $('main');
 const loading = () => main.innerHTML = '<div class="empty">Carregando…</div>';
@@ -1999,8 +2050,7 @@ return;
 }
 if(kind === 'ytsaved'){
 const items = ytSaved();
-main.innerHTML = hero('Playlist fixada', 'Músicas curtidas', `${likedN()} músicas`, `<span class="ph cover lk hc">${heart(true)}</span>`) + acts(false) + (items.length ? ytRows(items) : '<div class="empty">Toque no coração de qualquer música para ela aparecer aqui.</div>') + (S.ytOnly ? '' : '<h2>Curtidas no Spotify</h2><div id="spLk"><div class="empty">Carregando…</div></div>');
-ytActs(items); bindYtRows(main, items);
+likedPage(items);
 if(!S.ytOnly){
 /* curtidas do Spotify: a API entrega de 50 em 50, então vai buscando todas as páginas e mostrando conforme chegam */
 const key = S.cur, tr = []; let url = '/me/tracks?limit=50';
