@@ -1244,7 +1244,7 @@ ytCtrl = ctrl; ytReady = false;
 if(ytp){ try{ ytp.destroy(); }catch{} $('yt').querySelector('.ytv').innerHTML = '<div id="ytp"></div>'; }
 ytp = new YT.Player('ytp', { width:'100%', height:'100%', playerVars: ctrl ? { playsinline:1, rel:0, iv_load_policy:3 } : { playsinline:1, rel:0, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0 },
 events:{
-onReady: () => { ytReady = true; try{ ytp.setVolume(Number($('vol').value)); }catch{} if(ytPending){ const p = ytPending; ytPending = null; resume = null; ytLoad(p); } else if(resume){ const r = resume; resume = null; r.play ? ytp.loadVideoById({ videoId:r.id, startSeconds:r.t }) : ytp.cueVideoById({ videoId:r.id, startSeconds:r.t }); } },
+onReady: () => { ytReady = true; try{ ytp.setVolume(Number($('vol').value)); }catch{} if(ytPending){ const p = ytPending; ytPending = null; resume = null; ytLoad(p); } else if(!resume && !buildPlayer.done){ buildPlayer.done = true; ytRestore(); } else if(resume){ const r = resume; resume = null; r.play ? ytp.loadVideoById({ videoId:r.id, startSeconds:r.t }) : ytp.cueVideoById({ videoId:r.id, startSeconds:r.t }); } },
 onStateChange: e => { if(e.data === 1 && jamOn() && String(J.loaded || '').startsWith('sp:')){ try{ ytp.pauseVideo(); }catch{} return; } S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 1) poApplyRate(); if(e.data === 0){ if(PO.eot) poSleep(); else ytNext(true); } renderBar(); },
 onError: () => { toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => jamOn() ? jamAuto() : ytNext(false), 800); }
 } });
@@ -1261,6 +1261,28 @@ if(S.src !== 'youtube' && S.pb?.is_playing){ api('/me/player/pause', { method:'P
 S.src = 'youtube'; S.ytQueue = items.slice(); S.ytI = i;
 $('yt').classList.remove('off');
 ytLoad(items[i]);
+}
+/* lembra o que estava tocando (fila, música e segundo) para continuar depois de atualizar a página */
+function ytSaveState(){
+try{
+if(jamOn() || S.src !== 'youtube' || !S.ytQueue?.[S.ytI]?.id) return;
+let t = 0; try{ t = ytReady ? Math.floor(ytp.getCurrentTime() || 0) : 0; }catch{}
+const a = Math.max(0, S.ytI - 50), q = S.ytQueue.slice(a, a + 200).map(x => cleanIt({ id:x.id, title:x.title, channel:x.channel, thumb:x.thumb, ms:x.ms, sp:x.sp }));
+store.set('resume', JSON.stringify({ q, i:S.ytI - a, t, sh:!!S.ytShuffle, at:Date.now() }));
+}catch{}
+}
+function ytRestore(){
+try{
+if(jamOn() || S.ytQueue?.length || S.pb?.is_playing) return;
+const r = JSON.parse(store.get('resume') || 'null'); if(!r?.q?.length || Date.now() - r.at > 7 * 864e5) return;
+const it = r.q[r.i]; if(!it?.id) return;
+r.q.forEach(x => S.ytIndex.set(x.id, x));
+S.src = 'youtube'; S.ytQueue = r.q; S.ytI = r.i; S.ytShuffle = !!r.sh; S.ytPlaying = false;
+$('yt').classList.remove('off'); $('ytt').textContent = it.title; ytHide(true);
+ytp.cueVideoById({ videoId:it.id, startSeconds:r.t || 0 });
+try{ ytp.setVolume(Number($('vol').value)); }catch{}
+renderBar(); renderNow?.();
+}catch(e){ console.warn('resume', e); }
 }
 function ytHide(h){ $('app').classList.toggle('ytpaused', h); setTimeout(setBelow, 0); }
 function ytLoad(it){
@@ -1293,7 +1315,7 @@ else return toast('Fim da fila');
 ytLoad(S.ytQueue[S.ytI]);
 }
 function ytPrev(){ if(jamOn()) return jamSkip(-1); if(R.open) return reelStep(-1); if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
-function leaveYT(){ if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} ytHide(false); $('yt').classList.add('off'); ytView(false); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
+function leaveYT(){ store.set('resume', null); if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} ytHide(false); $('yt').classList.add('off'); ytView(false); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
 function renderQueue(){
 const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 20);
 q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate'));
@@ -2335,7 +2357,7 @@ if(Object.keys(s).length) await F.setDoc(F.doc(FB.db, 'stats', today()), body, {
 if(Object.keys(u).length && signedIn()) await F.setDoc(F.doc(FB.db, 'users', FB.user.uid), { ...inc(u), lastSeen:F.serverTimestamp() }, { merge:true });
 }catch(e){ console.warn('stats', e); }
 }
-addEventListener('pagehide', flushStats); document.addEventListener('visibilitychange', () => { if(document.hidden) flushStats(); });
+addEventListener('pagehide', () => { flushStats(); ytSaveState(); }); setInterval(ytSaveState, 5000); document.addEventListener('visibilitychange', () => { if(document.hidden) flushStats(); });
 function visitStats(){
 if(S.visitDone) return; S.visitDone = true;
 const d = devInfo(), h = new Date().toLocaleString('en-US', { timeZone:'America/Sao_Paulo', hour:'2-digit', hour12:false }).replace(/\D/g, '').padStart(2, '0').slice(-2);
