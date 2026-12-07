@@ -1716,7 +1716,7 @@ box.innerHTML = p.items.length ? (l.length ? ytRows(l, { pl:true, rate:true, add
 bindYtRows(box, l); };
 rows();
 const refresh = async () => { const np = grp ? await cplGet(p.id).catch(() => null) : pls().find(x => x.id === p.id); if(np && S.cur === key){ p = np; rows(); $('plMeta').innerHTML = meta(); ytActs(p.items); addRes(); } };
-ytActs(p.items); rateChips(p.items, p.name);
+ytActs(p.items);
 /* ao descer a lista, aparece uma barra fixa com ▶ e o nome, e o cabeçalho da tabela fica preso embaixo dela (como no Spotify) */
 $('aPlay2').onclick = () => $('aPlay').click();
 try{ PLS.io?.disconnect(); PLS.io = new IntersectionObserver(([e]) => { const st = $('plStick'); if(st) st.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0) + 80); }, { root:main, rootMargin:'-64px 0px 0px 0px' }); PLS.io.observe(main.querySelector('.acts')); }catch{}
@@ -1866,7 +1866,7 @@ main.innerHTML = `<div class="plstick" id="plStick"><div><button class="bigplay"
 const rows = () => { const all = ytSaved(), l = plSorted(all), box = $('plRows'); if(!box) return;
 box.innerHTML = all.length ? (l.length ? ytRows(l, { rate:true, added:true }) : '<div class="empty">Nada encontrado nas suas curtidas.</div>') : '<div class="empty">Toque no coração de qualquer música (ou em <b>+ Adicionar</b>) para ela aparecer aqui.</div>';
 bindYtRows(box, l); ytActs(l); $('plMeta').innerHTML = meta(); };
-rows(); rateChips(items, 'Músicas curtidas');
+rows();
 $('aPlay2').onclick = () => $('aPlay').click();
 try{ PLS.io?.disconnect(); PLS.io = new IntersectionObserver(([e]) => { const st = $('plStick'); if(st) st.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0) + 80); }, { root:main, rootMargin:'-64px 0px 0px 0px' }); PLS.io.observe(main.querySelector('.acts')); }catch{}
 $('plFind').oninput = e => { PLS.q = e.target.value; e.target.parentElement.classList.toggle('on', !!PLS.q); rows(); };
@@ -2026,7 +2026,7 @@ const show = (items, stale) => {
 if(S.cur !== key) return;
 const cover = kind === 'ytliked' ? `<span class="ph cover yts hc">${heart(true)}</span>` : items[0]?.thumb ? `<img class="hc" src="${esc(items[0].thumb)}" alt="">` : `<span class="ph cover hc">${NOTE}</span>`;
 main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(false) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + (items.length ? ytRows(items, { rate:true }) : '<div class="empty">Nenhum vídeo disponível aqui.</div>');
-ytActs(items); bindYtRows(main, items); rateChips(items, title);
+ytActs(items); bindYtRows(main, items);
 main.querySelector('.acts').insertAdjacentHTML('beforeend', '<button class="chip" id="aHide" title="Esconder da biblioteca">Esconder da biblioteca</button>'); $('aHide').onclick = () => gHide(kind === 'ytliked' ? 'liked' : id);
 if(stale) $('gRe').onclick = () => gConnect(() => open(kind, id));
 };
