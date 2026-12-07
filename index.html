@@ -25,7 +25,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 body{margin:0;background:var(--tint2);overflow:hidden;-webkit-tap-highlight-color:transparent;caret-color:transparent}input,textarea{caret-color:auto}
 button{cursor:pointer;border:0;background:none}
 [role=button],.row,.li,.tile,.sc,.chip,.opt,.dev,a,input[type=range],.np img,.np .ph,.np .t,.lyr p[data-li]{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
 .hide{display:none!important}
 .gate{min-height:100%;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(120% 80% at 80% 0%,#3a1d2a 0%,transparent 60%),radial-gradient(100% 70% at 0% 100%,#3b2a12 0%,transparent 55%),var(--base)}
 .card{width:min(460px,100%);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px}
@@ -684,10 +684,18 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .li img,.li .ph{border-radius:12px}
 .cover>svg{width:46%;height:46%}
 .ytmb{display:none}
-.cfg{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;margin:0 0 28px;max-width:980px}
-.cfgn{display:flex;flex-direction:column;gap:4px;position:sticky;top:0;align-self:start}
+.cfg{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;margin:0 0 28px}
+@media(min-width:1280px){.cfg section.on[data-sec],.cfg.q section.hit[data-sec]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.cfg section>:is(.cfgt,.cfgpv,.cfgh,.conns,.sets,.cfgkb,[data-q]:has(.thbox)),.cfg section>.pset:has(.seg button:nth-child(5)){grid-column:1/-1}.cfg .cfgkb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.ptop{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}@media(min-width:1150px){.ptop{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}}
+.psum{background:var(--panel);border-radius:16px;padding:16px 18px}.psum:empty{display:none}.psh{display:flex;align-items:center;justify-content:space-between;gap:10px}.psh b{font-size:16px}
+.psk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.psk div{background:var(--panel2);border-radius:12px;padding:10px 12px}.psk b{display:block;font-size:17px}.psk span{font-size:12px;color:color-mix(in srgb,var(--ink) 65%,transparent)}
+.psc{display:flex;align-items:flex-end;gap:8px;height:110px;padding:4px 2px 20px}.psc div{flex:1;height:100%;position:relative;display:flex;align-items:flex-end}.psc i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--acc) 55%,transparent);transition:height .4s}.psc div:last-child i{background:var(--acc)}.psc small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.psum h4{margin:14px 0 6px;font-size:13px;color:color-mix(in srgb,var(--ink) 70%,transparent);font-weight:600}.psl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.psl li{display:flex;align-items:center;gap:10px;min-width:0;border-radius:8px}.psl li[role=button]{cursor:pointer}.psl li[role=button]:hover{background:var(--panel2)}.psl img,.psl .ph{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:none}.psl .sav{border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel2)}
+.psl b{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psl b em{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}.psl small{font-size:12px;color:var(--mute);flex:none}
+.cfgn{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px;align-self:start;z-index:2}
 .cfgn button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mute);font-weight:600;font-size:14px;text-align:left;transition:background .15s,color .15s}
-.cfgn button svg{width:18px;height:18px;flex:none}.cfgn button:hover{background:var(--panel);color:var(--ink)}.cfgn button.on{background:var(--panel2);color:var(--ink)}
+.cfgn button svg{width:18px;height:18px;flex:none}.cfgn button:hover{background:var(--panel);color:var(--ink)}.cfgn button.on{background:color-mix(in srgb,var(--acc) 16%,var(--panel));color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}.cfgn button.on svg{color:var(--acc)}
 .cfgb{min-width:0;border-left:1px solid var(--line);padding-left:20px}
 .cfgs{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:0 14px;margin:0 0 14px;border:1px solid transparent}.cfgs:focus-within{border-color:#ffffff33}
 .cfgs svg{width:16px;height:16px;color:var(--mute);flex:none}.cfgs input{flex:1;background:none;border:0;color:var(--ink);font:inherit;padding:10px 0;outline:none}
@@ -1232,7 +1240,7 @@ function keyAsk(why){ if(why === 'quota') notify('quota-' + today(), 'As buscas 
 if(Date.now() - keyAsked < 6e5 || !$('modal').classList.contains('hide')) return; keyAsked = Date.now(); setTimeout(() => keyModal(why), 0); }
 const ytKey = () => {
 if(store.get('ytkey')) return store.get('ytkey');
-if(keyGate()){ keyAsk('req'); throw new Error('Configure sua chave do YouTube para continuar buscando (Perfil → Configurações)'); }
+if(keyGate()){ keyAsk('req'); throw new Error('Configure sua chave do YouTube para continuar buscando (Configurações)'); }
 return YT_KEY_DEFAULT;
 };
 const LIKED_MAX = 2000;
@@ -1907,7 +1915,7 @@ catch(e){ if(e.message !== 'relogin') toast(e.message); }
 function gLogout(){
 try{ if(G.token) google.accounts.oauth2.revoke(G.token, () => {}); }catch{}
 ['g','gtok','gexp','gme','gpls','gshow'].forEach(k => store.set(k, null)); G.token = null; G.exp = 0; try{ Object.keys(localStorage).filter(k => k.startsWith('onda_gc_')).forEach(k => localStorage.removeItem(k)); }catch{}
-renderAvatar(); renderLib(); toast('YouTube desconectado'); S.view === 'profile' ? viewProfile() : go('home');
+renderAvatar(); renderLib(); toast('YouTube desconectado'); S.view === 'settings' ? viewSettings() : S.view === 'profile' ? viewProfile() : go('home');
 }
 const vidItem = v => ({ id: v.id, title: decode(v.snippet.title), channel: decode(v.snippet.channelTitle).replace(/\s*-\s*(topic|tópico)$/i, ''), thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default || {}).url || '', ms: isoMs(v.contentDetails?.duration) });
 async function gVideos(ids){
@@ -2696,7 +2704,7 @@ document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', 
 $('homeBtn').classList.toggle('on', v === 'home');
 if($('yt').classList.contains('big')) ytView(false);
 main.scrollTop = 0;
-({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser, friends: viewFriends })[v]();
+({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, settings: viewSettings, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser, friends: viewFriends })[v]();
 }
 /* ========== 21. Dispositivos ========== */
 async function showDevices(){
@@ -2722,9 +2730,9 @@ function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
 const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
-m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="friends">Amigos${CP.inv.length ? ` <span class="rqn">${CP.inv.length}</span>` : ''}</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="prof">Configurações</button>';
+m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="set">Configurações</button><button data-m="friends">Amigos${CP.inv.length ? ` <span class="rqn">${CP.inv.length}</span>` : ''}</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="set">Configurações</button>';
 m.classList.remove('hide');
-m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), stats: () => go('stats'), reviews: () => go('reviews'), friends: () => go('friends'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
+m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), set: () => go('settings'), stats: () => go('stats'), reviews: () => go('reviews'), friends: () => go('friends'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
 /* ========== 23. Conta (Firebase): perfil, sincronização e estatísticas ========== */
 const FB_CFG = { apiKey:'AIzaSyBD2Z7G_NEfPqW-QDrh8oEmbHmp3GTrJBw', authDomain:'eminent-parsec-516113-v0.firebaseapp.com', projectId:'eminent-parsec-516113-v0', storageBucket:'eminent-parsec-516113-v0.firebasestorage.app', messagingSenderId:'754866507696', appId:'1:754866507696:web:4c34b617f6a54d5db91075' };
@@ -2763,7 +2771,7 @@ await checkAdmin();
 renderAvatar();
 if(signedIn()){ touchProfile().catch(()=>{}); syncPull().catch(()=>{}); hRestore().catch(()=>{}); }
 PF.me = null; PF.ft = 0; paintFriends(true); PF.lastNow = ''; pushNow();
-if(S.view === 'profile') viewProfile(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews(); else if(S.view === 'friends') viewFriends();
+if(S.view === 'profile') viewProfile(); else if(S.view === 'settings') viewSettings(); else if(S.view === 'admin') viewAdmin(); else if(S.view === 'user') viewUser(); else if(S.view === 'stats') viewStats(); else if(S.view === 'reviews') viewReviews(); else if(S.view === 'friends') viewFriends();
 rateBox($('nowRate')); rateBox($('qRate'));
 }
 async function fbGoogle(){
@@ -3027,18 +3035,20 @@ main.querySelectorAll('[data-rg]').forEach(i => { const out = i.nextElementSibli
 const fsSave = p => { store.set('fsset', JSON.stringify({ ...JSON.parse(store.get('fsset') || '{}'), ...p })); };
 main.querySelectorAll('[data-fk]').forEach(b => b.onclick = () => { const k = b.dataset.fk; fsSave({ [k]:k === 'idle' ? Number(b.dataset.v) : b.dataset.v }); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
 main.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => { b.classList.toggle('on'); fsSave({ keep:[...main.querySelectorAll('[data-kp].on')].map(x => x.dataset.kp) }); });
-main.querySelectorAll('[data-rst]').forEach(b => b.onclick = () => { const c = CFG_CATS.find(x => x[0] === b.dataset.rst); ask('Restaurar padrões de ' + c[1].toLowerCase() + '?', 'Só as opções desta categoria voltam ao normal.', 'Restaurar').then(ok => { if(!ok) return; c[3].forEach(k => store.set(k, null)); uiApply(); TH.url = '-'; themeFor(curTrack()?.thumb || ''); toast('Padrões restaurados'); viewProfile(); }); });
+main.querySelectorAll('[data-rst]').forEach(b => b.onclick = () => { const c = CFG_CATS.find(x => x[0] === b.dataset.rst); ask('Restaurar padrões de ' + c[1].toLowerCase() + '?', 'Só as opções desta categoria voltam ao normal.', 'Restaurar').then(ok => { if(!ok) return; c[3].forEach(k => store.set(k, null)); uiApply(); TH.url = '-'; themeFor(curTrack()?.thumb || ''); toast('Padrões restaurados'); cfgRe(); }); });
 main.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => {
 const on = b.classList.contains('on'), k = b.dataset.cn;
 if(b.classList.contains('soon')) return toast({ sc:'SoundCloud', am:'Apple Music', amz:'Amazon Music', ytm:'YouTube Music' }[k] + ' ainda não está disponível no Onda. Em breve!');
-if(k === 'yt') return on ? ask('Desconectar o YouTube?', 'Suas playlists do YouTube saem da biblioteca do Onda.', 'Desconectar', true).then(ok => ok && gLogout()) : gConnect(() => viewProfile());
+if(k === 'yt') return on ? ask('Desconectar o YouTube?', 'Suas playlists do YouTube saem da biblioteca do Onda.', 'Desconectar', true).then(ok => ok && gLogout()) : gConnect(() => cfgRe());
 if(on){ ask('Desconectar o Spotify?', 'Você pode conectar de novo quando quiser.', 'Desconectar', true).then(ok => { if(ok){ ['access','refresh','exp','verifier'].forEach(x => store.set(x, null)); store.set('ytonly', '1'); location.replace(REDIRECT); } }); }
 else { store.set('ytonly', null); location.replace(REDIRECT); }
 });
 $('cfgExp').onclick = () => { const o = { onda:1, data:{} }; CFG_KEYS.forEach(k => { const v = store.get(k); if(v != null) o.data[k] = v; }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type:'application/json' })); a.download = 'onda-configuracoes.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Configurações exportadas'); };
 $('cfgImp').onclick = () => $('cfgFile').click();
-$('cfgFile').onchange = async () => { const f = $('cfgFile').files[0]; if(!f) return; try{ const o = JSON.parse(await f.text()); if(!o?.onda || typeof o.data !== 'object') throw 0; let n = 0; CFG_KEYS.forEach(k => { if(typeof o.data[k] === 'string'){ store.set(k, o.data[k]); n++; } }); uiApply(); TH.url = '-'; themeFor(curTrack()?.thumb || ''); toast(n ? 'Configurações importadas' : 'O arquivo não tinha configurações'); viewProfile(); }catch{ toast('Esse arquivo não é de configurações do Onda'); } };
+$('cfgFile').onchange = async () => { const f = $('cfgFile').files[0]; if(!f) return; try{ const o = JSON.parse(await f.text()); if(!o?.onda || typeof o.data !== 'object') throw 0; let n = 0; CFG_KEYS.forEach(k => { if(typeof o.data[k] === 'string'){ store.set(k, o.data[k]); n++; } }); uiApply(); TH.url = '-'; themeFor(curTrack()?.thumb || ''); toast(n ? 'Configurações importadas' : 'O arquivo não tinha configurações'); cfgRe(); }catch{ toast('Esse arquivo não é de configurações do Onda'); } };
 }
+const cfgRe = () => S.view === 'settings' ? viewSettings() : viewProfile();
+function viewSettings(){ setTop('page'); S.view = 'settings'; main.innerHTML = settingsHTML().replace('<h2>Configurações</h2>', '<h1 class="vtitle">Configurações</h1>'); bindSettings(); }
 async function viewProfile(){
 setTop('page'); S.view = 'profile';
 main.innerHTML = '<div class="empty">Carregando…</div>';
@@ -3047,7 +3057,7 @@ if(S.view !== 'profile') return;
 if(signedIn()) await modGet(FB.user.uid);
 if(!signedIn()){
 main.innerHTML = `<div class="pcard"><h1 style="margin:0 0 8px">Crie seu perfil</h1><p>Com uma conta (Google ou e-mail), suas músicas curtidas e playlists ficam salvas na sua conta e aparecem iguais no celular e no PC.</p><button class="btn" id="pIn">Entrar ou criar conta</button></div>`;
-main.insertAdjacentHTML('beforeend', settingsHTML()); bindSettings();
+main.insertAdjacentHTML('beforeend', '<button class="btn ghost" id="pSet0" style="margin-top:14px">Configurações</button>'); $('pSet0').onclick = () => go('settings');
 $('pIn').onclick = () => fbSignIn().catch(()=>{}); return;
 }
 const u = FB.user; let d = {};
@@ -3056,17 +3066,31 @@ if(S.view !== 'profile') return;
 const pp0 = await myProf(); if(S.view !== 'profile') return;
 profBg(pp0);
 const hd = pp0?.handle || '';
-main.innerHTML = `<div class="ig"><button class="igav" id="pAvB" title="Trocar foto">${myPhoto() ? `<img src="${esc(myPhoto())}" alt="" referrerpolicy="no-referrer">` : esc((myName() || '?').charAt(0))}</button><div class="igr"><div class="igt"><h1>${esc(hd || myName() || 'Você')}</h1>${isAdmin() ? '<span class="igtag">Administrador</span>' : ''}</div>${hd ? `<p class="ignm">${esc(myName())}</p>` : '<button class="lnk ignm" id="pHnew">Escolher um nome de usuário (@)</button>'}<div class="igc"><span><b id="igN">–</b> notas</span><button class="lnk0" id="igFb"><b id="igF">–</b> seguidores</button><button class="lnk0" id="igSb"><b id="igS">${(pp0?.following || []).length}</b> seguindo</button></div></div></div>
-<div class="igb"><button class="btn ghost" id="pEdN">Editar perfil</button><button class="btn ghost" id="pShr">Compartilhar perfil</button></div>
+main.innerHTML = `<div class="ptop"><div><div class="ig"><button class="igav" id="pAvB" title="Trocar foto">${myPhoto() ? `<img src="${esc(myPhoto())}" alt="" referrerpolicy="no-referrer">` : esc((myName() || '?').charAt(0))}</button><div class="igr"><div class="igt"><h1>${esc(hd || myName() || 'Você')}</h1>${isAdmin() ? '<span class="igtag">Administrador</span>' : ''}</div>${hd ? `<p class="ignm">${esc(myName())}</p>` : '<button class="lnk ignm" id="pHnew">Escolher um nome de usuário (@)</button>'}<div class="igc"><span><b id="igN">–</b> notas</span><button class="lnk0" id="igFb"><b id="igF">–</b> seguidores</button><button class="lnk0" id="igSb"><b id="igS">${(pp0?.following || []).length}</b> seguindo</button></div></div></div>
+<div class="igb"><button class="btn ghost" id="pEdN">Editar perfil</button><button class="btn ghost" id="pShr">Compartilhar perfil</button><button class="btn ghost" id="pSet">Configurações</button></div>
 <p class="muted igm">${esc(u.email || '')} · no Onda desde ${dmy(d.createdAt)}</p>
-<div class="kpis"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b>${d.visits || 0}</b><span>vezes que abriu</span></div></div>
-<p class="muted">✓ Curtidas e playlists sincronizadas com a sua conta.</p>
+<div class="kpis"><div class="kc"><b>${ytSaved().length}</b><span>músicas curtidas</span></div><div class="kc"><b>${pls().length}</b><span>playlists</span></div><div class="kc"><b>${d.plays || 0}</b><span>músicas tocadas</span></div><div class="kc"><b id="igH">–</b><span>ouvindo música</span></div></div>
+<p class="muted">✓ Curtidas e playlists sincronizadas com a sua conta.</p></div><aside class="psum" id="pSum"></aside></div>
 <div class="pubc" id="pubC"></div><h2>Medalhas</h2>${medalsHTML(myMedals(), true)}
-` + settingsHTML(); bindSettings();
+`; $('pSet').onclick = () => go('settings'); profSum();
 $('pEdN').onclick = editProfile; $('pAvB').onclick = editProfile; $('pShr').onclick = shareProfile; if($('pHnew')) $('pHnew').onclick = editProfile;
 $('igFb').onclick = $('igSb').onclick = () => go('friends');
 (async () => { try{ const F = FB.F; const [rv, fo] = await Promise.all([ F.getDocs(F.query(F.collection(FB.db, 'reviews'), F.where('uid', '==', FB.user.uid), F.limit(300))), F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where('following', 'array-contains', FB.user.uid), F.limit(500))) ]); if($('igN')) $('igN').textContent = rv.docs.map(x => x.data()).filter(x => visRev(x) && x.r > 0).length; if($('igF')) $('igF').textContent = fo.docs.filter(x => x.id !== FB.user.uid).length; }catch{} })();
 myProf().then(pp => { const c = $('pubC'); if(!c || !pp) return; c.innerHTML = `<div class="pubb" style="${banStyle(pp)}"></div><div class="pubt"><b>Perfil público</b><span>${pp.bio ? esc(pp.bio) : 'É o que seus amigos veem: banner, medalhas, o que você está ouvindo e suas notas.'}</span></div><div class="acts" style="margin:0;flex-wrap:wrap"><button class="btn" id="pubV">Ver</button><button class="btn ghost" id="pubE">Editar</button><button class="btn ghost" id="pubS">Copiar link</button></div>`; $('pubV').onclick = () => openUser(FB.user.uid); $('pubE').onclick = editProfile; $('pubS').onclick = shareProfile; });
+}
+/* resumo dos hábitos ao lado do perfil (dados reais do histórico, somando os aparelhos da conta) */
+async function profSum(){
+const H = await hAll(); if(S.view !== 'profile') return; const all = hAgg(H, '0000', today()), A = hAgg(H, dAgo(6), today());
+if($('igH')) $('igH').textContent = fmtH(all.s); const box = $('pSum'); if(!box) return;
+const days = []; for(let i = 6; i >= 0; i--){ const k = dAgo(i); days.push([k, A.days[k] || 0, ['dom','seg','ter','qua','qui','sex','sáb'][new Date(k + 'T12:00:00').getDay()]]); }
+const mx = Math.max(1, ...days.map(x => x[1])), arts = topOf(A.art, 3).filter(([a]) => a && a !== '—'), tops = topOf(A.t, 3);
+box.innerHTML = `<div class="psh"><b>Seus últimos 7 dias</b><button class="lnk" id="psGo">Ver estatísticas</button></div>`
++ (A.s < 60 ? `<p class="muted" style="margin:4px 0 0">Ainda sem música esta semana. Assim que você ouvir, seus hábitos aparecem aqui.</p>` :
+`<div class="psk"><div><b>${fmtH(A.s)}</b><span>ouvindo</span></div><div><b>${A.p}</b><span>músicas tocadas</span></div><div><b>${A.active}</b><span>dias ativos</span></div></div>
+<div class="psc">${days.map(([k, v, l]) => `<div title="${dBr(k)}: ${fmtH(v)}"><i style="height:${Math.max(v ? 4 : 0, v / mx * 100)}%"></i><small>${l}</small></div>`).join('')}</div>
+${arts.length ? `<h4>Artistas mais ouvidos</h4><ol class="psl">${arts.map(([a, v]) => `<li><span class="ph sav">${esc(a.charAt(0).toUpperCase())}</span><b>${esc(a)}</b><small>${fmtH(v)}</small></li>`).join('')}</ol>` : ''}
+${tops.length ? `<h4>Músicas mais ouvidas</h4><ol class="psl">${tops.map(([id, v], i) => { const it = hItem(H, id); return `<li data-pt="${i}" role="button" tabindex="0">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : '<span class="ph"></span>'}<b>${esc(it.title)}<em>${esc(it.channel || '')}</em></b><small>${fmtH(v)}</small></li>`; }).join('')}</ol>` : ''}`);
+$('psGo').onclick = () => go('stats'); const list = tops.map(([id]) => hItem(H, id)); box.querySelectorAll('[data-pt]').forEach(r => r.onclick = () => ytPlay(list, Number(r.dataset.pt)));
 }
 /* ========== 26. Painel do administrador ========== */
 function hbars(obj){
