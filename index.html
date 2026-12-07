@@ -97,13 +97,14 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .now{grid-row:2;grid-column:3;background:var(--bg);border-radius:10px;padding:16px 12px 8px;display:none;min-height:0;flex-direction:column}
 .app.nowon .now{display:flex}
 .app.idle .bar{display:none}.app.idle{padding-bottom:8px}
-.now.vid{padding-top:228px}
+.now.vid{--vpad:228px;padding-top:var(--vpad)}
 .now h3{font-size:22px;margin:0 4px 2px;line-height:1.2}
 .now .sub{color:var(--mute);padding:0 4px}
 .nowart{width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;margin-bottom:14px}
 .nowact{display:flex;gap:2px;margin:8px 0 6px}
 .now h4{font-size:15px;margin:8px 4px 4px}
-.nowq{flex:1;overflow-y:auto;min-height:0}
+/* o painel inteiro rola quando não cabe (com a jam em cima, a nota e a fila passavam por baixo da barra) */
+.now{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}.now>*{flex-shrink:0}.app.nowon .yt:not(.big):not(.reel){translate:0 calc(-1 * var(--nsc, 0px));clip-path:inset(var(--nsc, 0px) 0 0 0 round 8px)}.nowq{flex:1 0 auto;min-height:0}
 .nowq .row{grid-template-columns:44px minmax(0,1fr) auto;padding:6px 4px}.nowq .row .n,.nowq .row .d{display:none}
 .bar{grid-column:1/-1;grid-row:3;padding:6px 8px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;align-items:center;gap:16px}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
@@ -186,7 +187,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 /* Player do YouTube */
 .yt{position:fixed;right:16px;bottom:calc(var(--below,90px) + 8px);width:356px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px #000b;z-index:9;transition:opacity .2s,transform .2s}
 .app.ytpaused .yt:not(.big):not(.reel){opacity:0;transform:translateY(20px);pointer-events:none;visibility:hidden}
-.app.ytpaused .now.vid{padding-top:16px}
+.app.ytpaused .now.vid{--vpad:16px}
 .app.ytpaused .main{padding-bottom:40px!important}
 .yt.off{opacity:0;transform:translateY(20px);pointer-events:none;visibility:hidden}
 .yth{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;background:var(--panel2);font-size:13px}
@@ -240,7 +241,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .rsz{display:none}
 @media(min-width:1100px){
 :root{--sideW:var(--sideU,300px);--nowW:var(--nowU,380px)}
-.now.vid{padding-top:calc((var(--nowW) - 24px) * 9 / 16 + 42px)}
+.now.vid{--vpad:calc((var(--nowW) - 24px) * 9 / 16 + 42px)}
 .side,.now{position:relative}
 .rsz{display:block;position:absolute;top:0;bottom:0;width:12px;cursor:col-resize;z-index:4;touch-action:none}
 .rsz::after{content:'';position:absolute;top:10px;bottom:10px;left:5px;width:2px;border-radius:2px;background:transparent;transition:background .15s}
@@ -1299,6 +1300,8 @@ n.dataset.k = key;
 if(!n.contains(RSZR)) n.appendChild(RSZR);
 setBelow(); lyCheck(); themeFor(curTrack()?.thumb || ''); paintNowCard(); nowJamPaint(); nowJamPanel(); clearTimeout(PF.pt); PF.pt = setTimeout(pushNow, 4000);
 }
+/* o clipe acompanha a rolagem do painel da direita (ele fica por cima, fixo na tela) */
+$('now').addEventListener('scroll', () => { const n = $('now'); document.documentElement.style.setProperty('--nsc', (n.classList.contains('vid') ? n.scrollTop : 0) + 'px'); }, { passive:true });
 /* com a música parada, o lugar da nota vira um convite para começar uma Jam (dá para fechar; volta depois de 3 dias) */
 function nowJamPaint(){
 const n = $('now'); if(!n) return; const rb = $('nowRate');
