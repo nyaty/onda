@@ -84,7 +84,7 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .libh b{font-size:17px}
 .lib{overflow-y:auto;flex:1}
 .li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:8px;width:100%;text-align:left}
-.li:hover{background:var(--panel)}.li.on{background:var(--panel2)}.li.on b{color:var(--acc)}
+.li:hover{background:var(--panel)}.li.on{background:var(--panel2)}.li.drag{opacity:.4}.li.dropb{box-shadow:inset 0 2px 0 var(--acc)}.li.dropa{box-shadow:inset 0 -2px 0 var(--acc)}.li[draggable=true]{cursor:grab}.li.on b{color:var(--acc)}
 .li img,.li .ph{width:48px;height:48px;object-fit:cover}
 .li b,.li .lt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li b{font-weight:500}.li .lt span{font-size:13px;color:var(--mute)}
@@ -1703,6 +1703,27 @@ const spShowOthers = () => store.get('spothers') === '1';
 function spOthersBtn(){ const n = S.spPls.filter(spOther).length; if(!n || (S.libF && S.libF !== 'sp')) return ''; const on = spShowOthers(), t = on ? 'Esconder playlists de outras pessoas' : `Mostrar ${n} ${n === 1 ? 'playlist' : 'playlists'} de outras pessoas`;
 const eye = on ? '<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/>' : '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 return `<button class="lothers" data-spo="1" title="${t}" aria-label="${t}"><span class="loi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${eye}</svg>${on ? '' : `<i>${n}</i>`}</span><span class="lot">${t}</span></button>`; }
+/* ordem da biblioteca escolhida arrastando (a fixada "Músicas curtidas" fica sempre em cima) */
+const libKey = x => x.k + ':' + (x.id || '');
+const libOrder = () => { try{ return JSON.parse(store.get('liborder') || '[]'); }catch{ return []; } };
+function libSort(a){ const o = libOrder(); if(!o.length) return a; const pos = new Map(o.map((k, i) => [k, i])); return a.map((x, i) => [x, i]).sort(([x, i], [y, j]) => (x.pin ? -1e9 : pos.get(libKey(x)) ?? 1e6 + i) - (y.pin ? -1e9 : pos.get(libKey(y)) ?? 1e6 + j)).map(([x]) => x); }
+function libMove(key, to){ /* to: índice novo entre as não fixadas, ou 'top' / 'end' */
+const keys = libItems().filter(x => !x.pin).map(libKey).filter(k => k !== key);
+const at = to === 'top' ? 0 : to === 'end' ? keys.length : Math.max(0, Math.min(keys.length, to));
+keys.splice(at, 0, key); store.set('liborder', JSON.stringify(keys)); renderLib();
+}
+function libDrag(root){
+let dragKey = null;
+root.querySelectorAll('.li[data-open]').forEach(el => {
+const key = el.dataset.open + ':' + (el.dataset.id || ''); if(el.dataset.open === 'ytsaved') return;
+el.draggable = true;
+el.addEventListener('dragstart', e => { dragKey = key; el.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', key); }catch{} });
+el.addEventListener('dragend', () => { dragKey = null; root.querySelectorAll('.li').forEach(x => x.classList.remove('drag', 'dropb', 'dropa')); });
+el.addEventListener('dragover', e => { if(!dragKey || dragKey === key) return; e.preventDefault(); const r = el.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2; root.querySelectorAll('.li').forEach(x => x.classList.remove('dropb', 'dropa')); el.classList.add(after ? 'dropa' : 'dropb'); });
+el.addEventListener('dragleave', () => el.classList.remove('dropb', 'dropa'));
+el.addEventListener('drop', e => { e.preventDefault(); if(!dragKey || dragKey === key) return; const after = el.classList.contains('dropa'); const keys = libItems().filter(x => !x.pin).map(libKey).filter(k => k !== dragKey); let at = keys.indexOf(key); if(at < 0) return; if(after) at++; libMove(dragKey, at); });
+});
+}
 function libItems(){
 const a = [];
 a.push({ k:'ytsaved', name:'Músicas curtidas', sub:`Playlist fixada · ${likedN()} músicas`, pin:true, cov:`<span class="ph cover lk">${heart(true)}</span>` });
@@ -1710,7 +1731,7 @@ pls().forEach(p => a.push({ k:'pl', id:p.id, name:p.name, sub:`Playlist · ${p.i
 cpls().forEach(p => a.push({ k:'cpl', id:p.id, name:p.name, grp:true, sub:`Em grupo · ${(p.members || []).length} pessoas`, cov:cov(p) }));
 S.spPls.filter(p => !spOther(p) || spShowOthers()).forEach(p => a.push({ k:'playlist', id:p.id, name:p.name, sub:'Playlist · ' + (p.owner?.display_name || 'Spotify'), cov:img(p.images) }));
 if(gOn()){ if(gShown('liked')) a.push({ k:'ytliked', name:'Curtidos no YouTube', sub:'Playlist · YouTube', cov:`<span class="ph cover yts">${heart(true)}</span>` }); gPls().filter(p => gShown(p.id)).forEach(p => a.push({ k:'ytpl', id:p.id, name:p.name, sub:`Playlist do YouTube · ${p.count} vídeos`, cov: p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph cover yts">${NOTE}</span>` })); }
-return a;
+return libSort(a);
 }
 const LIBF = { mine:{ t:'Criadas por você', k:['pl'] }, grp:{ t:I_GRP + 'Em grupo', k:['cpl'] }, yt:{ t:'YouTube', k:['ytliked','ytpl'] }, sp:{ t:'Spotify', k:['playlist'] } };
 function libChips(){
@@ -1725,7 +1746,7 @@ const libHTML = () => libItems().filter(x => !S.libF || x.pin || LIBF[S.libF].k.
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, b.dataset.id)); }
 const gAddBtn = () => gOn() ? '' : `<button class="li add" data-gadd="1" title="Trazer do YouTube"><span class="ph">${PLUS}</span><span class="lt"><b>Trazer do YouTube</b><span>Suas playlists e curtidos</span></span></button>`;
 function bindGAdd(root){ root.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => gConnect()); }
-function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + spOthersBtn() + (S.libF ? '' : gAddBtn()); const so = $('lib').querySelector('[data-spo]'); if(so) so.onclick = () => { store.set('spothers', spShowOthers() ? null : '1'); renderLib(); }; bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); if(S.view === 'library') viewLibrary(); }
+function renderLib(){ if(S.libF === undefined) S.libF = store.get('libf') || ''; const c = libChips(); $('lib').innerHTML = c + libHTML() + spOthersBtn() + (S.libF ? '' : gAddBtn()); const so = $('lib').querySelector('[data-spo]'); if(so) so.onclick = () => { store.set('spothers', spShowOthers() ? null : '1'); renderLib(); }; bindOpen($('lib')); bindGAdd($('lib')); bindChips($('lib')); libDrag($('lib')); if(S.view === 'library') viewLibrary(); }
 /* ========== 19b. Página de playlist do Onda (só sua ou em grupo), no estilo do Spotify ==========
 capa em mosaico, dono e duração, buscar e ordenar dentro da playlist, "+ Adicionar" sem sair da página, "Nome e detalhes" e data em que cada música entrou */
 const PLS = { key:'', q:'', sort:'custom', add:false };
@@ -1873,6 +1894,7 @@ return items;
 function ctxOnPage(k, id, sel, then){ open(k, id); let n = 0; const t = setInterval(() => { const b = $(sel.replace('#', '')); if(b || ++n > 30){ clearInterval(t); if(b){ b.click(); then && setTimeout(then, 80); } } }, 100); }
 function ctxLibItems(li){
 const k = li.dataset.open, id = li.dataset.id, items = [{ t:'Abrir', ico:CI.open, run:() => open(k, id) }, { t:'Tocar', ico:CI.play, run:() => ctxOnPage(k, id, '#aPlay') }];
+if(k !== 'ytsaved') items.push({ t:'Mover para o topo', ico:CI.open, run:() => { libMove(k + ':' + (id || ''), 'top'); toast('Movida para o topo da biblioteca'); } }, { t:'Mover para o fim', ico:CI.queue, run:() => libMove(k + ':' + (id || ''), 'end') });
 if(k === 'pl'){ const p = pls().find(y => y.id === id); if(!p) return items;
 items.push('-', { t:'Renomear e descrição', ico:CI.ed, run:() => ctxOnPage(k, id, '#plEdit') }, { t:'Trocar capa', ico:CI.cov, run:() => coverModal(p) }, { t:'Fazer playlist em grupo', ico:CI.grp, run:() => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); cplInvite(p); } }, '-',
 { t:'Excluir playlist', ico:CI.rm, danger:true, run:() => ask(`Excluir “${p.name}”?`, 'A playlist some deste aparelho e da sua conta. Não dá para desfazer.', 'Excluir', true).then(ok => { if(!ok) return; savePls(pls().filter(y => y.id !== p.id)); renderLib(); if(S.cur === 'pl:' + p.id) go('home'); toast('Playlist excluída'); }) }); }
@@ -2343,7 +2365,7 @@ $('vOk').onclick = async () => { try{ await FB.A.reload(FB.auth.currentUser); FB
 }
 const needVerify = () => { if(signedIn() && !verified()){ verifyNote(); return true; } return false; };
 /* dados que são da conta: ao sair, vão para a nuvem e são apagados deste aparelho (senão iam parar na próxima conta que entrasse aqui) */
-const ACCT_KEYS = ['hist', 'histuid', 'ytsaved', 'pls', 'gshow', 'recent', 'notifs', 'dirty', 'ytkey', 'gtok', 'gexp', 'g', 'gme', 'gpls'];
+const ACCT_KEYS = ['liborder', 'hist', 'histuid', 'ytsaved', 'pls', 'gshow', 'recent', 'notifs', 'dirty', 'ytkey', 'gtok', 'gexp', 'g', 'gme', 'gpls'];
 function acctClear(){ ACCT_KEYS.forEach(k => store.set(k, null)); HS.d = null; HS.dirty = false; ytCache.clear?.(); }
 async function fbSignOut(){
 if(!FB.auth) return;
@@ -2398,13 +2420,14 @@ if(isNew){ data.createdAt = F.serverTimestamp(); stat('signups'); }
 await F.setDoc(ref, data, { merge:true });
 }
 /* Sincronização da biblioteca (curtidas, playlists) com a nuvem */
-const SY = { t:0, applying:false, keys:['ytsaved', 'pls', 'gshow'] };
+const SY = { t:0, applying:false, keys:['ytsaved', 'pls', 'gshow', 'liborder'] };
 window.__onStore = k => { if(SY.applying || !SY.keys.includes(k)) return; store.set('dirty', '1'); if(signedIn()) syncPush(); };
 async function syncPull(){
 if(!signedIn()) return;
 keyPull();
 const F = FB.F, ref = F.doc(FB.db, 'users', FB.user.uid, 'lib', 'main');
 let cloud; try{ const snap = await F.getDoc(ref); cloud = snap.exists() ? snap.data() : null; }catch(e){ return; }
+try{ const od = await F.getDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'order')); if(od.exists() && od.data().o && od.data().o !== '[]'){ SY.applying = true; store.set('liborder', od.data().o); SY.applying = false; } }catch{}
 if(!cloud) return syncPush(true);
 const cs = JSON.parse(cloud.ytsaved || '[]'), cp = JSON.parse(cloud.pls || '[]');
 const merge = store.get('syncuid') !== FB.user.uid || store.get('dirty');
@@ -2426,6 +2449,7 @@ clearTimeout(SY.t); if(!now){ SY.t = setTimeout(() => syncPush(true), 1500); ret
 const F = FB.F;
 try{
 await F.setDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'main'), { ytsaved:store.get('ytsaved') || '[]', pls:store.get('pls') || '[]', gshow:store.get('gshow'), updatedAt:F.serverTimestamp() });
+F.setDoc(F.doc(FB.db, 'users', FB.user.uid, 'lib', 'order'), { o:store.get('liborder') || '[]' }).catch(() => {});
 store.set('dirty', null); store.set('syncuid', FB.user.uid);
 }catch(e){ console.warn('sync', e); if(!SY.warned){ SY.warned = true; toast('Não consegui salvar na nuvem agora. Fica salvo neste aparelho.'); } }
 }
