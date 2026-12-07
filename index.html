@@ -283,6 +283,7 @@ body.fson{overflow:hidden}
 #fsm .fsc{width:min(120px,14vh);flex:none;border-radius:12px;overflow:hidden;background:#fff1;box-shadow:0 18px 40px #0009;transition:transform .5s,opacity .5s;cursor:pointer;position:relative}
 #fsm .fsc img,#fsm .fsc .ph{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 #fsm .fsc .fsct{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:11px;font-weight:700;background:linear-gradient(#0000,#000c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#fsm .fsc.fsgap{visibility:hidden}#fsm .fsc .fsnowb{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:999px;background:#fff;color:#000;font-size:10px;font-weight:800;font-style:normal}#fsm .fsc.c0:not(.on)::after{content:"Tocar";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14px;background:#0006;opacity:0;transition:opacity .2s}#fsm .fsc.c0:not(.on):hover::after{opacity:1}
 #fsm .fsc.c0{width:min(160px,18vh);transform:translateZ(60px);z-index:3;outline:2px solid #fff6}
 #fsm .fsc.l1{transform:rotateY(35deg) translateX(40px) scale(.85);opacity:.75;z-index:2;margin-right:-30px}
 #fsm .fsc.r1{transform:rotateY(-35deg) translateX(-40px) scale(.85);opacity:.75;z-index:2;margin-left:-30px}
@@ -2068,20 +2069,28 @@ b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!l.length) re
 fundo com o clipe (ou a capa desfocada), relógio grande, a linha da letra no meio, capas da fila em 3D, tocadas recentemente ao lado e controles que somem com o mouse parado */
 const FS = { on:false, key:'', t:0, idle:0, lyKey:'', lines:[], cur:-2 };
 const fsThumb = it => it?.thumb ? (it.id && /ytimg|youtube/.test(it.thumb) ? 'https://i.ytimg.com/vi/' + it.id + '/hqdefault.jpg' : it.thumb) : '';
-function fsCards(){
-if(S.src === 'youtube'){ const q = S.ytQueue || [], i = S.ytI; return [-2, -1, 0, 1, 2].map(d => ({ d, it:q[i + d] })).filter(x => x.it).map(x => ({ d:x.d, title:x.it.title, img:fsThumb(x.it), go:() => { if(jamOn()) return jamPlayAt(i + x.d); S.ytI = i + x.d; ytLoad(S.ytQueue[S.ytI]); } })); }
-const it = S.pb?.item; if(!it) return [];
+/* capas: a lista inteira (fila do YouTube, ou atual + fila do Spotify); FS.view anda por ela sem trocar a música */
+function fsList(){
+if(S.src === 'youtube'){ const q = S.ytQueue || []; return { cur:S.ytI, l:q.map((it, k) => ({ title:it.title, img:fsThumb(it), go:() => { if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[k]); } })) }; }
+const it = S.pb?.item; if(!it) return { cur:0, l:[] };
 const im = t => (t.album?.images || [])[0]?.url || '';
-return [{ d:0, title:it.name, img:im(it) }, ...(spQueue.q || []).slice(0, 2).map((t, k) => ({ d:k + 1, title:t.name, img:im(t) }))];
+return { cur:0, l:[{ title:it.name, img:im(it) }, ...(spQueue.q || []).map((t, k) => ({ title:t.name, img:im(t), go:async () => { toast('Pulando para “' + t.name + '”…'); for(let n = 0; n <= k; n++){ try{ await api('/me/player/next', { method:'POST' }); }catch{ break; } } spQueue.at = 0; setTimeout(poll, 600); } }))] };
+}
+function fsCards(){
+const { cur, l } = fsList(); const c = Math.max(0, Math.min(l.length - 1, cur + (FS.view || 0))); FS.view = c - cur;
+return [-2, -1, 0, 1, 2].map(d => ({ d, k:c + d })).filter(x => l[x.k]).map(x => ({ d:x.d, ...l[x.k], playing:x.k === cur, k:x.k }));
+}
+function fsPaintCards(){
+const cls = { '-2':'l2', '-1':'l1', 0:'c0', 1:'r1', 2:'r2' }, cards = fsCards(); if(!$('fsCar')) return;
+$('fsCar').innerHTML = [-2, -1, 0, 1, 2].map(d => cards.some(c => c.d === d) ? '' : `<span class="fsc ${cls[d]} fsgap" style="order:${d}"></span>`).join('') + cards.map((c, k) => `<button style="order:${c.d}" class="fsc ${cls[c.d]}${c.playing ? ' on' : ''}" data-fc="${k}" title="${esc(c.title)}">${c.img ? `<img src="${esc(c.img)}" alt="">` : '<span class="ph"></span>'}${c.playing ? '<em class="fsnowb">Tocando</em>' : ''}<span class="fsct">${esc(c.title)}</span></button>`).join('');
+$('fsCar').querySelectorAll('[data-fc]').forEach(b => b.onclick = () => { const c = cards[+b.dataset.fc]; if(c.playing){ FS.view = 0; return fsPaintCards(); } if(c.d !== 0){ FS.view += c.d; return fsPaintCards(); } FS.view = 0; c.go?.(); });
 }
 function fsBuild(){
 const m = $('fsm'); if(!m) return; const tr = curTrack();
 FS.key = tr?.key || '';
 m.classList.toggle('vid', S.src === 'youtube' && !!tr); $('yt').classList.toggle('fsbg', S.src === 'youtube' && !!tr);
 m.querySelector('.fsbg').style.backgroundImage = tr?.thumb ? `url("${String(S.src === 'youtube' ? fsThumb(S.ytQueue[S.ytI]) : tr.thumb).replace(/"/g, '%22')}")` : '';
-const cls = { '-2':'l2', '-1':'l1', 0:'c0', 1:'r1', 2:'r2' }, cards = fsCards();
-$('fsCar').innerHTML = cards.map((c, k) => `<button class="fsc ${cls[c.d]}" data-fc="${k}" title="${esc(c.title)}">${c.img ? `<img src="${esc(c.img)}" alt="">` : '<span class="ph"></span>'}<span class="fsct">${esc(c.title)}</span></button>`).join('');
-$('fsCar').querySelectorAll('[data-fc]').forEach(b => b.onclick = () => cards[+b.dataset.fc].go?.());
+FS.view = 0; fsPaintCards();
 $('fsT').textContent = tr?.title || 'Nada tocando'; $('fsA').textContent = tr?.artist || '';
 const rec = recentList().filter(x => x && x.id && x.id !== S.ytQueue?.[S.ytI]?.id).slice(0, 8);
 $('fsRec').innerHTML = rec.length ? '<b>Tocadas recentemente</b>' + rec.map((x, k) => `<button data-fr="${k}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="">` : '<span class="ph"></span>'}<i>${esc(x.title)}<small>${esc(x.channel || '')}</small></i></button>`).join('') : '';
@@ -2134,14 +2143,14 @@ mm = $('fsMenu'); const r = $('fsApp').getBoundingClientRect(); mm.style.left = 
 mm.querySelectorAll('[data-app]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mm.remove(); if(b.dataset.app !== cur) setPlayerPref(b.dataset.app, true); setTimeout(appBtn, 1500); });
 };
 m.addEventListener('click', e => { if(!e.target.closest('#fsMenu, #fsApp')) $('fsMenu')?.remove(); });
-/* arrastar as capas para os lados (ou rolar o mouse em cima delas) troca de música */
+/* arrastar as capas para os lados (ou rolar o mouse em cima delas) só passeia pela fila; tocar só clicando na capa do meio */
 const car = $('fsCar'); let dx0 = null, moved = false, wheelAt = 0;
-car.addEventListener('pointerdown', e => { dx0 = e.clientX; moved = false; car.setPointerCapture?.(e.pointerId); });
-car.addEventListener('pointermove', e => { if(dx0 == null) return; const d = e.clientX - dx0; if(Math.abs(d) > 8){ moved = true; car.style.transform = `translateX(calc(-50% + ${d * .6}px))`; } });
-car.addEventListener('pointerup', e => { if(dx0 == null) return; const d = e.clientX - dx0; dx0 = null; car.style.transform = ''; if(d < -50) $('next').click(); else if(d > 50) $('prev').click(); });
+car.addEventListener('pointerdown', e => { dx0 = e.clientX; moved = false; });
+m.addEventListener('pointermove', e => { if(dx0 == null) return; const d = e.clientX - dx0; if(Math.abs(d) > 8){ moved = true; car.style.transform = `translateX(calc(-50% + ${d * .6}px))`; } });
+m.addEventListener('pointerup', e => { if(dx0 == null) return; const d = e.clientX - dx0; dx0 = null; car.style.transform = ''; if(Math.abs(d) > 50){ FS.view = (FS.view || 0) + (d < 0 ? 1 : -1) * Math.max(1, Math.round(Math.abs(d) / 140)); fsPaintCards(); } });
 car.addEventListener('pointercancel', () => { dx0 = null; car.style.transform = ''; });
 car.addEventListener('click', e => { if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-car.addEventListener('wheel', e => { e.preventDefault(); if(Date.now() - wheelAt < 700) return; wheelAt = Date.now(); (e.deltaY + e.deltaX > 0 ? $('next') : $('prev')).click(); }, { passive:false });
+car.addEventListener('wheel', e => { e.preventDefault(); if(Date.now() - wheelAt < 180) return; wheelAt = Date.now(); FS.view = (FS.view || 0) + (e.deltaY + e.deltaX > 0 ? 1 : -1); fsPaintCards(); }, { passive:false });
 /* barra de progresso: dá para arrastar */
 const pr = $('fsPr'); let seeking = false;
 const at = e => { const r = pr.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
