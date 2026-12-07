@@ -920,6 +920,8 @@ async function poll(){
 try{
 const pb = await api('/me/player?additional_types=episode');
 if(pb && S.ppHold && Date.now() < S.ppHold.until) pb.is_playing = S.ppHold.v;
+/* nada tocando no Spotify (ex.: atualizou a página): mostra a última música pausada, pronta para continuar */
+if(!pb?.item && S.src !== 'youtube' && !S.ytQueue?.length && !jamOn()){ const r = spRestoreGet(); if(r){ if(!S.pb?.restored) S.pb = { item:r.item, is_playing:false, progress_ms:r.pos, context:r.ctx ? { uri:r.ctx } : null, shuffle_state:r.sh, repeat_state:r.rp, restored:true }; S.pbAt = Date.now(); renderBar(); return; } }
 S.pb = pb; S.pbAt = Date.now();
 if(pb?.device?.id) S.deviceId = pb.device.id;
 renderBar();
@@ -1341,8 +1343,24 @@ try{
 if(jamOn() || S.src !== 'youtube' || !S.ytQueue?.[S.ytI]?.id) return;
 let t = 0; try{ t = ytReady ? Math.floor(ytp.getCurrentTime() || 0) : 0; }catch{}
 const a = Math.max(0, S.ytI - 50), q = S.ytQueue.slice(a, a + 200).map(x => cleanIt({ id:x.id, title:x.title, channel:x.channel, thumb:x.thumb, ms:x.ms, sp:x.sp }));
-store.set('resume', JSON.stringify({ q, i:S.ytI - a, t, sh:!!S.ytShuffle, at:Date.now() }));
+store.set('resume', JSON.stringify({ q, i:S.ytI - a, t, sh:!!S.ytShuffle, at:Date.now() })); store.set('spresume', null);
 }catch{}
+}
+/* o mesmo para o Spotify: ao atualizar, o player do Spotify deste navegador some; guardamos música, playlist e segundo */
+function spSaveState(){
+try{
+if(jamOn() || S.src === 'youtube' || S.pb?.restored) return; const it = S.pb?.item; if(!it || it.type !== 'track' || !it.uri) return;
+const item = { id:it.id, uri:it.uri, type:'track', name:it.name, duration_ms:it.duration_ms, artists:(it.artists || []).map(a => ({ name:a.name, id:a.id })), album:{ images:(it.album?.images || []).slice(0, 2) } };
+store.set('spresume', JSON.stringify({ item, ctx:S.pb.context?.uri || null, pos:Math.floor(curPos()), sh:!!S.pb.shuffle_state, rp:S.pb.repeat_state || 'off', at:Date.now() })); store.set('resume', null);
+}catch{}
+}
+function spRestoreGet(){ try{ const r = JSON.parse(store.get('spresume') || 'null'); return r?.item?.uri && Date.now() - r.at < 7 * 864e5 ? r : null; }catch{ return null; } }
+async function spResume(){
+const r = spRestoreGet(); if(!r) return false;
+const dev = S.sdkDevice || S.deviceId, body = r.ctx && !/^spotify:(artist|user):/.test(r.ctx) ? { context_uri:r.ctx, offset:{ uri:r.item.uri }, position_ms:r.pos || 0 } : { uris:[r.item.uri], position_ms:r.pos || 0 };
+try{ await api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method:'PUT', body }); }
+catch(e){ try{ await api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method:'PUT', body:{ uris:[r.item.uri], position_ms:r.pos || 0 } }); }catch(e2){ toast('O Spotify não deixou continuar: ' + e2.message); return true; } }
+if(S.pb) S.pb.restored = false; spHold(true); setTimeout(poll, 700); setTimeout(poll, 2000); return true;
 }
 function ytRestore(){
 try{
@@ -2578,7 +2596,7 @@ if(Object.keys(s).length) await F.setDoc(F.doc(FB.db, 'stats', today()), body, {
 if(Object.keys(u).length && signedIn()) await F.setDoc(F.doc(FB.db, 'users', FB.user.uid), { ...inc(u), lastSeen:F.serverTimestamp() }, { merge:true });
 }catch(e){ console.warn('stats', e); }
 }
-addEventListener('pagehide', () => { flushStats(); ytSaveState(); }); setInterval(ytSaveState, 5000); document.addEventListener('visibilitychange', () => { if(document.hidden) flushStats(); });
+addEventListener('pagehide', () => { flushStats(); ytSaveState(); spSaveState(); }); setInterval(() => { ytSaveState(); spSaveState(); }, 5000); document.addEventListener('visibilitychange', () => { if(document.hidden) flushStats(); });
 function visitStats(){
 if(S.visitDone) return; S.visitDone = true;
 const d = devInfo(), h = new Date().toLocaleString('en-US', { timeZone:'America/Sao_Paulo', hour:'2-digit', hour12:false }).replace(/\D/g, '').padStart(2, '0').slice(-2);
@@ -4090,6 +4108,7 @@ $('pp').addEventListener('click', async () => {
 if(Date.now() - ppAt < 500) return; ppAt = Date.now();
 if(jamOn()) return jamToggle();
 if(yt()){ if(!ytReady) return; if(S.ytPlaying) ytp.pauseVideo(); else { ytHide(false); ytp.playVideo(); } return; }
+if(S.pb?.restored){ spResume(); return; }
 if(S.player && S.deviceId === S.sdkDevice){ spHold(!S.pb?.is_playing); S.player.togglePlay(); setTimeout(poll, 600); return; }
 const was = !!S.pb?.is_playing; spHold(!was);
 try{ await api('/me/player/' + (was ? 'pause' : 'play') + (S.deviceId ? '?device_id=' + encodeURIComponent(S.deviceId) : ''), { method:'PUT' }); setTimeout(poll, 900); }
