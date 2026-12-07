@@ -341,8 +341,45 @@ body.fson{overflow:hidden}
 #fsm .fsedbar button.pri{background:#fff;color:#000}
 #fsm.edit .fsedbar{display:flex}
 #fsm.edit .fsed{background:#fff;color:#000}
-#fsm.edit [data-blk]{outline:2px dashed #ffffffb0;outline-offset:8px;border-radius:14px;cursor:move;pointer-events:auto!important;opacity:1!important}
-#fsm.edit [data-blk].drag{outline-color:#fff;outline-style:solid}
+#fsm.edit [data-blk]{outline:1.5px dashed #ffffff70;outline-offset:8px;border-radius:14px;cursor:move;pointer-events:auto!important;opacity:var(--bo,1)!important}
+#fsm.edit [data-blk].sel{outline-color:transparent}
+#fsm.edit [data-blk].hid{opacity:.3!important}
+#fsm:not(.edit) [data-blk].hid{display:none!important}
+#fsm [data-blk][data-blk]{opacity:calc(var(--ui-o) * var(--bo,1))}
+#fsm.edit [data-blk]:not(.drag){transition:translate .25s ease,transform .25s ease,opacity .3s}
+#fsm.edit [data-blk].drag{transition:none}
+#fsm .fsrec{backdrop-filter:blur(var(--bb,24px)) saturate(1.4)!important;-webkit-backdrop-filter:blur(var(--bb,24px)) saturate(1.4)!important}
+#fsm .fsctl{backdrop-filter:blur(var(--bb,24px)) saturate(1.4)!important;-webkit-backdrop-filter:blur(var(--bb,24px)) saturate(1.4)!important}
+#fsm .fssel{display:none;position:absolute;border:1.5px solid #fff;border-radius:14px;pointer-events:none;z-index:4;box-shadow:0 0 0 1px #0004}
+#fsm.edit .fssel.on{display:block}
+#fsm .fssel i{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0008;pointer-events:auto}
+#fsm .fssel i:nth-child(1){left:-6px;top:-6px;cursor:nwse-resize}#fsm .fssel i:nth-child(2){right:-6px;top:-6px;cursor:nesw-resize}
+#fsm .fssel i:nth-child(3){left:-6px;bottom:-6px;cursor:nesw-resize}#fsm .fssel i:nth-child(4){right:-6px;bottom:-6px;cursor:nwse-resize}
+#fsm .fsgd{display:none;position:absolute;z-index:4;pointer-events:none;background:#7cc4ff}
+#fsm .fsgd.on{display:block}
+#fsm #fsGx{top:0;bottom:0;width:1px}#fsm #fsGy{left:0;right:0;height:1px}
+#fsm .fsep,#fsm .fsprof{display:none;position:absolute;z-index:6;width:230px;padding:14px;border-radius:16px;background:#141416ee;backdrop-filter:blur(24px);border:1px solid #ffffff1f;box-shadow:0 20px 50px #000a;font-size:12.5px;animation:ctxin .14s ease-out}
+#fsm.edit .fsep.on,#fsm.edit .fsprof.on{display:block}
+#fsm .fsep b,#fsm .fsprof b{display:block;font-size:13px;margin:0 0 10px}
+#fsm .fsep label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#fsm .fsep label span{opacity:.8}
+#fsm .fsep input[type=range]{width:110px;accent-color:#fff}
+#fsm .fsep select{background:#ffffff14;color:#fff;border:1px solid #ffffff26;border-radius:8px;padding:4px 6px;font:inherit;max-width:120px}
+#fsm .fsep select option,#fsm .fsprof option{background:#1c1c1e}
+#fsm .fsep input[type=color]{width:34px;height:24px;border:0;background:none;padding:0;cursor:pointer}
+#fsm .fsep input[type=checkbox]{accent-color:#fff;width:16px;height:16px}
+#fsm .fsep .fsepb,#fsm .fsprof .fsnew button{width:100%;padding:7px;border-radius:999px;background:#ffffff1a;color:#fff;font-weight:700;font-size:12.5px}
+#fsm .fsprof{top:72px;left:50%;transform:translateX(-50%)}
+#fsm .fsprof .pr{display:flex;align-items:center;gap:4px;margin:0 0 4px}
+#fsm .fsprof .pr .pn{flex:1;text-align:left;padding:7px 10px;border-radius:10px;color:#fff;font-size:13px}
+#fsm .fsprof .pr .pn:hover{background:#ffffff14}#fsm .fsprof .pr.cur .pn{background:#ffffff26;font-weight:700}
+#fsm .fsprof .pr button.ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;opacity:.6}
+#fsm .fsprof .pr button.ic:hover{opacity:1;background:#ffffff14}#fsm .fsprof .pr button.ic svg{width:14px;height:14px}
+#fsm .fsprof input{flex:1;min-width:0;background:#ffffff14;color:#fff;border:1px solid #ffffff26;border-radius:8px;padding:6px 8px;font:inherit}
+#fsm .fsprof .fsnew{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff1a}
+#fsm .fsprof .fsnew button{width:auto;padding:6px 12px}
+#fsm .fsedbar .ic{width:32px;height:32px;padding:0;display:grid;place-items:center}#fsm .fsedbar .ic svg{width:16px;height:16px}
+#fsm .fsedbar .ic:disabled{opacity:.35}
 #fsm.edit [data-blk] *{pointer-events:none}
 #fsm.edit .fsrec{display:block!important}
 /* ajustes da tela cheia */
@@ -375,7 +412,8 @@ body.fson{overflow:hidden}
 #fsm.swap .fsbg,#fsm.swap .fscen{animation:fsswap .7s ease}
 @keyframes fsswap{from{opacity:.25;filter:blur(8px)}}
 #fsm .fsctl,#fsm .fsrec,#fsm .fsx,#fsm .fsed,#fsm .fscar,#fsm .fscen,#fsm .fslyw{transition:opacity .6s ease,transform .6s ease,filter .6s ease}
-#fsm.idle .fsctl{transform:translateX(-50%) translateY(20px)}
+#fsm.idle .fsctl{transform:translateX(-50%) translateY(20px) scale(var(--bs,1))}
+#fsm .fscen{transform:translate(-50%,-50%) scale(var(--bs,1))}#fsm .fslyw,#fsm .fscar,#fsm .fsctl{transform:translateX(-50%) scale(var(--bs,1))}#fsm .fsrec{transform:translateY(-50%) scale(var(--bs,1))}
 #fsm.idle:not(.keep-clk) .fsclk,#fsm.idle:not(.keep-date) .fsdate,#fsm.idle:not(.keep-ly) .fslyw,#fsm.idle:not(.keep-rec) .fsrec,#fsm.idle:not(.keep-car) .fscar{opacity:0;pointer-events:none}
 #fsm .fsclk,#fsm .fsdate{transition:opacity .6s}
 #fsm.idle.keep-rec .fsrec{opacity:var(--ui-o);pointer-events:auto}
@@ -2224,7 +2262,7 @@ const SV = (d, f) => `<svg viewBox="0 0 24 24" fill="${f ? 'currentColor' : 'non
 document.body.insertAdjacentHTML('beforeend', `<div id="fsm" class="${store.get('fsnoly') ? 'noly' : ''}"><div class="fsbg"></div><div class="fsdim"></div>
 <div class="fscen" data-blk="clk"><div class="fsdate" id="fsDate"></div><div class="fsclk" id="fsClk"></div></div><div class="fslyw" data-blk="ly"><div class="fsly" id="fsLy"></div></div>
 <div class="fsrec" id="fsRec" data-blk="rec"></div><div class="fscar" id="fsCar" data-blk="car"></div>
-<button class="fsed fsgear" id="fsSet" aria-label="Ajustes da tela cheia" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><div class="fsset" id="fsSetP"></div><button class="fsed" id="fsEd" aria-label="Editar layout" title="Editar layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="fsedbar" id="fsEdBar"><span>Arraste os blocos para onde quiser</span><button id="fsEdReset">Restaurar padrão</button><button id="fsEdSave" class="pri">Salvar layout</button></div>
+<button class="fsed fsgear" id="fsSet" aria-label="Ajustes da tela cheia" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><div class="fsset" id="fsSetP"></div><button class="fsed" id="fsEd" aria-label="Editar layout" title="Editar layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="fsedbar" id="fsEdBar"><button id="fsPrB" title="Perfis de layout"></button><button class="ic" id="fsUndo" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ic" id="fsRedo" title="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button><button id="fsEdReset">Restaurar padrão</button><button id="fsEdCancel">Cancelar</button><button id="fsEdSave" class="pri">Salvar layout</button></div><div class="fsprof" id="fsProf"></div><div class="fsep" id="fsEp"></div><div class="fssel" id="fsSel"><i></i><i></i><i></i><i></i></div><div class="fsgd" id="fsGx"></div><div class="fsgd" id="fsGy"></div>
 <button class="fsx" id="fsX" aria-label="Sair da tela cheia" title="Sair (Esc)">${SV('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')}</button>
 <div class="fsctl" data-blk="ctl"><button id="fsPrev" aria-label="Anterior">${SV('<path d="M18 5v14L8 12z"/><path d="M6 5v14"/>', 1)}</button><button id="fsPP" aria-label="Tocar ou pausar"></button><button id="fsNext" aria-label="Próxima">${SV('<path d="M6 5v14l10-7z"/><path d="M18 5v14"/>', 1)}</button>
 <div class="fsnow"><b id="fsT"></b><small id="fsA"></small><div class="fspr" id="fsPr"><i></i></div></div>
@@ -2248,18 +2286,94 @@ p.querySelector('[data-a="reset"]').onclick = () => { C = { ...FSD }; store.set(
 $('fsSet').onclick = e => { e.stopPropagation(); const p = $('fsSetP'); if(p.classList.toggle('on')) setP(); };
 m.addEventListener('click', e => { if(!e.target.closest('#fsSetP, #fsSet')) $('fsSetP')?.classList.remove('on'); });
 /* modo de edição: arrastar os blocos (relógio, letra, histórico, capas, controles); fica salvo neste aparelho */
-const LK = 'fslayout', blks = () => [...m.querySelectorAll('[data-blk]')];
-const applyL = L => blks().forEach(b => { const p = L[b.dataset.blk]; b.style.translate = p ? `${p[0]}px ${p[1]}px` : ''; });
-const loadL = () => { try{ return JSON.parse(store.get(LK) || '{}'); }catch{ return {}; } };
-let L = loadL(); applyL(L);
-const edit = on => { m.classList.toggle('edit', on); if(on){ m.classList.remove('idle'); clearTimeout(FS.idle); } else fsWake(); };
-$('fsEd').onclick = e => { e.stopPropagation(); edit(!m.classList.contains('edit')); };
-$('fsEdSave').onclick = e => { e.stopPropagation(); store.set(LK, JSON.stringify(L)); edit(false); toast('Layout salvo'); };
-$('fsEdReset').onclick = e => { e.stopPropagation(); L = {}; applyL(L); store.set(LK, null); toast('Layout padrão'); };
-let dg = null;
-m.addEventListener('pointerdown', e => { if(!m.classList.contains('edit') || e.target.closest('#fsEdBar, #fsEd, #fsX')) return; const b = e.target.closest('[data-blk]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const p = L[b.dataset.blk] || [0, 0]; dg = { b, x:e.clientX, y:e.clientY, p }; b.classList.add('drag'); }, true);
-addEventListener('pointermove', e => { if(!dg) return; const p = [Math.round(dg.p[0] + e.clientX - dg.x), Math.round(dg.p[1] + e.clientY - dg.y)]; L[dg.b.dataset.blk] = p; dg.b.style.translate = `${p[0]}px ${p[1]}px`; });
-addEventListener('pointerup', () => { if(dg){ dg.b.classList.remove('drag'); dg = null; } });
+/* modo de edição: mover, redimensionar (cantos), alinhar (guias), desfazer/refazer, ajustes por bloco e perfis */
+const LK = 'fslayout', PK = 'fsprof', blks = () => [...m.querySelectorAll('[data-blk]')], bk = k => m.querySelector(`[data-blk="${k}"]`);
+const FONTS = { sys:"system-ui,-apple-system,'Segoe UI',sans-serif", mono:"ui-monospace,'SF Mono',Consolas,monospace", serif:"Georgia,'Times New Roman',serif", round:"ui-rounded,'SF Pro Rounded',Nunito,system-ui,sans-serif" };
+const OPTS = { clk:['s','o','h','f','w','c'], ly:['s','o','h','f','w','c'], rec:['s','o','h','bl'], car:['s','o','h'], ctl:['s','o','h','bl'] };
+const BN = { clk:'Relógio e data', ly:'Letra', rec:'Histórico', car:'Capas', ctl:'Controles' };
+const PRESETS = { 'Padrão':{}, 'Minimalista':{ rec:{h:1}, car:{h:1}, ly:{s:.85, o:.85}, ctl:{s:.9, o:.8} }, 'Cinema':{ clk:{x:0, y:-.2, s:.55, o:.85}, ly:{x:0, y:.22, s:.8}, rec:{h:1}, car:{h:1}, ctl:{o:.7} }, 'Personalizado':{} };
+const J = o => JSON.stringify(o), CP = o => JSON.parse(J(o || {}));
+const loadP = () => { try{ const p = JSON.parse(store.get(PK) || 'null'); if(p?.p) return p; }catch{}
+const p = { cur:'Padrão', p:CP(PRESETS) }; try{ const o = JSON.parse(store.get(LK) || 'null'); if(o && Object.keys(o).length){ const c = {}; for(const k in o){ const v = o[k]; c[k] = Array.isArray(v) ? { x:v[0] / innerWidth, y:v[1] / innerHeight } : v; } p.p['Personalizado'] = c; p.cur = 'Personalizado'; } }catch{} return p; };
+let P = loadP(), L = CP(P.p[P.cur]);
+const applyB = b => { const k = b.dataset.blk, c = L[k] || {}, st = b.style;
+st.translate = c.x || c.y ? `${Math.round((c.x || 0) * innerWidth)}px ${Math.round((c.y || 0) * innerHeight)}px` : '';
+c.s && c.s !== 1 ? st.setProperty('--bs', c.s) : st.removeProperty('--bs'); c.o != null && c.o !== 1 ? st.setProperty('--bo', c.o) : st.removeProperty('--bo');
+c.bl != null ? st.setProperty('--bb', c.bl + 'px') : st.removeProperty('--bb'); b.classList.toggle('hid', !!c.h);
+b.querySelectorAll('.fsclk, .fsdate, .fsly').forEach(t => { t.style.fontFamily = c.f ? FONTS[c.f] : ''; t.style.fontWeight = c.w && !t.classList.contains('fsdate') ? c.w : ''; t.style.color = c.c || ''; }); };
+const fit = b => { const k = b.dataset.blk, c = L[k]; if(!c || b.classList.contains('hid')) return; const r = b.getBoundingClientRect(), W = innerWidth, H = innerHeight; let dx = 0, dy = 0;
+if(r.width < W) dx = r.left < 4 ? 4 - r.left : r.right > W - 4 ? W - 4 - r.right : 0; if(r.height < H) dy = r.top < 4 ? 4 - r.top : r.bottom > H - 4 ? H - 4 - r.bottom : 0;
+if(dx || dy){ c.x = (c.x || 0) + dx / W; c.y = (c.y || 0) + dy / H; applyB(b); } };
+const applyL = () => { blks().forEach(applyB); if(FS.on) requestAnimationFrame(() => blks().forEach(fit)); };
+applyL(); addEventListener('resize', () => { if(FS.on && $('fsm') === m){ applyL(); selBox(); } });
+const persist = () => { P.p[P.cur] = CP(L); store.set(PK, J(P)); store.set(LK, null); };
+/* histórico de alterações */
+let H = [], hi = 0, orig = null, sel = null;
+const hBtns = () => { $('fsUndo').disabled = hi <= 0; $('fsRedo').disabled = hi >= H.length - 1; $('fsPrB').textContent = P.cur; };
+const commit = () => { const j = J({ cur:P.cur, L }); if(H[hi] === j) return; H = H.slice(0, hi + 1); H.push(j); if(H.length > 80) H.shift(); hi = H.length - 1; hBtns(); };
+const goH = i => { if(i < 0 || i >= H.length) return; hi = i; const o = JSON.parse(H[hi]); P.cur = o.cur; L = o.L; applyL(); hBtns(); setTimeout(() => { selBox(); epFill(); }, 270); };
+const undo = () => goH(hi - 1), redo = () => goH(hi + 1);
+/* caixa de seleção com alças nos cantos */
+const selBox = () => { const s = $('fsSel'); if(!sel || !m.classList.contains('edit')){ s.classList.remove('on'); return; } const r = sel.getBoundingClientRect(); Object.assign(s.style, { left:r.left - 8 + 'px', top:r.top - 8 + 'px', width:r.width + 16 + 'px', height:r.height + 16 + 'px' }); s.classList.add('on'); epPos(r); };
+const select = b => { blks().forEach(x => x.classList.toggle('sel', x === b)); sel = b; selBox(); epFill(); $('fsProf').classList.remove('on'); };
+/* painel de ajustes do bloco selecionado */
+const epPos = r => { const p = $('fsEp'); if(!p.classList.contains('on')) return; const w = 230, h = p.offsetHeight || 260, W = innerWidth, Hh = innerHeight;
+let x = r.right + 20; if(x + w > W - 12) x = r.left - w - 20; if(x < 12) x = Math.min(Math.max(12, r.left), W - w - 12); let y = Math.min(Math.max(70, r.top), Hh - h - 12);
+if(x === Math.min(Math.max(12, r.left), W - w - 12) && r.bottom + h + 20 < Hh) y = r.bottom + 20; p.style.left = x + 'px'; p.style.top = y + 'px'; };
+const epFill = () => { const p = $('fsEp'); if(!sel){ p.classList.remove('on'); return; } const k = sel.dataset.blk, c = L[k] || {}, o = OPTS[k] || ['s','o','h'];
+const rg = (f, l, a, b, st, v) => `<label><span>${l}</span><input type="range" data-f="${f}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
+p.innerHTML = `<b>${BN[k] || 'Bloco'}</b>` + (o.includes('s') ? rg('s', 'Tamanho', .5, 2, .05, c.s ?? 1) : '') + (o.includes('o') ? rg('o', 'Opacidade', .2, 1, .05, c.o ?? 1) : '')
++ (o.includes('h') ? `<label><span>Visível</span><input type="checkbox" data-f="h"${c.h ? '' : ' checked'}></label>` : '') + (o.includes('bl') ? rg('bl', 'Desfoque do fundo', 0, 48, 2, c.bl ?? 24) : '')
++ (o.includes('f') ? `<label><span>Fonte</span><select data-f="f">${[['', 'Padrão'], ['sys', 'Moderna'], ['mono', 'Digital'], ['serif', 'Clássica'], ['round', 'Arredondada']].map(([v, l]) => `<option value="${v}"${(c.f || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : '')
++ (o.includes('w') ? rg('w', 'Espessura', 100, 900, 100, c.w ?? (k === 'clk' ? 200 : 900)) : '') + (o.includes('c') ? `<label><span>Cor do texto</span><input type="color" data-f="c" value="${c.c || '#ffffff'}"></label>` : '')
++ `<button class="fsepb" data-a="rst">Restaurar este bloco</button>`;
+p.classList.add('on'); epPos(sel.getBoundingClientRect());
+p.querySelectorAll('[data-f]').forEach(i => { const f = i.dataset.f, upd = () => { const c = L[k] = L[k] || {}; c[f] = f === 'h' ? (i.checked ? 0 : 1) : f === 'f' || f === 'c' ? i.value : Number(i.value); applyB(sel); selBox(); }; i.oninput = upd; i.onchange = () => { upd(); fit(sel); selBox(); commit(); }; });
+p.querySelector('[data-a="rst"]').onclick = () => { const c = L[k] || {}; L[k] = c.x || c.y ? { x:c.x, y:c.y } : {}; applyB(sel); commit(); setTimeout(() => { selBox(); epFill(); }, 270); }; };
+/* perfis de layout */
+const IC = { r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>' };
+const profUI = () => { const p = $('fsProf'), esc = t => t.replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[ch]);
+p.innerHTML = `<b>Perfis de layout</b>` + Object.keys(P.p).map(n => `<div class="pr${n === P.cur ? ' cur' : ''}" data-n="${esc(n)}"><button class="pn">${esc(n)}</button><button class="ic" data-a="ren" title="Renomear">${IC.r}</button>${n === 'Padrão' ? '' : `<button class="ic" data-a="del" title="Excluir">${IC.d}</button>`}</div>`).join('')
++ `<div class="fsnew"><input id="fsPrN" maxlength="24" placeholder="Novo perfil"><button data-a="new">Criar</button></div>`;
+p.querySelectorAll('.pr').forEach(r => { const n = r.dataset.n;
+r.querySelector('.pn').onclick = () => { if(n === P.cur) return; P.p[P.cur] = CP(L); P.cur = n; L = CP(P.p[n]); applyL(); commit(); profUI(); setTimeout(() => { selBox(); epFill(); }, 270); };
+r.querySelector('[data-a="del"]')?.addEventListener('click', () => { delete P.p[n]; if(P.cur === n){ P.cur = 'Padrão'; L = CP(P.p['Padrão']); applyL(); commit(); } store.set(PK, J(P)); profUI(); hBtns(); toast('Perfil excluído'); });
+r.querySelector('[data-a="ren"]').onclick = () => { const b = r.querySelector('.pn'), i = document.createElement('input'); i.value = n; i.maxLength = 24; b.replaceWith(i); i.focus(); i.select();
+const ok = () => { const v = i.value.trim(); if(v && v !== n && !P.p[v]){ const q = {}; for(const x in P.p) q[x === n ? v : x] = P.p[x]; P.p = q; if(P.cur === n) P.cur = v; H = H.map(h => h.replace(J({ cur:n }).slice(1, -1), J({ cur:v }).slice(1, -1))); store.set(PK, J(P)); hBtns(); } profUI(); };
+i.onkeydown = e => { if(e.key === 'Enter') ok(); if(e.key === 'Escape'){ e.stopPropagation(); profUI(); } }; i.onblur = ok; }; });
+const mk = () => { const i = $('fsPrN'), v = i.value.trim(); if(!v || P.p[v]){ i.focus(); return; } P.p[P.cur] = P.cur in P.p ? P.p[P.cur] : CP(L); P.p[v] = CP(L); P.cur = v; store.set(PK, J(P)); commit(); profUI(); hBtns(); toast('Perfil criado'); };
+p.querySelector('[data-a="new"]').onclick = mk; $('fsPrN').onkeydown = e => { if(e.key === 'Enter') mk(); }; };
+$('fsPrB').onclick = e => { e.stopPropagation(); const p = $('fsProf'); if(p.classList.contains('on')) p.classList.remove('on'); else { select(null); profUI(); p.classList.add('on'); } };
+/* entrar, salvar, cancelar */
+const edit = on => { m.classList.toggle('edit', on); if(on){ m.classList.remove('idle'); clearTimeout(FS.idle); $('fsSetP')?.classList.remove('on'); orig = J({ cur:P.cur, L }); H = [orig]; hi = 0; hBtns(); }
+else { select(null); $('fsProf').classList.remove('on'); fsWake(); } };
+$('fsEd').onclick = e => { e.stopPropagation(); m.classList.contains('edit') ? cancel() : edit(true); };
+$('fsEdSave').onclick = e => { e.stopPropagation(); persist(); edit(false); toast('Layout salvo'); };
+const cancel = () => { const o = JSON.parse(orig); P = loadP(); P.cur = P.p[o.cur] ? o.cur : 'Padrão'; L = P.p[o.cur] ? o.L : CP(P.p[P.cur]); applyL(); edit(false); };
+$('fsEdCancel').onclick = e => { e.stopPropagation(); cancel(); toast('Alterações descartadas'); };
+$('fsEdReset').onclick = e => { e.stopPropagation(); L = CP(PRESETS[P.cur] || {}); applyL(); commit(); setTimeout(() => { selBox(); epFill(); }, 270); toast('Layout padrão restaurado'); };
+$('fsUndo').onclick = e => { e.stopPropagation(); undo(); }; $('fsRedo').onclick = e => { e.stopPropagation(); redo(); };
+addEventListener('keydown', e => { if(!FS.on || !m.classList.contains('edit') || e.target.closest?.('input, textarea, select')) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+if(c && k === 'z' && !e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); undo(); } else if(c && (k === 'y' || (k === 'z' && e.shiftKey))){ e.preventDefault(); e.stopImmediatePropagation(); redo(); }
+else if(k === 'escape'){ e.preventDefault(); e.stopImmediatePropagation(); if(sel) select(null); else { cancel(); toast('Alterações descartadas'); } } }, true);
+/* arrastar com guias de alinhamento, e redimensionar pelos cantos */
+let dg = null; const SN = 8, gx = $('fsGx'), gy = $('fsGy');
+const guides = () => { const W = innerWidth, Hh = innerHeight, X = [[W / 2, 1], [24, 0], [W - 24, 0]], Y = [[Hh / 2, 1], [24, 0], [Hh - 24, 0]];
+blks().forEach(o => { if(o === dg.b || o.classList.contains('hid')) return; const r = o.getBoundingClientRect(); X.push([r.left, 0], [r.left + r.width / 2, 0], [r.right, 0]); Y.push([r.top, 0], [r.top + r.height / 2, 0], [r.bottom, 0]); }); return { X, Y }; };
+const snap = (a, list) => { let best = null; for(const p of a) for(const [v] of list){ const d = v - p; if(Math.abs(d) <= SN && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, v }; } return best; };
+m.addEventListener('pointerdown', e => { if(!m.classList.contains('edit') || e.target.closest('#fsEdBar, #fsEd, #fsX, #fsEp, #fsProf')) return;
+const hd = e.target.closest('#fsSel i'); if(hd && sel){ e.preventDefault(); e.stopPropagation(); const r = sel.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; dg = { rs:1, b:sel, cx, cy, d0:Math.hypot(e.clientX - cx, e.clientY - cy) || 1, s0:(L[sel.dataset.blk] || {}).s || 1 }; sel.classList.add('drag'); return; }
+const b = e.target.closest('[data-blk]'); if(!b){ select(null); $('fsProf').classList.remove('on'); return; } e.preventDefault(); e.stopPropagation(); select(b); const c = L[b.dataset.blk] || {};
+dg = { b, x:e.clientX, y:e.clientY, p:[(c.x || 0) * innerWidth, (c.y || 0) * innerHeight], r0:b.getBoundingClientRect() }; dg.g = guides(); b.classList.add('drag'); }, true);
+addEventListener('pointermove', e => { if(!dg) return; const k = dg.b.dataset.blk, c = L[k] = L[k] || {}, W = innerWidth, Hh = innerHeight;
+if(dg.rs){ c.s = Math.round(Math.min(2, Math.max(.5, dg.s0 * Math.hypot(e.clientX - dg.cx, e.clientY - dg.cy) / dg.d0)) * 100) / 100; applyB(dg.b); selBox(); const i = $('fsEp').querySelector('[data-f="s"]'); if(i) i.value = c.s; return; }
+let dx = e.clientX - dg.x, dy = e.clientY - dg.y; const r = dg.r0, w = r.width, h = r.height;
+const sx = e.altKey ? null : snap([r.left + dx, r.left + dx + w / 2, r.left + dx + w], dg.g.X), sy = e.altKey ? null : snap([r.top + dy, r.top + dy + h / 2, r.top + dy + h], dg.g.Y);
+if(sx) dx += sx.d; if(sy) dy += sy.d;
+if(w < W) dx = Math.min(W - 4 - r.right, Math.max(4 - r.left, dx)); if(h < Hh) dy = Math.min(Hh - 4 - r.bottom, Math.max(4 - r.top, dy));
+gx.classList.toggle('on', !!sx); gy.classList.toggle('on', !!sy); if(sx) gx.style.left = Math.round(sx.v) + 'px'; if(sy) gy.style.top = Math.round(sy.v) + 'px';
+c.x = (dg.p[0] + dx) / W; c.y = (dg.p[1] + dy) / Hh; applyB(dg.b); selBox(); });
+addEventListener('pointerup', () => { if(!dg) return; const b = dg.b; b.classList.remove('drag'); dg = null; gx.classList.remove('on'); gy.classList.remove('on'); fit(b); selBox(); commit(); });
 m.addEventListener('click', e => { if(m.classList.contains('edit') && e.target.closest('[data-blk]')){ e.preventDefault(); e.stopPropagation(); } }, true);
 m.addEventListener('wheel', e => { if(m.classList.contains('edit')) e.stopPropagation(); }, true);
 /* escolher o app (YouTube / Spotify), como um menu que sobe do botão */
