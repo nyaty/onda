@@ -1852,6 +1852,33 @@ e.preventDefault(); ctxShow(e.clientX, e.clientY, title, items);
 document.addEventListener('contextmenu', ctxOpen);
 ['click', 'scroll', 'resize', 'blur'].forEach(ev => addEventListener(ev, e => { if(!CTX.el || (ev === 'blur' && e.target !== window) || (ev === 'scroll' && CTX.el.contains(e.target)) || (ev === 'click' && CTX.el.contains(e.target))) return; ctxClose(); }, true));
 addEventListener('keydown', e => { if(!CTX.el) return; if(e.key === 'Escape') ctxClose(); if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const bs = [...CTX.el.querySelectorAll('button')], i = bs.indexOf(document.activeElement); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]?.focus(); } });
+/* busca + ordem + barra fixa para listas que não são suas (playlists do YouTube e do Spotify) */
+function listTools(key, title, items, render){
+if(PLS.key !== key) Object.assign(PLS, { key, q:'', sort:'custom', add:false });
+const FIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+main.querySelector('.hero')?.classList.add('plh');
+main.insertAdjacentHTML('afterbegin', `<div class="plstick" id="plStick"><div><button class="bigplay" id="aPlay2" aria-label="Tocar" title="Tocar">${PLAYI}</button><b>${esc(title)}</b></div></div>`);
+main.querySelector('.acts').insertAdjacentHTML('afterend', `<div class="plbar"><span class="plsp"></span><label class="plfind${PLS.q ? ' on' : ''}" title="Buscar nesta playlist">${FIND}<input id="plFind" type="search" placeholder="Buscar nesta playlist" value="${esc(PLS.q)}" autocomplete="off"></label><select id="plSort" class="plsort" aria-label="Ordenar">${[['custom', 'Ordem da playlist'], ['title', 'Título'], ['artist', 'Artista'], ['dur', 'Duração']].map(([v, l]) => `<option value="${v}"${PLS.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`);
+const rows = () => { const box = $('plRows'); if(!box) return; const l = plSorted(items); render(box, l, !!(PLS.q || PLS.sort !== 'custom')); };
+rows();
+$('aPlay2').onclick = () => $('aPlay').click();
+try{ PLS.io?.disconnect(); PLS.io = new IntersectionObserver(([e]) => { const st = $('plStick'); if(st) st.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0) + 80); }, { root:main, rootMargin:'-64px 0px 0px 0px' }); PLS.io.observe(main.querySelector('.acts')); }catch{}
+$('plFind').oninput = e => { PLS.q = e.target.value; e.target.parentElement.classList.toggle('on', !!PLS.q); rows(); };
+$('plSort').onchange = e => { PLS.sort = e.target.value; rows(); };
+}
+/* ⋯ das playlists do YouTube */
+function ytListMenu(title, items, hide){
+const b = modal(`<h3>${esc(title)}</h3><button class="opt" data-a="new"><span class="ph cover">${PLUS}</span><b>Copiar para uma playlist nova do Onda</b><span></span></button><button class="opt" data-a="add"><span class="ph cover">${I_QUE}</span><b>Adicionar todas a uma playlist…</b><span></span></button><button class="opt" data-a="q"><span class="ph cover">${I_NEXT}</span><b>Adicionar todas à fila</b><span></span></button><button class="opt danger" data-a="hide"><span class="ph cover">${I_RM}</span><b>Esconder da biblioteca</b><span></span></button><div class="mrow"><button class="btn ghost" id="mcancel">Fechar</button></div>`);
+$('mcancel').onclick = closeModal;
+const copy = () => items.map(x => ({ ...cleanIt(x), at:Date.now() }));
+b.querySelector('[data-a="new"]').onclick = () => askName('Nova playlist', title, n => { const all = pls(), p = { id:'p' + Date.now().toString(36), name:n, items:copy() }; all.push(p); savePls(all); renderLib(); toast(`Playlist “${n}” criada com ${items.length} músicas`); open('pl', p.id); });
+b.querySelector('[data-a="add"]').onclick = () => { const all = pls(); if(!all.length) return toast('Você ainda não tem playlists. Use “Copiar para uma playlist nova”');
+const m = modal(`<h3>Adicionar ${items.length} músicas em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
+$('mcancel').onclick = closeModal;
+m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${add.length} músicas adicionadas a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
+b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!items.length) return; if(jamOn()){ (async () => { for(const x of items.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(items, 0); S.ytQueue.push(...items); renderQueue(); toast(`${items.length} músicas na fila`); };
+b.querySelector('[data-a="hide"]').onclick = () => { closeModal(); hide(); };
+}
 /* Músicas curtidas: mesma página das playlists (busca, ordem, adicionar, barra fixa), sem o que não faz sentido aqui (capa, nome, convidar) */
 function likedPage(items){
 if(PLS.key !== 'ytsaved') Object.assign(PLS, { key:'ytsaved', q:'', sort:'custom', add:false });
@@ -2025,9 +2052,9 @@ let cached = null; try{ cached = JSON.parse(store.get(ck) || 'null'); }catch{}
 const show = (items, stale) => {
 if(S.cur !== key) return;
 const cover = kind === 'ytliked' ? `<span class="ph cover yts hc">${heart(true)}</span>` : items[0]?.thumb ? `<img class="hc" src="${esc(items[0].thumb)}" alt="">` : `<span class="ph cover hc">${NOTE}</span>`;
-main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(false) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + (items.length ? ytRows(items, { rate:true }) : '<div class="empty">Nenhum vídeo disponível aqui.</div>');
-ytActs(items); bindYtRows(main, items);
-main.querySelector('.acts').insertAdjacentHTML('beforeend', '<button class="chip" id="aHide" title="Esconder da biblioteca">Esconder da biblioteca</button>'); $('aHide').onclick = () => gHide(kind === 'ytliked' ? 'liked' : id);
+main.innerHTML = hero('Playlist do YouTube', title, `${items.length} vídeos · ${fmtLong(totalMs(items))}`, cover) + acts(true) + (stale ? '<p class="muted gstale">Mostrando a última versão salva. <button class="chip" id="gRe">Atualizar</button></p>' : '') + '<div id="plRows"></div>';
+listTools(key, title, items, (box, l) => { box.innerHTML = items.length ? (l.length ? ytRows(l, { rate:true }) : '<div class="empty">Nada encontrado nessa playlist.</div>') : '<div class="empty">Nenhum vídeo disponível aqui.</div>'; bindYtRows(box, l); ytActs(l); });
+$('aMore').onclick = () => ytListMenu(title, items, () => gHide(kind === 'ytliked' ? 'liked' : id));
 if(stale) $('gRe').onclick = () => gConnect(() => open(kind, id));
 };
 /* o acesso do Google dura 1 hora: sem ele, a playlist abre da cópia salva e continua tocando normalmente */
@@ -2092,8 +2119,10 @@ url = r.next && tr.length < 3000 ? r.next.replace('https://api.spotify.com/v1', 
 const p = await api('/playlists/' + id);
 const pi = p.items || p.tracks || {}; const tr = (pi.items || []).map(x=>x.item || x.track).filter(t => t && t.type === 'track');
 const mine = !!(S.me?.id && p.owner?.id === S.me.id) || p.collaborative;
-main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(true) + (tr.length ? trackRows(tr) : `<div class="empty">${mine ? 'Playlist vazia.' : `Essa playlist é de ${esc(p.owner?.display_name || 'outra pessoa')}. Desde fevereiro de 2026 o Spotify só mostra para apps as músicas de playlists que são suas ou colaborativas. Dá para tocar mesmo assim no botão de play.`}</div>`);
-bindRows(main, tr, p.uri); spActs({ context_uri: p.uri }, tr);
+main.innerHTML = hero('Playlist', p.name, `${esc(p.owner?.display_name || '')} · ${pi.total ?? tr.length} músicas`, img(p.images, 'hc')) + acts(true) + (tr.length ? '<div id="plRows"></div>' : `<div class="empty">${mine ? 'Playlist vazia.' : `Essa playlist é de ${esc(p.owner?.display_name || 'outra pessoa')}. Desde fevereiro de 2026 o Spotify só mostra para apps as músicas de playlists que são suas ou colaborativas. Dá para tocar mesmo assim no botão de play.`}</div>`);
+spActs({ context_uri: p.uri }, tr);
+if(tr.length){ tr.forEach(t => { t.title = t.name; t.channel = artists(t.artists); t.ms = t.duration_ms; });
+listTools('playlist:' + id, p.name, tr, (box, l, changed) => { box.innerHTML = l.length ? trackRows(l) : '<div class="empty">Nada encontrado nessa playlist.</div>'; bindRows(box, l, changed ? null : p.uri); if(changed) spActs({ uris:l.slice(0, 50).map(t => t.uri) }, l); else spActs({ context_uri: p.uri }, tr); }); }
 $('aMore').onclick = () => spPlMenu(p, mine);
 } else if(kind === 'album'){
 const a = await api('/albums/' + id);
