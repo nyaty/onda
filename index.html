@@ -314,15 +314,23 @@ body.fson{overflow:hidden}
 #fsm .fsapp{width:auto!important;height:34px!important;border-radius:999px!important;padding:0 12px;gap:8px;display:inline-flex!important;align-items:center;font-size:13px;font-weight:700;background:#ffffff1a}
 #fsm .fsapp i,#fsm .fsmenu i{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 #fsm i.ap-yt{background:#ff2d2d}#fsm i.ap-sp{background:#1ed760}#fsm i.ap-sc{background:#ff7700}#fsm i.ap-ytm{background:#ff0033}#fsm i.ap-am{background:#fa233b}#fsm i.ap-amz{background:#25d1da}
-#fsm .fsmenu{position:fixed;width:220px;padding:8px;border-radius:16px;background:#1c1c1ef2;backdrop-filter:blur(20px);border:1px solid #ffffff1f;box-shadow:0 20px 50px #000a;z-index:3;animation:ctxin .12s ease-out}
+#fsm .fsmenu{position:fixed;width:280px;padding:8px;border-radius:16px;background:#1c1c1ef2;backdrop-filter:blur(20px);border:1px solid #ffffff1f;box-shadow:0 20px 50px #000a;z-index:3;animation:ctxin .12s ease-out}
 #fsm .fsmenu small{display:block;padding:4px 10px 6px;font-size:12px;opacity:.6}
 #fsm .fsmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:10px;color:#fff;font-size:14px;font-weight:600;text-align:left}
 #fsm .fsmenu button:hover:not(:disabled){background:#ffffff14}
 #fsm .fsmenu button:disabled{opacity:.45;cursor:default}
-#fsm .fsmenu em{margin-left:auto;font-size:11px;font-style:normal;opacity:.8}
+#fsm .fsmenu em{margin-left:auto;font-size:11px;font-style:normal;opacity:.8;white-space:nowrap}#fsm .fsmenu button{white-space:nowrap}
 #fsm .fsmenu .ck{margin-left:auto;display:grid}#fsm .fsmenu .ck .ico{width:18px;height:18px}
 #fsm .fscar{cursor:grab;touch-action:pan-y;transition:transform .2s}#fsm .fscar:active{cursor:grabbing}
 #fsm .fspr{height:6px;margin-top:2px}#fsm .fspr:hover{height:8px}
+#fsm .fsvol{display:flex;align-items:center;gap:4px;flex:none}
+#fsm .fsvol button svg{width:20px;height:20px}
+#fsm #fsVol{-webkit-appearance:none;appearance:none;width:90px;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff var(--v,50%),#ffffff33 var(--v,50%));cursor:pointer}
+#fsm #fsVol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff}
+#fsm #fsVol::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+#fsm .fsmenu hr{border:0;border-top:1px solid #ffffff1a;margin:4px 6px}
+#fsm .fsmenu .fsauto{display:grid;width:10px;place-items:center}#fsm .fsmenu .fsauto .ico{width:16px;height:16px}
+@media(max-width:1100px){#fsm #fsVol{width:60px}}
 #fsm.idle{cursor:none}
 #fsm.noly .fsly{display:none}
 .yt.fsbg{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;border-radius:0!important;z-index:69!important;translate:none!important;clip-path:none!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:none!important;box-shadow:none!important;background:#000!important}
@@ -922,7 +930,10 @@ const pb = await api('/me/player?additional_types=episode');
 if(pb && S.ppHold && Date.now() < S.ppHold.until) pb.is_playing = S.ppHold.v;
 /* nada tocando no Spotify (ex.: atualizou a página): mostra a última música pausada, pronta para continuar */
 if(!pb?.item && S.src !== 'youtube' && !S.ytQueue?.length && !jamOn()){ const r = spRestoreGet(); if(r){ if(!S.pb?.restored) S.pb = { item:r.item, is_playing:false, progress_ms:r.pos, context:r.ctx ? { uri:r.ctx } : null, shuffle_state:r.sh, repeat_state:r.rp, restored:true }; S.pbAt = Date.now(); renderBar(); return; } }
+const prevIt = S.pb?.item;
 S.pb = pb; S.pbAt = Date.now();
+/* histórico do Spotify nesta sessão (as capas da tela cheia continuam mostrando as que já tocaram) */
+if(prevIt?.id && pb?.item?.id && prevIt.id !== pb.item.id){ S.spHist = (S.spHist || []).filter(t => t.id !== prevIt.id && t.id !== pb.item.id).concat(prevIt).slice(-20); }
 if(pb?.device?.id) S.deviceId = pb.device.id;
 renderBar();
 }catch(e){ /* silencioso */ }
@@ -2092,7 +2103,9 @@ function fsList(){
 if(S.src === 'youtube'){ const q = S.ytQueue || []; return { cur:S.ytI, l:q.map((it, k) => ({ title:it.title, img:fsThumb(it), go:() => { if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[k]); } })) }; }
 const it = S.pb?.item; if(!it) return { cur:0, l:[] };
 const im = t => (t.album?.images || [])[0]?.url || '';
-return { cur:0, l:[{ title:it.name, img:im(it) }, ...(spQueue.q || []).map((t, k) => ({ title:t.name, img:im(t), go:async () => { toast('Pulando para “' + t.name + '”…'); for(let n = 0; n <= k; n++){ try{ await api('/me/player/next', { method:'POST' }); }catch{ break; } } spQueue.at = 0; setTimeout(poll, 600); } }))] };
+const hist = (S.spHist || []).filter(t => t.id !== it.id);
+const back = hist.map(t => ({ title:t.name, img:im(t), go:() => play({ uris:[t.uri, ...[...hist.slice(hist.indexOf(t) + 1), it].map(x => x.uri)] }, null, 0) }));
+return { cur:back.length, l:[...back, { title:it.name, img:im(it) }, ...(spQueue.q || []).map((t, k) => ({ title:t.name, img:im(t), go:async () => { toast('Pulando para “' + t.name + '”…'); for(let n = 0; n <= k; n++){ try{ await api('/me/player/next', { method:'POST' }); }catch{ break; } } spQueue.at = 0; setTimeout(poll, 600); } }))] };
 }
 function fsCards(){
 const { cur, l } = fsList(); const c = Math.max(0, Math.min(l.length - 1, cur + (FS.view || 0))); FS.view = c - cur;
@@ -2126,6 +2139,7 @@ $('fsClk').textContent = d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:
 const ds = d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' }); $('fsDate').textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
 const tr = curTrack();
 if((tr?.key || '') !== FS.key){ fsBuild(); FS.appBtn?.(); }
+if(document.activeElement !== $('fsVol')) FS.vol?.();
 const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
 $('fsPP').innerHTML = playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const pos = curPos(), dur = tr?.ms || 0; if(FS.seek == null) $('fsPr').firstChild.style.width = dur ? Math.min(100, pos / dur * 100) + '%' : '0%';
@@ -2146,19 +2160,25 @@ document.body.insertAdjacentHTML('beforeend', `<div id="fsm" class="${store.get(
 <button class="fsx" id="fsX" aria-label="Sair da tela cheia" title="Sair (Esc)">${SV('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')}</button>
 <div class="fsctl"><button id="fsPrev" aria-label="Anterior">${SV('<path d="M18 5v14L8 12z"/><path d="M6 5v14"/>', 1)}</button><button id="fsPP" aria-label="Tocar ou pausar"></button><button id="fsNext" aria-label="Próxima">${SV('<path d="M6 5v14l10-7z"/><path d="M18 5v14"/>', 1)}</button>
 <div class="fsnow"><b id="fsT"></b><small id="fsA"></small><div class="fspr" id="fsPr"><i></i></div></div>
-<button id="fsApp" class="fsapp" aria-label="Escolher o app" title="Por qual app ouvir"></button><button id="fsLyB" aria-label="Mostrar ou esconder a letra" title="Letra">${SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button></div></div>`);
+<span class="fsvol"><button id="fsVolB" aria-label="Silenciar" title="Volume"></button><input type="range" id="fsVol" min="0" max="100" aria-label="Volume"></span><button id="fsApp" class="fsapp" aria-label="Escolher o app" title="Por qual app ouvir"></button><button id="fsLyB" aria-label="Mostrar ou esconder a letra" title="Letra">${SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button></div></div>`);
 const m = $('fsm');
 $('fsX').onclick = fsClose; $('fsPrev').onclick = () => $('prev').click(); $('fsNext').onclick = () => $('next').click(); $('fsPP').onclick = () => $('pp').click();
 $('fsLyB').onclick = () => { const no = m.classList.toggle('noly'); store.set('fsnoly', no ? '1' : null); FS.cur = -2; };
 m.addEventListener('mousemove', fsWake); m.addEventListener('click', fsWake);
 /* escolher o app (YouTube / Spotify), como um menu que sobe do botão */
-const appBtn = () => { const v = playerPref(), cur = S.src === 'youtube' ? 'yt' : 'sp'; $('fsApp').innerHTML = `<i class="ap-${cur}"></i>${cur === 'yt' ? 'YouTube' : 'Spotify'}`; };
+const appBtn = () => { const auto = playerPref() === 'auto', cur = S.src === 'youtube' ? 'yt' : 'sp'; $('fsApp').innerHTML = `<i class="ap-${cur}"></i>${auto ? 'Auto · ' : ''}${cur === 'yt' ? 'YouTube' : 'Spotify'}`; };
 appBtn(); FS.appBtn = appBtn;
+/* volume (o mesmo da barra de baixo) */
+const vol = () => { const v = Number($('vol').value); $('fsVol').value = v; $('fsVol').style.setProperty('--v', v + '%'); $('fsVolB').innerHTML = volIcon(v); };
+vol(); FS.vol = vol;
+$('fsVol').oninput = e => { setVol(Number(e.target.value)); vol(); };
+$('fsVolB').onclick = () => { const v = Number($('vol').value); if(v > 0){ S.lastVol = v; setVol(0); } else setVol(S.lastVol || 70); vol(); };
+$('fsVol').addEventListener('wheel', e => { e.preventDefault(); setVol(Math.max(0, Math.min(100, Number($('vol').value) + (e.deltaY < 0 ? 5 : -5)))); vol(); }, { passive:false });
 $('fsApp').onclick = e => { e.stopPropagation(); let mm = $('fsMenu'); if(mm){ mm.remove(); return; }
-const cur = S.src === 'youtube' ? 'yt' : 'sp';
-m.insertAdjacentHTML('beforeend', `<div class="fsmenu" id="fsMenu"><small>Ouvir por</small>${[['yt','YouTube',''],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['ytm','YouTube Music','Em breve'],['am','Apple Music','Em breve'],['amz','Amazon Music','Em breve'],['sc','SoundCloud','Em breve']].map(([v, l, dis]) => `<button data-app="${v}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}><i class="ap-${v}"></i>${l}${v === cur ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : dis ? `<em>${esc(dis)}</em>` : ''}</button>`).join('')}</div>`);
-mm = $('fsMenu'); const r = $('fsApp').getBoundingClientRect(); mm.style.left = Math.min(innerWidth - 230, r.left + r.width / 2 - 110) + 'px'; mm.style.bottom = (innerHeight - r.top + 10) + 'px';
-mm.querySelectorAll('[data-app]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mm.remove(); if(b.dataset.app !== cur) setPlayerPref(b.dataset.app, true); setTimeout(appBtn, 1500); });
+const auto = playerPref() === 'auto', cur = auto ? 'auto' : S.src === 'youtube' ? 'yt' : 'sp';
+m.insertAdjacentHTML('beforeend', `<div class="fsmenu" id="fsMenu"><small>Ouvir por</small>${[['yt','YouTube',''],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['ytm','YouTube Music','Em breve'],['am','Apple Music','Em breve'],['amz','Amazon Music','Em breve'],['sc','SoundCloud','Em breve']].map(([v, l, dis]) => `<button data-app="${v}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}><i class="ap-${v}"></i>${l}${v === cur ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : dis ? `<em>${esc(dis)}</em>` : ''}</button>`).join('')}<hr><button data-app="auto"><span class="fsauto">${I_STAR}</span>Automático${cur === 'auto' ? `<span class="ck">${I_ADD.replace('M12 5v14M5 12h14', 'M5 12l5 5L20 7')}</span>` : '<em>o Onda escolhe</em>'}</button></div>`);
+mm = $('fsMenu'); const r = $('fsApp').getBoundingClientRect(); mm.style.left = Math.min(innerWidth - 290, r.left + r.width / 2 - 140) + 'px'; mm.style.bottom = (innerHeight - r.top + 10) + 'px';
+mm.querySelectorAll('[data-app]').forEach(b => b.onclick = ev => { ev.stopPropagation(); mm.remove(); if(b.dataset.app !== cur) setPlayerPref(b.dataset.app, b.dataset.app !== 'auto'); setTimeout(appBtn, 300); setTimeout(appBtn, 1500); });
 };
 m.addEventListener('click', e => { if(!e.target.closest('#fsMenu, #fsApp')) $('fsMenu')?.remove(); });
 /* arrastar as capas para os lados (ou rolar o mouse em cima delas) só passeia pela fila; tocar só clicando na capa do meio */
@@ -2187,7 +2207,7 @@ try{ if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && FS.on) fsClose(); });
 addEventListener('keydown', e => {
 if(e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-if(FS.on){ if(e.key === 'Escape') fsClose(); else if(e.key === ' '){ e.preventDefault(); $('pp').click(); } else if(e.key === 'ArrowRight' && e.shiftKey) $('next').click(); else if(e.key === 'ArrowLeft' && e.shiftKey) $('prev').click(); fsWake(); return; }
+if(FS.on){ if(e.key === 'Escape') fsClose(); else if(e.key === ' '){ e.preventDefault(); $('pp').click(); } else if(e.key === 'ArrowRight' && e.shiftKey) $('next').click(); else if(e.key === 'ArrowLeft' && e.shiftKey) $('prev').click(); else if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); setVol(Math.max(0, Math.min(100, Number($('vol').value) + (e.key === 'ArrowUp' ? 5 : -5)))); FS.vol?.(); } fsWake(); return; }
 if((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && $('modal').classList.contains('hide')) fsOpen();
 });
 /* ========== 20. Telas ========== */
@@ -2674,10 +2694,14 @@ uiApply();
 const playerPref = () => store.get('player') || (S.ytOnly || spYtMode() ? 'yt' : 'sp');
 function setPlayerPref(v, now){
 if(v === 'sp' && S.ytOnly) return toast('Conecte o Spotify primeiro (Configurações)');
+/* automático: Spotify quando está conectado e funcionando; se não der (sem Premium, sem aparelho, erro), cai para o YouTube sozinho */
+if(v === 'auto'){ store.set('player', 'auto'); store.set('ui_auto', '1'); v = S.ytOnly ? 'yt' : 'sp'; store.set('spyt', v === 'yt' ? '1' : null); store.set('jamsp', null); store.set('jammode', 'auto'); if(!S.ytOnly) S.searchType = 'track'; J.spSig = ''; if(jamOn()){ J.loaded = null; jamApply(); } toast('Automático: o Onda escolhe por onde tocar'); if(!now || jamOn()) return; }
+else {
 store.set('player', v); store.set('spyt', v === 'yt' ? '1' : null); store.set('jamsp', v === 'yt' ? '0' : null); store.set('jammode', v === 'yt' ? 'yt' : 'auto');
 if(!S.ytOnly) S.searchType = v === 'yt' ? 'ytmusic' : 'track';
 J.spSig = ''; if(jamOn()){ J.loaded = null; jamApply(); }
 toast(v === 'yt' ? 'Tocando pelo YouTube' : 'Tocando pelo Spotify');
+}
 if(!now || jamOn()) return;
 if(v === 'yt' && S.src !== 'youtube' && S.pb?.item?.type === 'track'){ const t = S.pb.item; api('/me/player/pause', { method:'PUT' }).catch(() => {}); if(S.pb) S.pb.is_playing = false; playSpViaYt([t, ...(spQueue.q || [])], 0); }
 else if(v === 'sp' && S.src === 'youtube'){ const q = S.ytQueue.slice(S.ytI).filter(x => x?.sp); if(!S.ytQueue[S.ytI]?.sp) return toast('Essa música é só do YouTube. As próximas do Spotify já vão tocar por lá'); try{ ytp?.pauseVideo(); }catch{} play({ uris:q.slice(0, 50).map(x => 'spotify:track:' + x.sp) }, null, 0); }
@@ -2686,7 +2710,7 @@ function persHTML(){
 const seg = (k, t, sub, opts, cur) => `<div class="pset"><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div><div class="seg">${opts.map(([v, l, dis]) => `<button data-ps="${k}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${dis ? 'disabled title="' + esc(dis) + '"' : ''}>${l}</button>`).join('')}</div></div>`;
 const player = playerPref();
 return '<h2>Personalizar</h2><div class="pers">'
-+ seg('player', 'Player preferido', 'Por onde as músicas tocam quando dá para escolher (inclusive na jam)', [['yt','YouTube'],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['am','Apple Music', 'Em breve'],['amz','Amazon Music', 'Em breve'],['sc','SoundCloud', 'Em breve']], player)
++ seg('player', 'Player preferido', 'Por onde as músicas tocam quando dá para escolher (inclusive na jam)', [['auto','Automático'],['yt','YouTube'],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['am','Apple Music', 'Em breve'],['amz','Amazon Music', 'Em breve'],['sc','SoundCloud', 'Em breve']], player)
 + seg('ui_glass', 'Painéis', 'Deixa a cor da música aparecer por trás dos painéis', [['0','Opacos'],['1','Translúcidos'],['2','Bem translúcidos']], store.get('ui_glass') || '1')
 + seg('ui_round', 'Cantos', '', [['sq','Retos'],['md','Arredondados'],['xl','Bem redondos']], store.get('ui_round') || 'md')
 + seg('ui_font', 'Tamanho', 'Deixa textos e botões maiores', [['md','Normal'],['lg','Grande']], store.get('ui_font') || 'md')
