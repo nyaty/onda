@@ -4008,8 +4008,12 @@ function jamPaint(){ jamPill(); nowJamPanel(); if(S.view === 'jam') viewJam(); }
 /* adicionar músicas pela própria sala */
 function jamAddBox(){
 const box = $('jAddBox'); if(!box) return;
-box.innerHTML = `<h2>Adicionar à fila</h2><div class="jsearch">${SRCH}<input id="jQ" type="search" placeholder="Buscar música ou artista" autocomplete="off" enterkeyhint="search"></div><div id="jRes"></div>`;
+box.innerHTML = `<h2>Adicionar à fila</h2><div class="jsearch">${SRCH}<input id="jQ" type="search" placeholder="Buscar música ou colar link do YouTube" autocomplete="off" enterkeyhint="search"></div><div id="jRes"></div>`;
 const res = $('jRes'), q = $('jQ'); let tm = 0, last = '';
+/* colar link do YouTube: entra direto na fila */
+q.addEventListener('paste', () => setTimeout(async () => { const m = q.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; q.value = ''; let title = 'Vídeo do YouTube', ch = '';
+try{ const o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://youtu.be/' + id)).then(r => r.json()); title = o.title || title; ch = o.author_name || ''; }catch{}
+jamAdd({ id, title, channel:ch, thumb:'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' }); toast('Adicionada à fila: ' + title); }, 0));
 const row = (it, i) => `<div class="jr"><img src="${esc(it.thumb || '')}" alt="" loading="lazy"><span class="t"><b>${esc(it.title)}</b><span>${esc(it.channel || '')}${it.ms ? ' · ' + fmt(it.ms) : ''}</span></span><button class="jaddb" data-ja="${i}" aria-label="Adicionar à fila">${jInQ(it.id) ? '✓' : PLUS}</button></div>`;
 const show = (items, title, el = res) => { el.innerHTML = (title ? `<p class="hsub" style="margin:4px 0 6px">${title}</p>` : '') + (items.length ? '<div class="jrl">' + items.map(row).join('') + '</div>' : '<div class="empty">Nada encontrado.</div>'); el.querySelectorAll('[data-ja]').forEach(b => b.onclick = async () => { const it = items[Number(b.dataset.ja)]; if(jInQ(it.id)) return toast('Essa já está na fila'); b.disabled = true; await jamAdd(it); b.disabled = false; b.innerHTML = '✓'; }); };
 /* sugestões ficam embaixo da fila; o resultado da busca aparece logo embaixo da barra */
