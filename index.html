@@ -2993,7 +2993,7 @@ const sec = { ap:`<div class="cfgpv" aria-hidden="true"><b>Onda</b><div class="p
 + `<div data-q="cor do app destaque automática fixa">${themeHTML()}</div>`
 + cfgRange('ui_sat', 'Intensidade das cores', 'Deixa as cores da música mais suaves ou mais vivas', 30, 150, 10, Number(store.get('ui_sat') || 100), '%')
 + cfgSeg('ui_glass', 'Transparência dos painéis', 'Deixa a cor da música aparecer por trás dos painéis', [['0','Opacos'],['1','Translúcidos'],['2','Bem translúcidos']], store.get('ui_glass') || '1')
-+ cfgRange('ui_blur', 'Desfoque dos painéis', 'Força do efeito de vidro na tela cheia e nos menus', 0, 40, 2, Number(store.get('ui_blur') ?? 24), 'px')
++ cfgRange('ui_blur', 'Desfoque dos painéis', 'Força do efeito de vidro nos painéis da tela cheia', 0, 40, 2, Number(store.get('ui_blur') ?? 24), 'px')
 + cfgSeg('ui_shade', 'Contraste adaptativo', 'Escurece o fundo dos painéis quando a imagem atrás é clara, para ler melhor', [['1','Ligado'],['0','Desligado']], store.get('ui_shade') || '1')
 + cfgSeg('ui_round', 'Formato dos cantos', '', [['sq','Retos'],['md','Arredondados'],['xl','Bem redondos']], store.get('ui_round') || 'md')
 + cfgSeg('ui_font', 'Tamanho da interface', 'Deixa textos e botões maiores', [['md','Normal'],['lg','Grande']], store.get('ui_font') || 'md')
