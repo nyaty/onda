@@ -214,7 +214,13 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .ytss{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:0 14px;margin:4px 0 8px}.ytss svg{width:16px;height:16px;color:var(--mute);flex:none}.ytss input{flex:1;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;padding:10px 0;outline:none;min-width:0}
 .ytqr:empty{display:none}.ytqr{background:var(--panel);border-radius:12px;padding:6px;margin:0 0 10px;max-height:46%;overflow:auto}.ytqh{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;font-size:12px;color:var(--mute)}
 .ytqi{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:8px;text-align:left;color:var(--ink)}.ytqi:hover{background:var(--panel2)}.ytqi img{width:64px;height:36px;border-radius:5px;object-fit:cover;flex:none}.ytqi span{flex:1;min-width:0;display:flex;flex-direction:column}.ytqi b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytqi small{font-size:12px;color:var(--mute)}.ytqi i{font-style:normal;font-size:20px;width:30px;text-align:center;color:var(--acc)}
-.yttabs{display:flex;margin:0 0 8px;align-self:flex-start}.ytpane{display:none}.ytpane.on{display:block}
+.yttabs{display:flex;margin:0 0 8px;align-self:flex-start}.yttabs button{position:relative}.ytcdot{display:none;position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc)}.ytcdot.on{display:block}
+.ytpane.ytcp.on{display:flex!important;flex-direction:column;overflow:hidden!important}.ytcm{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px;display:flex;flex-direction:column;gap:2px}
+.ytcmm{display:flex;gap:8px;align-items:flex-end;margin-top:8px;max-width:92%}.ytcmm.cont{margin-top:0;padding-left:36px}.ytcmm.me{align-self:flex-end;flex-direction:row-reverse;padding-left:0}.ytcmm.me.cont{padding-left:0}
+.ytcav{width:28px;height:28px;border-radius:50%;flex:none;overflow:hidden;background:var(--panel2);display:grid;place-items:center;font-size:12px;font-weight:700}.ytcav img{width:100%;height:100%;object-fit:cover}
+.ytcmm>div{background:var(--panel);border-radius:14px;padding:6px 10px 5px;min-width:0}.ytcmm.me>div{background:color-mix(in srgb,var(--acc) 28%,var(--panel))}.ytcmm b{display:block;font-size:12px;color:var(--acc);margin-bottom:1px}.ytcmm p{margin:0;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.ytcmm small{display:block;text-align:right;font-size:10.5px;color:var(--mute);margin-top:1px}
+.ytcf{display:flex;gap:6px;padding:8px 0 12px;flex:none}.ytcf input{flex:1;min-width:0;background:var(--panel);border:1px solid transparent;border-radius:999px;color:var(--ink);font:inherit;font-size:14px;padding:9px 14px;outline:none}.ytcf input:focus{border-color:#ffffff33}.ytcf .btn{margin:0;padding:8px 16px}
+@media(max-width:899px){.ytpane.ytcp.on{height:55vh}}.ytpane{display:none}.ytpane.on{display:block}
 .ytly{padding:8px 4px 40vh}.ytly p{margin:0;padding:6px 8px;font-size:17px;font-weight:700;line-height:1.35;color:color-mix(in srgb,var(--ink) 45%,transparent);border-radius:8px;cursor:pointer;transition:color .25s,transform .25s}.ytly p:hover{color:color-mix(in srgb,var(--ink) 75%,transparent)}.ytly p.on{color:var(--ink);transform:scale(1.02);transform-origin:left center}.ytlyp{white-space:pre-wrap;font-size:15px;line-height:1.6;color:color-mix(in srgb,var(--ink) 80%,transparent)}
 @media(min-width:900px){
 .yt.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:auto minmax(0,1fr) auto}
@@ -1626,18 +1632,20 @@ ytLoad(S.ytQueue[S.ytI]);
 function ytPrev(){ if(jamOn()) return jamSkip(-1); if(R.open) return reelStep(-1); if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
 function leaveYT(){ store.set('resume', null); if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} ytHide(false); $('yt').classList.add('off'); ytView(false); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
 function renderQueue(){
-const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 60), hist = S.ytQueue.slice(Math.max(0, S.ytI - 40), S.ytI).map((v, k) => ({ v, k:Math.max(0, S.ytI - 40) + k })).reverse(), tab = S.ytTab || 'q';
+const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 60), hist = S.ytQueue.slice(Math.max(0, S.ytI - 40), S.ytI).map((v, k) => ({ v, k:Math.max(0, S.ytI - 40) + k })).reverse(), tab = S.ytTab === 'c' && !jamOn() ? (S.ytTab = 'q') : (S.ytTab || 'q');
 if(!$('yt').classList.contains('big')){ q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate')); bindYtRows(q, nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); return; }
-const keepQ = $('ytQ')?.value || '';
+const keepQ = $('ytQ')?.value || '', keepC = $('ytCi')?.value || '', jc = jamOn(); if(!jc && S.ytTab === 'c') S.ytTab = 'q';
 q.innerHTML = `<div class="ytss">${SRCH}<input id="ytQ" type="search" placeholder="Pesquisar ou colar link do YouTube" autocomplete="off" enterkeyhint="search"></div><div class="ytqr" id="ytQR"></div>
-<div class="seg yttabs">${[['q', 'A seguir'], ['ly', 'Letra'], ['h', 'Histórico']].map(([k, l]) => `<button data-ytt="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+<div class="seg yttabs">${[['q', 'A seguir'], ...(jc ? [['c', 'Chat']] : []), ['ly', 'Letra'], ['h', 'Histórico']].map(([k, l]) => `<button data-ytt="${k}" class="${(S.ytTab || 'q') === k ? 'on' : ''}">${l}${k === 'c' ? '<i class="ytcdot" id="ytCdot"></i>' : ''}</button>`).join('')}</div>
+${jc ? `<div class="ytpane ytcp${S.ytTab === 'c' ? ' on' : ''}" data-ytp="c"><div class="ytcm" id="ytCm"></div><form class="ytcf" id="ytCf"><input id="ytCi" maxlength="300" placeholder="Mensagem para a jam" autocomplete="off"><button class="btn">Enviar</button></form></div>` : ''}
 <div class="ytpane${tab === 'q' ? ' on' : ''}" data-ytp="q">${nxt.length ? ytRows(nxt) : '<div class="empty">A fila acabou. Busque algo acima para tocar em seguida.</div>'}</div>
 <div class="ytpane${tab === 'ly' ? ' on' : ''}" data-ytp="ly"><div class="ytly" id="ytLy"><div class="empty">Carregando a letra…</div></div></div>
 <div class="ytpane${tab === 'h' ? ' on' : ''}" data-ytp="h">${hist.length ? ytRows(hist.map(x => x.v)) : '<div class="empty">Nada tocou antes nesta fila.</div>'}</div>`;
 bindYtRows(q.querySelector('[data-ytp="q"]'), nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
 bindYtRows(q.querySelector('[data-ytp="h"]'), hist.map(x => x.v), i => { const k = hist[i].k; if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[S.ytI]); });
-q.querySelectorAll('[data-ytt]').forEach(t => t.onclick = () => { S.ytTab = t.dataset.ytt; q.querySelectorAll('[data-ytt]').forEach(x => x.classList.toggle('on', x === t)); q.querySelectorAll('[data-ytp]').forEach(p => p.classList.toggle('on', p.dataset.ytp === S.ytTab)); if(S.ytTab === 'ly') bigLyLoad(); });
+q.querySelectorAll('[data-ytt]').forEach(t => t.onclick = () => { S.ytTab = t.dataset.ytt; q.querySelectorAll('[data-ytt]').forEach(x => x.classList.toggle('on', x === t)); q.querySelectorAll('[data-ytp]').forEach(p => p.classList.toggle('on', p.dataset.ytp === S.ytTab)); if(S.ytTab === 'ly') bigLyLoad(); if(S.ytTab === 'c') bigChatPaint(true); });
 const inp = $('ytQ'); inp.value = keepQ; bigSearchBind(inp, $('ytQR'));
+if(jc){ $('ytCi').value = keepC; $('ytCf').onsubmit = e => { e.preventDefault(); const i = $('ytCi'), x = i.value; i.value = ''; jamChatSend(x); }; bigChatPaint(true); }
 bigBar(); if(tab === 'ly') bigLyLoad();
 }
 /* barra embaixo do vídeo grande: avaliação, curtir, adicionar e quem está na jam */
@@ -1661,6 +1669,20 @@ bigAdd({ id, title, channel:ch, thumb:'https://i.ytimg.com/vi/' + id + '/mqdefau
 inp.addEventListener('keydown', async e => { if(e.key !== 'Enter') return; const t = inp.value.trim(); if(t.length < 2 || /youtu/.test(t)) return; out.innerHTML = '<div class="empty">Buscando…</div>';
 try{ show(await ytSearch(t, true) || []); }catch(er){ out.innerHTML = `<div class="empty">${esc(er?.message || 'Não deu para buscar agora')}</div>`; } });
 }
+/* chat da jam: mensagens guardadas no próprio documento da jam (as 50 últimas) */
+async function jamChatSend(x){ x = String(x || '').trim().slice(0, 300); if(!x || !jamOn()) return; const me = jamMe(), F = J.FS;
+const msg = { u:FB.user?.uid || '', n:me.n, p:me.p || '', x, at:Date.now() };
+try{ await F.updateDoc(jRef(), { chat:F.arrayUnion(msg) }); const c = J.d?.chat || []; if(c.length > 70) F.updateDoc(jRef(), { chat:c.slice(-50) }).catch(() => {}); }
+catch(e){ console.warn('chat', e); toast(/permission/i.test(e.code || '') ? 'O chat da jam ainda não tem permissão no Firebase' : 'Não deu pra enviar a mensagem'); } }
+function bigChatPaint(force){ const box = $('ytCm'); if(!box) return; const c = (J.d?.chat || []).slice(-60), me = FB.user?.uid || '';
+const n = c.length, last = c[n - 1]?.at || 0, open = S.ytTab === 'c';
+if(open) J.chatSeen = last; $('ytCdot')?.classList.toggle('on', !open && last > (J.chatSeen || 0) && c[n - 1]?.u !== me);
+if(!force && box.dataset.last === String(last)) return; box.dataset.last = String(last);
+const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+box.innerHTML = n ? c.map((m, i) => { const mine = m.u && m.u === me, cont = i > 0 && c[i - 1].u === m.u && m.at - c[i - 1].at < 120000;
+return `<div class="ytcmm${mine ? ' me' : ''}${cont ? ' cont' : ''}">${cont || mine ? '' : `<span class="ytcav">${m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : esc((m.n || '?').charAt(0))}</span>`}<div>${cont || mine ? '' : `<b>${esc(m.n || 'Alguém')}</b>`}<p>${esc(m.x)}</p><small>${new Date(m.at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div></div>`; }).join('')
+: '<div class="empty">Ninguém falou nada ainda. Diga oi pra galera da jam!</div>';
+if(near || force) box.scrollTop = box.scrollHeight; }
 /* letra sincronizada na aba Letra */
 const BLY = { key:'', lines:[], cur:-2, t:0 };
 async function bigLyLoad(){ const tr = curTrack(), box = $('ytLy'); if(!tr || !box) return;
@@ -4290,7 +4312,7 @@ J.unsub = J.FS.onSnapshot(jRef(code), s => {
 if(!s.exists()) return jamEnded('A jam terminou');
 J.d = s.data();
 if(J.d.kicked?.[FB.user?.uid]) return jamEnded('Você foi removido da jam');
-jamApply(); jamPaint();
+jamApply(); jamPaint(); try{ if($('yt').classList.contains('big')){ if(!$('ytCm')) renderQueue(); else bigChatPaint(); } }catch{}
 }, e => jamEnded(/permission/i.test(e.code || '') ? 'Você foi removido da jam' : 'Você saiu da jam (conexão perdida)'));
 J.hb = setInterval(() => { if(jamOn()) J.FS.updateDoc(jRef(), { ['members.' + FB.user.uid]: { ...jamMe(), t:J.FS.serverTimestamp() } }).catch(()=>{}); }, 30000);
 J.dt = setInterval(() => jamApply(true), 4000);
