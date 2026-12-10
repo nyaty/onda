@@ -209,7 +209,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .yt.big .ytq{display:block;max-height:190px;overflow-y:auto;padding:4px 16px 16px}
 .ytbar{display:none}.yt.big .ytbar{display:flex;align-items:center;gap:8px;padding:6px 24px 14px;background:var(--bg);min-height:48px}
 .ytbi{flex:1;min-width:0;display:flex;flex-direction:column}.ytbi b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytbi span{font-size:13px;color:var(--mute)}
-.ytbar #qRate{flex:1;min-width:0}.ytbar #qRate>*{margin:0}
+.ytbar #qRate{flex:1;min-width:0}.ytbar.slim{min-height:0;padding-top:2px;padding-bottom:8px}.ytrx{width:32px;height:32px;flex:none;color:var(--mute)}.ytrx svg{width:16px;height:16px}.ytrt{padding:6px 12px;border-radius:999px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:600}.ytrt:hover{background:var(--panel2)}.ytbar #qRate>*{margin:0}
 @media(max-width:899px){.yt.big .ytbar{flex-wrap:wrap;padding:4px 12px 8px;background:none}.ytbar #qRate{flex:1 1 100%}}.ytjm{display:flex;margin-left:6px}.ytjm span{width:32px;height:32px;border-radius:50%;margin-left:-8px;border:2px solid var(--bg);background:var(--panel2);display:grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden}.ytjm img{width:100%;height:100%;object-fit:cover}
 .ytss{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:0 14px;margin:4px 0 8px}.ytss svg{width:16px;height:16px;color:var(--mute);flex:none}.ytss input{flex:1;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;padding:10px 0;outline:none;min-width:0}
 .ytqr:empty{display:none}.ytqr{background:var(--panel);border-radius:12px;padding:6px;margin:0 0 10px;max-height:46%;overflow:auto}.ytqh{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px;font-size:12px;color:var(--mute)}
@@ -1643,9 +1643,12 @@ bigBar(); if(tab === 'ly') bigLyLoad();
 /* barra embaixo do vídeo grande: avaliação, curtir, adicionar e quem está na jam */
 function bigBar(){ const bar = $('ytBar'), v = S.ytQueue[S.ytI]; if(!bar) return; if(!v || !$('yt').classList.contains('big')){ bar.innerHTML = ''; return; }
 const on = isYtSaved(v.id), mem = jamOn() ? Object.values(J.d?.members || {}).filter(jOnline) : [];
-bar.innerHTML = `<div id="qRate"></div><button class="heart ${on ? 'on' : ''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Curtir">${heart(on)}</button>${addBtn(v.id)}
+const rh = store.get('ytrate') === '0';
+bar.classList.toggle('slim', rh);
+bar.innerHTML = `${rh ? '<button class="ytrt" id="ytRt" title="Mostrar a nota e as resenhas">★ Nota</button><span style="flex:1"></span>' : '<div id="qRate"></div><button class="ic ytrx" id="ytRx" title="Esconder a nota (o vídeo fica maior)" aria-label="Esconder a nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'}<button class="heart ${on ? 'on' : ''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Curtir">${heart(on)}</button>${addBtn(v.id)}
 ${mem.length ? `<div class="ytjm" title="Na jam: ${esc(mem.map(m => m.n).join(', '))}">${mem.slice(0, 6).map(m => `<span>${m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : esc((m.n || '?').charAt(0))}</span>`).join('')}${mem.length > 6 ? `<span>+${mem.length - 6}</span>` : ''}</div>` : ''}`;
-rateBox($('qRate')); }
+if(!rh) rateBox($('qRate'));
+$('ytRx')?.addEventListener('click', () => { store.set('ytrate', '0'); bigBar(); }); $('ytRt')?.addEventListener('click', () => { store.set('ytrate', null); bigBar(); }); }
 /* busca/colar link no painel do vídeo grande: entra como a próxima (ou na fila da jam) */
 function bigAdd(it){ if(jamOn()) return jamAdd(it).then(() => toast('Adicionada à fila da jam: ' + it.title));
 S.ytIndex.set(it.id, it); S.ytQueue.splice(S.ytI + 1, 0, it); toast('Vai tocar em seguida: ' + it.title); renderQueue(); renderNow(); }
