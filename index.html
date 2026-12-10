@@ -197,7 +197,8 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .yth{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;background:var(--panel2);font-size:13px}
 .yth span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .yth .ic{width:38px;height:38px}
-.ytv{aspect-ratio:16/9}.ytv iframe,.ytv>div{width:100%;height:100%;display:block;border:0}
+.ytv{aspect-ratio:16/9;position:relative}.ytv iframe,.ytv>div{width:100%;height:100%;display:block;border:0}
+.ytv>.ytshield{position:absolute;inset:0;z-index:2;cursor:pointer;display:none}html.ytlock .yt:not(.big):not(.reel):not(.fsbg) .ytv>.ytshield,html.ytlockall .yt.big:not(.reel):not(.fsbg) .ytv>.ytshield{display:block}
 .ytq{display:none}
 .yt.big{left:calc(var(--sideW) + 16px);right:8px;top:var(--top);bottom:calc(var(--below,90px));width:auto;border-radius:10px;display:flex;flex-direction:column;background:var(--bg);box-shadow:none;z-index:12}
 .yt.big .yth{padding:10px 12px 10px 24px;font-size:18px;font-weight:700;background:var(--bg)}
@@ -869,7 +870,7 @@ html.noanim *,html.noanim *::before,html.noanim *::after{transition:none!importa
 <button class="ic" id="ytClose" aria-label="Fechar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="ytmb" id="ytMb"><span class="ytgrip" id="ytGrip" aria-label="Arrastar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><small id="ytMbT">Arraste para mover</small></span><button class="ic" id="ytPin" aria-label="Fixar posição"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v6"/></svg></button><button class="ic" id="ytX" aria-label="Fechar e pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="ytv"><div id="ytp"></div></div>
+<div class="ytv"><div id="ytp"></div><div class="ytshield" id="ytShield" title="Clique para tocar ou pausar · clique duplo para expandir"></div></div>
 <div class="ytq" id="ytq"></div>
 </div>
 </div>
@@ -1602,6 +1603,8 @@ const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 20);
 q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate'));
 bindYtRows(q, nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
 }
+/* película sobre o vídeo: impede o hover/cliques do próprio YouTube */
+{ let t = 0; const sh = $('ytShield'); sh.addEventListener('click', () => { clearTimeout(t); t = setTimeout(() => $('pp').click(), 230); }); sh.addEventListener('dblclick', () => { clearTimeout(t); ytView(!$('yt').classList.contains('big')); }); }
 function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); if(big) renderQueue(); setBelow(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 /* ========== 13. Painel "Tocando agora" (direita) ========== */
@@ -3011,7 +3014,8 @@ return `<div class="thbox"><b>Cor do app</b><span>Automática muda conforme a ca
 const UI = { auto:() => store.get('ui_auto') !== '0', refresh:() => Number(store.get('ui_refresh') ?? 40) };
 function uiApply(){
 const h = document.documentElement.classList, g = store.get('ui_glass') || '1', r = store.get('ui_round') || 'md';
-['glass0','glass2','rsq','rxl','fontlg','novinyl','noanim','compact'].forEach(c => h.remove(c));
+['glass0','glass2','rsq','rxl','fontlg','novinyl','noanim','compact','ytlock','ytlockall'].forEach(c => h.remove(c));
+const yl = store.get('ui_ytlock') || 'mini'; if(yl !== 'off') h.add('ytlock'); if(yl === 'all') h.add('ytlockall');
 if(g === '0') h.add('glass0'); if(g === '2') h.add('glass2');
 if(r === 'sq') h.add('rsq'); if(r === 'xl') h.add('rxl');
 if(store.get('ui_font') === 'lg') h.add('fontlg');
@@ -3048,10 +3052,10 @@ b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on',
 });
 }
 /* central de configurações: categorias, busca, prévia, restaurar por categoria, exportar/importar */
-const CFG_KEYS = ['dyn','ui_glass','ui_round','ui_font','ui_compact','ui_vinyl','ui_anim','ui_auto','ui_refresh','ui_sat','ui_blur','ui_shade','player','spyt','fsset','fsprof'];
+const CFG_KEYS = ['ui_ytlock','dyn','ui_glass','ui_round','ui_font','ui_compact','ui_vinyl','ui_anim','ui_auto','ui_refresh','ui_sat','ui_blur','ui_shade','player','spyt','fsset','fsprof'];
 const CFG_CATS = [
 ['ap', 'Aparência', '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2a3 3 0 0 0 3-3"/>', ['dyn','ui_sat','ui_glass','ui_blur','ui_shade','ui_round','ui_font','ui_compact','ui_vinyl','ui_anim']],
-['rp', 'Reprodução', '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/>', ['ui_auto','ui_refresh']],
+['rp', 'Reprodução', '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/>', ['ui_auto','ui_refresh','ui_ytlock']],
 ['im', 'Modo imersivo', '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/>', ['fsset','fsprof']],
 ['ct', 'Contas e conexões', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', []],
 ['kb', 'Atalhos', '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>', []],
@@ -3075,6 +3079,7 @@ const sec = { ap:`<div class="cfgpv" aria-hidden="true"><b>Onda</b><div class="p
 + cfgSeg('ui_anim', 'Animações', 'Desligar deixa o app mais leve em celular antigo', [['1','Ligadas'],['0','Desligadas']], store.get('ui_anim') || '1'),
 rp:cfgSeg('player', 'Player preferido', 'Por onde as músicas tocam quando dá para escolher (inclusive na jam)', [['auto','Automático'],['yt','YouTube'],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['am','Apple Music', 'Em breve'],['amz','Amazon Music', 'Em breve'],['sc','SoundCloud', 'Em breve']], playerPref())
 + cfgSeg('ui_auto', 'Trocar de player sozinho', 'Se acabar o limite de buscas do YouTube ou o Spotify recusar, usa o outro', [['1','Ligado'],['0','Desligado']], store.get('ui_auto') || '1')
++ cfgSeg('ui_ytlock', 'Bloquear os controles do YouTube no vídeo', 'Esconde o título, os botões e as sugestões do YouTube que aparecem ao passar o mouse. Clique toca ou pausa; clique duplo expande', [['mini','Só no miniplayer'],['all','Miniplayer e expandido'],['off','Desligado']], store.get('ui_ytlock') || 'mini')
 + cfgSeg('ui_refresh', 'Reiniciar o player do YouTube', 'Recarrega o vídeo do zero a cada tantas músicas para não travar', [['0','Nunca'],['20','A cada 20'],['40','A cada 40'],['80','A cada 80']], String(UI.refresh())),
 im:cfgSeg('idle', 'Esconder a interface após', 'Na tela cheia, quanto tempo parado até os controles sumirem', [['3','3 s'],['5','5 s'],['10','10 s'],['30','30 s'],['0','Nunca']], f.idle, 'fk')
 + `<div class="pset" data-q="continuam visíveis relógio data letra histórico carrossel" title="O que continua na tela depois que a interface some"><div><b>Continuam visíveis</b><span>O que fica na tela depois que a interface some</span></div><div class="seg cfgm">${[['clk','Relógio'],['date','Data'],['ly','Letra'],['rec','Histórico'],['car','Capas']].map(([k, l]) => `<button data-kp="${k}" class="${f.keep.includes(k) ? 'on' : ''}">${l}</button>`).join('')}</div></div>`
