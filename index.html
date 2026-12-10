@@ -597,6 +597,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .jadd{margin:4px 0 22px}.jsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:10px;background:var(--panel);color:var(--mute);margin-bottom:8px}.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.jsearch:focus-within{outline:2px solid var(--acc)}
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.jampill.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:.95}
+#optBtn.jamoff{opacity:.35;cursor:not-allowed}
 .menu.jgm{position:fixed;right:auto;bottom:auto;min-width:200px;z-index:45}.jgm button{display:flex;align-items:center;gap:10px}.jgm svg{width:18px;height:18px;flex:none}.jgm .jgout{color:#ff5a5f}.jgm .jgout:hover{background:rgba(255,90,95,.12)}
 .jpset{display:grid;place-items:center;width:26px;height:26px;margin:-4px -10px -4px 2px;border-radius:50%;border-left:1px solid var(--line);color:inherit;opacity:.8;cursor:pointer}.jpset:hover{opacity:1;background:rgba(255,255,255,.1)}.jpset svg{width:16px;height:16px}
 .jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -3407,7 +3408,9 @@ return out;
 const everPlayed = () => { const H = hLoad(); return new Set(Object.keys(H.meta)); };
 /* ========== 29. Timer para dormir e velocidade ========== */
 const PO = { end:0, t:0, eot:false, rate:Number(store.get('rate') || 1) };
-function poApplyRate(){ try{ if(S.src === 'youtube' && ytReady && ytp.getPlaybackRate() !== PO.rate) ytp.setPlaybackRate(PO.rate); }catch{} }
+/* na jam a velocidade fica sempre 1x (mudar a velocidade dessincronizava a sala para todos) */
+function poApplyRate(){ const v = jamOn() ? 1 : PO.rate; try{ if(S.src === 'youtube' && ytReady && ytp.getPlaybackRate() !== v) ytp.setPlaybackRate(v); }catch{} }
+function optJam(){ const b = $('optBtn'); if(!b) return; const on = jamOn(); b.classList.toggle('jamoff', on); b.setAttribute('aria-disabled', on ? 'true' : 'false'); b.title = on ? 'Timer e velocidade ficam desligados durante a jam' : 'Timer e velocidade'; if(on){ poApplyRate(); if(PO.end || PO.eot){ clearInterval(PO.t); PO.t = 0; PO.end = 0; PO.eot = false; paintTimer(); } } }
 function poSleep(){
 clearInterval(PO.t); PO.t = 0; PO.end = 0; PO.eot = false; paintTimer();
 toast('Timer: música pausada. Boa noite! 🌙');
@@ -4547,6 +4550,7 @@ m.onclick = e => { const b = e.target.closest('[data-jg]'); if(!b) return; close
 function jamSettings(){ if($('app').classList.contains('ytbig')) ytView(false); go('jam'); }
 function jamPill(){
 let p = $('jamPill');
+optJam();
 if(!jamOn()){ $('jamMenu')?.remove(); if(p) p.remove(); $('jamBtn')?.classList.remove('on'); $('jamTop')?.classList.remove('on'); if(S.view === 'friends') frJamCard(); return; }
 if(!p){ p = document.createElement('button'); p.id = 'jamPill'; p.className = 'jampill'; document.body.appendChild(p); pillDrag(p); p.onclick = e => { if(p._moved){ p._moved = false; return; } if(p._set || e.target.closest('[data-jset]')){ p._set = false; return jamGear(p); } if(J.blocked){ J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); } else jamMain(); }; }
 const n = Object.values(J.d.members || {}).filter(jOnline).length;
@@ -4743,7 +4747,7 @@ else if(!big && dy < -40 && Math.abs(dy) > Math.abs(dx) && S.src === 'youtube') 
 });
 sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) > Math.abs(dx)) ytView(false); });
 })();
-$('optBtn').addEventListener('click', playerOpts);
+$('optBtn').addEventListener('click', () => jamOn() ? toast('Timer e velocidade ficam desligados durante a jam') : playerOpts());
 $('fsBtn').addEventListener('click', fsOpen);
 setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); frPaintLive(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
 if(ytOnly) $('devBtn').classList.add('hide');
