@@ -199,7 +199,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 .yth span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .yth .ic{width:38px;height:38px}
 .ytv{aspect-ratio:16/9;position:relative}.ytv iframe,.ytv>div{width:100%;height:100%;display:block;border:0}
-.ytv>.ytshield{position:absolute;inset:0;z-index:2;cursor:pointer;display:none}html.ytlock .yt:not(.big):not(.reel):not(.fsbg) .ytv>.ytshield,html.ytlockall .yt.big:not(.reel):not(.fsbg) .ytv>.ytshield{display:block}
+.ytv>.ytshield{position:absolute;inset:0;z-index:2;cursor:pointer;display:none;user-select:none;-webkit-user-select:none}html.ytlock .yt:not(.big):not(.reel):not(.fsbg) .ytv>.ytshield,html.ytlockall .yt.big:not(.reel):not(.fsbg) .ytv>.ytshield{display:block}
 .ytq{display:none}
 .yt.big{left:calc(var(--sideW) + 16px);right:8px;top:var(--top);bottom:calc(var(--below,90px));width:auto;border-radius:10px;display:flex;flex-direction:column;background:var(--bg);box-shadow:none;z-index:12}
 .yt.big .yth{padding:10px 12px 10px 24px;font-size:18px;font-weight:700;background:var(--bg)}
@@ -893,7 +893,7 @@ html.noanim *,html.noanim *::before,html.noanim *::after{transition:none!importa
 <button class="ic" id="ytClose" aria-label="Fechar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="ytmb" id="ytMb"><span class="ytgrip" id="ytGrip" aria-label="Arrastar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><small id="ytMbT">Arraste para mover</small></span><button class="ic" id="ytPin" aria-label="Fixar posição"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v6"/></svg></button><button class="ic" id="ytX" aria-label="Fechar e pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="ytv"><div id="ytp"></div><div class="ytshield" id="ytShield" title="Clique para tocar ou pausar · clique duplo para expandir"></div></div>
+<div class="ytv"><div id="ytp"></div><div class="ytshield" id="ytShield" title="Clique: tocar ou pausar · botão direito: tela grande"></div></div>
 <div class="ytbar" id="ytBar"></div>
 <div class="ytq" id="ytq"></div>
 </div>
@@ -1673,7 +1673,7 @@ function bigLySync(){ const box = $('ytLy'); if(!box || !$('yt').classList.conta
 const pos = curPos() + 300 + (lyOff(BLY.key) || 0); let i = -1; for(let k = 0; k < BLY.lines.length; k++){ if(BLY.lines[k].t <= pos) i = k; else break; }
 if(i === BLY.cur) return; BLY.cur = i; box.querySelectorAll('p.on').forEach(p => p.classList.remove('on')); const p = box.querySelector(`[data-bl="${i}"]`); if(p){ p.classList.add('on'); const pane = box.closest('.ytpane'); pane.scrollTo({ top:p.offsetTop - pane.clientHeight / 2 + p.offsetHeight / 2, behavior:'smooth' }); } }
 /* película sobre o vídeo: impede o hover/cliques do próprio YouTube */
-{ let t = 0; const sh = $('ytShield'); sh.addEventListener('click', () => { clearTimeout(t); t = setTimeout(() => $('pp').click(), 230); }); sh.addEventListener('dblclick', () => { clearTimeout(t); ytView(!$('yt').classList.contains('big')); }); }
+{ const sh = $('ytShield'); sh.addEventListener('mousedown', e => { if(e.detail > 1) e.preventDefault(); }); sh.addEventListener('click', () => $('pp').click()); sh.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); ytView(!$('yt').classList.contains('big')); }); }
 function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 /* ========== 13. Painel "Tocando agora" (direita) ========== */
@@ -3150,7 +3150,7 @@ const sec = { ap:`<div class="cfgpv" aria-hidden="true"><b>Onda</b><div class="p
 + cfgSeg('ui_anim', 'Animações', 'Desligar deixa o app mais leve em celular antigo', [['1','Ligadas'],['0','Desligadas']], store.get('ui_anim') || '1'),
 rp:cfgSeg('player', 'Player preferido', 'Por onde as músicas tocam quando dá para escolher (inclusive na jam)', [['auto','Automático'],['yt','YouTube'],['sp','Spotify', S.ytOnly ? 'Conecte o Spotify primeiro' : ''],['am','Apple Music', 'Em breve'],['amz','Amazon Music', 'Em breve'],['sc','SoundCloud', 'Em breve']], playerPref())
 + cfgSeg('ui_auto', 'Trocar de player sozinho', 'Se acabar o limite de buscas do YouTube ou o Spotify recusar, usa o outro', [['1','Ligado'],['0','Desligado']], store.get('ui_auto') || '1')
-+ cfgSeg('ui_ytlock', 'Bloquear os controles do YouTube no vídeo', 'Esconde o título, os botões e as sugestões do YouTube que aparecem ao passar o mouse. Clique toca ou pausa; clique duplo expande', [['mini','Só no miniplayer'],['all','Miniplayer e expandido'],['off','Desligado']], store.get('ui_ytlock') || 'mini')
++ cfgSeg('ui_ytlock', 'Bloquear os controles do YouTube no vídeo', 'Esconde o título, os botões e as sugestões do YouTube que aparecem ao passar o mouse. Clique toca ou pausa; botão direito abre ou fecha a tela grande', [['mini','Só no miniplayer'],['all','Miniplayer e expandido'],['off','Desligado']], store.get('ui_ytlock') || 'mini')
 + cfgSeg('ui_refresh', 'Reiniciar o player do YouTube', 'Recarrega o vídeo do zero a cada tantas músicas para não travar', [['0','Nunca'],['20','A cada 20'],['40','A cada 40'],['80','A cada 80']], String(UI.refresh())),
 im:cfgSeg('idle', 'Esconder a interface após', 'Na tela cheia, quanto tempo parado até os controles sumirem', [['3','3 s'],['5','5 s'],['10','10 s'],['30','30 s'],['0','Nunca']], f.idle, 'fk')
 + `<div class="pset" data-q="continuam visíveis relógio data letra histórico carrossel" title="O que continua na tela depois que a interface some"><div><b>Continuam visíveis</b><span>O que fica na tela depois que a interface some</span></div><div class="seg cfgm">${[['clk','Relógio'],['date','Data'],['ly','Letra'],['rec','Histórico'],['car','Capas']].map(([k, l]) => `<button data-kp="${k}" class="${f.keep.includes(k) ? 'on' : ''}">${l}</button>`).join('')}</div></div>`
