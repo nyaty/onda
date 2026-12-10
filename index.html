@@ -275,6 +275,16 @@ body.fson{overflow:hidden}
 #fsm{position:fixed;inset:0;z-index:70;color:#fff;font-family:inherit;overflow:hidden;user-select:none}
 #fsm .fsbg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.3) brightness(.55);transform:scale(1.1);transition:background-image .6s}
 #fsm.vid .fsbg{display:none}
+#fsm .fsub{position:absolute;inset:0;display:none;overflow:hidden;background:#000}#fsm.ubon .fsub{display:block}
+#fsm .fsub img,#fsm .fsub video{width:100%;height:100%;object-fit:cover;object-position:var(--ubpos,center);filter:blur(var(--ubblur,0px));transform:scale(calc(1 + var(--ubblur,0px) / 400px));animation:fsin .8s ease}
+#fsm .fsub::after{content:'';position:absolute;inset:0;background:rgb(0 0 0 / var(--ubdim,.35))}
+#fsm .fssetb.fsubb{display:flex;gap:8px;margin:4px 0 12px}#fsm .fssetb.fsubb button{margin:0}
+/* letra inclinada */
+#fsm[data-ly=incl] .fslyw{left:7%;top:15%;width:min(720px,52vw);max-width:none;text-align:center;transform:perspective(900px) rotateY(16deg) rotateZ(-8deg) scale(var(--bs,1));transform-origin:left center}
+#fsm[data-ly=incl] .fsly{font-family:'Courier New',ui-monospace,'SF Mono',monospace;font-weight:400;font-size:calc(clamp(15px,1.5vw,24px) * var(--ly-s));line-height:1.55;color:color-mix(in srgb,var(--fsacc,#fff) 45%,#fff);text-shadow:0 2px 12px #000a;display:flex;flex-direction:column;align-items:center;margin:0}
+#fsm[data-ly=incl] .fsly .ll{display:block;opacity:calc(.62 - var(--d) * .1);transition:opacity .4s,font-size .4s;white-space:normal}
+#fsm[data-ly=incl] .fsly .ll.cur{opacity:1;font-size:1.45em;font-weight:700;color:color-mix(in srgb,var(--fsacc,#fff) 70%,#fff);animation:fsin .45s ease}
+#fsm[data-ly=incl] .fsly .fswave{font-size:1.6em}
 #fsm .fsdim{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 30%,#000a 100%),linear-gradient(#0006,#0000 30%,#0000 60%,#000c)}
 #fsm .fscen{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:92vw;padding:0 12px;pointer-events:none}
 #fsm .fsdate{font-size:clamp(14px,1.4vw,20px);font-weight:600;letter-spacing:.04em;opacity:.85}
@@ -2309,6 +2319,38 @@ const FSWAVE = (() => { let s = '<span class="fswave" aria-label="Instrumental">
 async function fsColors(url){ const m = $('fsm'); if(!m || !url) return; try{ const col = await coverColor(url); if(col && $('fsm') === m) m.style.setProperty('--fsacc', `hsl(${Math.round(col[0] * 360)} ${col[3] ? 15 : Math.round(Math.min(.9, Math.max(.45, col[1])) * 100)}% 66%)`);
 const im = new Image(); im.crossOrigin = 'anonymous'; await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); const c = document.createElement('canvas'); c.width = 16; c.height = 9; const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(im, 0, 0, 16, 9);
 const d = g.getImageData(0, 0, 16, 9).data; let t = 0; for(let i = 0; i < d.length; i += 4) t += (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255; if($('fsm') === m && store.get('ui_shade') !== '0') m.style.setProperty('--shade', (.3 + t / (d.length / 4) * .5).toFixed(2)); }catch{} }
+/* letra inclinada: várias linhas, a atual em destaque */
+function fsLyMulti(i, tr){ const el = $('fsLy'); if(!el) return; el.classList.remove('ti'); const L = FS.lines, out = [];
+for(let k = i - 4; k <= i + 3; k++){ const d = k - i; let x;
+if(k === i) x = i < 0 ? esc(tr.title) : (L[i].x && L[i].x !== '♪' ? esc(L[i].x) : FSWAVE);
+else if(k >= 0 && k < L.length) x = L[k].x && L[k].x !== '♪' ? esc(L[k].x) : '';
+else continue; if(!x && k !== i) continue; out.push(`<span class="ll${d === 0 ? ' cur' : ''}" style="--d:${Math.abs(d)}">${x}</span>`); }
+el.innerHTML = out.join(''); }
+/* fundo personalizado: imagem, GIF ou vídeo guardado só neste navegador (IndexedDB) */
+const IDB = (() => { let db; const open = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open('onda', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+const run = (mode, f) => open().then(d => new Promise((ok, no) => { const t = d.transaction('blobs', mode), q = f(t.objectStore('blobs')); t.oncomplete = () => ok(q?.result); t.onerror = () => no(t.error); }));
+return { get:k => run('readonly', s => s.get(k)), set:(k, v) => run('readwrite', s => s.put(v, k)), del:k => run('readwrite', s => s.delete(k)) }; })();
+async function fsUbLoad(){ const m = $('fsm'), box = $('fsUb'); if(!m || !box) return; let b = null; try{ b = await IDB.get('fsbg'); }catch{}
+if(FS.ubUrl){ URL.revokeObjectURL(FS.ubUrl); FS.ubUrl = null; } box.innerHTML = ''; if(!b){ m.classList.remove('ubon'); return; }
+FS.ubUrl = URL.createObjectURL(b); box.innerHTML = b.type.startsWith('video/') ? `<video src="${FS.ubUrl}" autoplay muted loop playsinline></video>` : `<img src="${FS.ubUrl}" alt="">`;
+let c = {}; try{ c = JSON.parse(store.get('fsset') || '{}'); }catch{} m.classList.toggle('ubon', c.ub !== 0 && c.ub !== false); }
+function fsUbPanel(p){ const box = p.querySelector('#fsUbP'); if(!box) return; const c = FS.cfg?.() || {};
+const has = !!FS.ubUrl, on = has && c.ub !== 0 && c.ub !== false, v = (k, d) => c[k] ?? d;
+box.innerHTML = `<small>Uma imagem, GIF ou vídeo do seu aparelho no lugar do vídeo e da capa. Fica só neste navegador; a música continua tocando normalmente.</small>
+<div class="fssetb fsubb"><button data-u="pick">${has ? 'Trocar arquivo' : 'Escolher arquivo'}</button>${has ? '<button data-u="del">Remover</button>' : ''}</div><input type="file" id="fsUbF" accept="image/*,video/mp4,video/webm" hidden>
+${has ? `<label class="ck"><span>Usar o fundo personalizado</span><input type="checkbox" data-u="on"${on ? ' checked' : ''}><i></i></label>
+<label><span>Escurecer</span><input type="range" data-k="ubDim" min="0" max=".8" step=".05" value="${v('ubDim', .35)}"></label>
+<label><span>Desfoque</span><input type="range" data-k="ubBlur" min="0" max="20" step="1" value="${v('ubBlur', 0)}"></label>
+<label><span>Posição</span><select data-k="ubPos">${[['center','Centro'],['top','Topo'],['bottom','Base'],['left','Esquerda'],['right','Direita']].map(([x, l]) => `<option value="${x}"${v('ubPos', 'center') === x ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}`;
+const save = o => FS.cfg?.(o);
+box.querySelector('[data-u="pick"]').onclick = () => box.querySelector('#fsUbF').click();
+box.querySelector('#fsUbF').onchange = async e => { const f = e.target.files[0]; if(!f) return; const vid = f.type.startsWith('video/'), img = f.type.startsWith('image/');
+if(!vid && !img) return toast('Escolha uma imagem, GIF ou vídeo (MP4 ou WebM)'); if(f.size > (vid ? 80 : 25) * 1048576) return toast(vid ? 'Vídeo muito grande (máximo 80 MB)' : 'Imagem muito grande (máximo 25 MB)');
+try{ await IDB.set('fsbg', f); await fsUbLoad(); save({ ub:1 }); fsUbPanel(p); toast('Fundo aplicado'); }catch{ toast('Não consegui guardar esse arquivo neste navegador'); } };
+box.querySelector('[data-u="del"]')?.addEventListener('click', async () => { try{ await IDB.del('fsbg'); }catch{} save({ ub:0 }); await fsUbLoad(); fsUbPanel(p); toast('Fundo removido'); });
+box.querySelector('[data-u="on"]')?.addEventListener('change', e => save({ ub:e.target.checked ? 1 : 0 }));
+box.querySelectorAll('[data-k]').forEach(i => i.oninput = i.onchange = () => save({ [i.dataset.k]:i.tagName === 'SELECT' ? i.value : Number(i.value) }));
+}
 function fsLine(html, title){ const el = $('fsLy'); if(!el) return; el.classList.add('out'); setTimeout(() => { el.innerHTML = html; el.classList.toggle('ti', !!title); el.classList.remove('out'); }, 180); }
 function fsTick(){
 if(!FS.on) return;
@@ -2323,7 +2365,7 @@ $('fsPP').innerHTML = playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><r
 const pos = curPos(), dur = tr?.ms || 0; if(FS.seek == null) $('fsPr').firstChild.style.width = dur ? Math.min(100, pos / dur * 100) + '%' : '0%';
 if(FS.lines.length && !$('fsm').classList.contains('noly')){
 const p = pos + 300 + (FS.off || 0); let i = -1; for(let k = 0; k < FS.lines.length; k++){ if(FS.lines[k].t <= p) i = k; else break; }
-if(i !== FS.cur){ FS.cur = i; const x = i >= 0 ? FS.lines[i].x : ''; fsLine(x && x !== '♪' ? esc(x) : (i < 0 ? `${esc(tr.title)}<small>${esc(tr.artist)}</small>` : FSWAVE), i < 0); }
+if(i !== FS.cur){ FS.cur = i; if($('fsm').dataset.ly === 'incl'){ fsLyMulti(i, tr); return; } const x = i >= 0 ? FS.lines[i].x : ''; fsLine(x && x !== '♪' ? esc(x) : (i < 0 ? `${esc(tr.title)}<small>${esc(tr.artist)}</small>` : FSWAVE), i < 0); }
 }
 }
 function fsWake(){ const m = $('fsm'); if(!m || m.classList.contains('edit')) return; m.classList.remove('idle'); clearTimeout(FS.idle); if(FS.idleMs !== 0) FS.idle = setTimeout(() => { if(!$('fsSetP')?.classList.contains('on')) m.classList.add('idle'); }, FS.idleMs || 3000); }
@@ -2332,7 +2374,7 @@ if(FS.on) return; if(!curTrack()) return toast('Toque uma música para abrir a t
 if($('app').classList.contains('ytbig')) ytView(false);
 FS.on = true; document.body.classList.add('fson');
 const SV = (d, f) => `<svg viewBox="0 0 24 24" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-document.body.insertAdjacentHTML('beforeend', `<div id="fsm" class="${store.get('fsnoly') ? 'noly' : ''}"><div class="fsbg"></div><div class="fsdim"></div>
+document.body.insertAdjacentHTML('beforeend', `<div id="fsm" class="${store.get('fsnoly') ? 'noly' : ''}"><div class="fsbg"></div><div class="fsub" id="fsUb"></div><div class="fsdim"></div>
 <div class="fscen" data-blk="clk"><div class="fsdate" id="fsDate"></div><div class="fsclk" id="fsClk"></div></div><div class="fslyw" data-blk="ly"><div class="fsly" id="fsLy"></div></div>
 <div class="fsrec" id="fsRec" data-blk="rec"></div><div class="fscar" id="fsCar" data-blk="car"></div>
 <button class="fsed fsgear" id="fsSet" aria-label="Ajustes da tela cheia" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><div class="fsset" id="fsSetP"></div><button class="fsed" id="fsEd" aria-label="Editar layout" title="Editar layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="fsedbar" id="fsEdBar"><button id="fsPrB" title="Perfis de layout"></button><button class="ic" id="fsUndo" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ic" id="fsRedo" title="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button><button id="fsEdReset">Restaurar padrão</button><button id="fsEdCancel">Cancelar</button><button id="fsEdSave" class="pri">Salvar layout</button></div><div class="fsprof" id="fsProf"></div><div class="fsep" id="fsEp"></div><div class="fssel" id="fsSel"><i></i><i></i><i></i><i></i></div><div class="fsgd" id="fsGx"></div><div class="fsgd" id="fsGy"></div>
@@ -2345,14 +2387,18 @@ $('fsX').onclick = fsClose; $('fsPrev').onclick = () => $('prev').click(); $('fs
 $('fsLyB').onclick = () => { const no = m.classList.toggle('noly'); store.set('fsnoly', no ? '1' : null); FS.cur = -2; };
 m.addEventListener('mousemove', fsWake); m.addEventListener('click', fsWake);
 /* ajustes: tamanho/fonte do relógio, letra, opacidade, painéis, modo imersivo */
-const FSD = { bar:'video', clk:1, font:'fina', ly:1, op:1, pn:1, idle:3, keep:['clk', 'date'] };
+const FSD = { ly2:'centro', ub:0, ubDim:.35, ubBlur:0, ubPos:'center', bar:'video', clk:1, font:'fina', ly:1, op:1, pn:1, idle:3, keep:['clk', 'date'] };
 const fsGet = () => { try{ return { ...FSD, ...JSON.parse(store.get('fsset') || '{}') }; }catch{ return { ...FSD }; } };
-const fsApply = c => { m.style.setProperty('--clk-s', c.clk); m.style.setProperty('--ly-s', c.ly); m.style.setProperty('--ui-o', c.op); m.style.setProperty('--pn-s', c.pn); m.dataset.font = c.font; m.dataset.bar = c.bar; m.className = m.className.replace(/\bkeep-\S+/g, '').trim(); c.keep.forEach(k => m.classList.add('keep-' + k)); FS.idleMs = c.idle * 1000; };
-let C = fsGet(); fsApply(C);
+const fsApply = c => { m.style.setProperty('--clk-s', c.clk); m.style.setProperty('--ly-s', c.ly); m.style.setProperty('--ui-o', c.op); m.style.setProperty('--pn-s', c.pn); m.dataset.font = c.font; m.dataset.bar = c.bar; if(m.dataset.ly !== c.ly2){ m.dataset.ly = c.ly2; FS.cur = -9; } m.style.setProperty('--ubdim', c.ubDim); m.style.setProperty('--ubblur', c.ubBlur + 'px'); m.style.setProperty('--ubpos', c.ubPos); m.classList.toggle('ubon', !!c.ub && !!FS.ubUrl); m.className = m.className.replace(/\bkeep-\S+/g, '').trim(); c.keep.forEach(k => m.classList.add('keep-' + k)); FS.idleMs = c.idle * 1000; };
+let C = fsGet(); fsApply(C); fsUbLoad();
+FS.cfg = o => { if(o){ Object.assign(C, o); fsApply(C); store.set('fsset', JSON.stringify(C)); } return C; };
 const setP = () => { const p = $('fsSetP'), sl = (k, l, a, b, st) => `<label><span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${C[k]}"></label>`;
 p.innerHTML = `<b>Ajustes</b>${sl('clk', 'Tamanho do relógio', .5, 1.6, .05)}<label><span>Fonte do relógio</span><select data-k="font">${[['fina','Fina'],['forte','Forte'],['mono','Digital'],['serif','Clássica']].map(([v, l]) => `<option value="${v}"${C.font === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label><span>Cor da barra</span><select data-k="bar">${[['video','Do vídeo'],['onda','Destaque'],['branco','Branco']].map(([v, l]) => `<option value="${v}"${C.bar === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>${sl('ly', 'Tamanho da letra', .6, 1.5, .05)}${sl('op', 'Opacidade dos elementos', .3, 1, .05)}${sl('pn', 'Tamanho dos painéis', .7, 1.3, .05)}
+<label><span>Estilo da letra</span><select data-k="ly2">${[['centro','Centralizada'],['incl','Inclinada']].map(([v, l]) => `<option value="${v}"${C.ly2 === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+<hr><b>Fundo personalizado</b><div id="fsUbP"></div>
 <hr><b>Modo imersivo</b><label><span>Esconder após</span><select data-k="idle">${[[3,'3 segundos'],[5,'5 segundos'],[10,'10 segundos'],[30,'30 segundos'],[0,'Nunca']].map(([v, l]) => `<option value="${v}"${+C.idle === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><small>Continuam visíveis depois:</small>${[['clk','Relógio'],['date','Data'],['ly','Letra da música'],['rec','Histórico de músicas'],['car','Carrossel de capas']].map(([k, l]) => `<label class="ck"><span>${l}</span><input type="checkbox" data-keep="${k}"${C.keep.includes(k) ? ' checked' : ''}><i></i></label>`).join('')}<div class="fssetb"><button data-a="reset">Restaurar padrão</button></div>`;
-p.querySelectorAll('[data-k]').forEach(i => i.oninput = () => { C[i.dataset.k] = i.tagName === 'SELECT' && i.dataset.k !== 'idle' ? i.value : Number(i.value); fsApply(C); store.set('fsset', JSON.stringify(C)); });
+fsUbPanel(p);
+p.querySelectorAll('[data-k]').forEach(i => !i.closest('#fsUbP') && (i.oninput = () => { C[i.dataset.k] = i.tagName === 'SELECT' && i.dataset.k !== 'idle' ? i.value : Number(i.value); fsApply(C); store.set('fsset', JSON.stringify(C)); }));
 p.querySelectorAll('[data-keep]').forEach(i => i.onchange = () => { C.keep = [...p.querySelectorAll('[data-keep]:checked')].map(x => x.dataset.keep); fsApply(C); store.set('fsset', JSON.stringify(C)); });
 p.querySelector('[data-a="reset"]').onclick = () => { C = { ...FSD }; store.set('fsset', null); fsApply(C); setP(); };
 };
@@ -2485,7 +2531,7 @@ try{ document.documentElement.requestFullscreen?.({ navigationUI:'hide' }).catch
 }
 function fsClose(){
 if(!FS.on) return; FS.on = false; clearInterval(FS.t); clearTimeout(FS.idle);
-$('fsm')?.remove(); $('yt').classList.remove('fsbg'); document.body.classList.remove('fson');
+$('fsm')?.remove(); $('yt').classList.remove('fsbg'); if(FS.ubUrl){ URL.revokeObjectURL(FS.ubUrl); FS.ubUrl = null; } document.body.classList.remove('fson');
 try{ if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); }catch{}
 }
 document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && FS.on) fsClose(); });
@@ -3034,6 +3080,7 @@ im:cfgSeg('idle', 'Esconder a interface após', 'Na tela cheia, quanto tempo par
 + `<div class="pset" data-q="continuam visíveis relógio data letra histórico carrossel" title="O que continua na tela depois que a interface some"><div><b>Continuam visíveis</b><span>O que fica na tela depois que a interface some</span></div><div class="seg cfgm">${[['clk','Relógio'],['date','Data'],['ly','Letra'],['rec','Histórico'],['car','Capas']].map(([k, l]) => `<button data-kp="${k}" class="${f.keep.includes(k) ? 'on' : ''}">${l}</button>`).join('')}</div></div>`
 + cfgSeg('bar', 'Cor da barra de progresso', 'Do vídeo acompanha as cores da imagem que está tocando', [['video','Do vídeo'],['onda','Destaque'],['branco','Branco']], f.bar, 'fk')
 + cfgSeg('font', 'Fonte do relógio', '', [['fina','Fina'],['forte','Forte'],['mono','Digital'],['serif','Clássica']], f.font, 'fk')
++ cfgSeg('ly2', 'Estilo da letra', 'Inclinada mostra várias linhas em perspectiva, com a atual em destaque', [['centro','Centralizada'],['incl','Inclinada']], f.ly2 || 'centro', 'fk')
 + '<p class="cfgh">Posições, tamanhos e perfis de layout ficam no lápis da própria tela cheia (tecla F).</p>',
 ct:connHTML().replace('<h2>Conexões</h2>', '') + '<div class="sets">' + (gOn() ? o('gsel', 'Escolher playlists do YouTube', 'O que aparece na sua biblioteca') : '') + o('key', 'Chave do YouTube', store.get('ytkey') ? 'Usando a sua chave ✓' : keyGate() ? 'Configure para continuar buscando' : 'Sua própria cota de buscas') + '</div>',
 kb:'<div class="cfgkb">' + [['F', 'Abrir a tela cheia'], ['Esc', 'Sair da tela cheia ou fechar janelas'], ['Espaço', 'Tocar ou pausar (tela cheia)'], ['Shift + →', 'Próxima música (tela cheia)'], ['Shift + ←', 'Música anterior (tela cheia)'], ['↑ / ↓', 'Volume (tela cheia) ou trocar vídeo (Reels)'], ['Ctrl + Z', 'Desfazer no modo de edição'], ['Ctrl + Y', 'Refazer no modo de edição'], ['Alt ao arrastar', 'Mover sem encaixar nas guias']].map(([k, d]) => `<div class="pset" data-q="${esc((k + ' ' + d).toLowerCase())}"><div><b>${d}</b></div><kbd>${k}</kbd></div>`).join('') + '</div>',
