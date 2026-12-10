@@ -75,7 +75,7 @@ ol.steps{color:var(--mute);font-size:14px;padding-left:20px;margin:16px 0 0}ol.s
 .sbox svg{flex:none}
 .qx{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .prof{justify-self:end;position:relative;padding-right:4px;display:flex;align-items:center;gap:6px}
-.ntw{position:static}.ntb{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}.ntb:hover,.ntb.on{color:var(--ink);background:var(--panel)}.ntb svg{width:22px;height:22px}.ntb i{position:absolute;top:4px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:#111;font:700 10px/16px Outfit,sans-serif;font-style:normal;text-align:center}
+.ntw{position:static}.jtb.on{color:var(--acc)}.ntb{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}.ntb:hover,.ntb.on{color:var(--ink);background:var(--panel)}.ntb svg{width:22px;height:22px}.ntb i{position:absolute;top:4px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:#111;font:700 10px/16px Outfit,sans-serif;font-style:normal;text-align:center}
 .ntm{width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow-y:auto}.ntm .nti{display:flex;gap:12px;align-items:flex-start;text-align:left;white-space:normal}.ntm .nti>span:first-child{font-size:20px;line-height:1.2;flex:none}.ntm .nti>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}.ntm .nti strong{font-weight:600;font-size:14px}.ntm .nti small{color:var(--mute);font-size:13px}.ntm .nti em{color:var(--mute);font-size:11px;font-style:normal}.ntm .nti.new{background:color-mix(in srgb,var(--acc) 12%,transparent)}.ntm .ntclr{color:var(--mute);font-size:13px;text-align:center;min-height:36px}.ntempty{color:var(--mute);font-size:14px;padding:10px 12px;margin:0}
 .frsz{flex:none;height:12px;margin:4px 0 -6px;position:relative;cursor:row-resize;touch-action:none}.frsz::after{content:'';position:absolute;left:42%;right:42%;top:5px;height:3px;border-radius:3px;background:var(--line)}.frsz:hover::after,.frsz.drag::after{background:var(--mute)}.frsz:has(+ .friends:empty){display:none}.side.mini .frsz,.app.libmini .frsz{display:none}.friends.sized{max-height:none;flex:none}
 .avatar{width:48px;height:48px;border-radius:50%;background:var(--panel2);border:5px solid var(--panel);overflow:hidden;font-weight:700;display:grid;place-items:center;color:var(--ink);padding:0;box-sizing:border-box;flex:none}.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -814,7 +814,7 @@ html.noanim *,html.noanim *::before,html.noanim *::after{transition:none!importa
 <button class="homeb" id="reelsBtn" aria-label="Reels" title="Reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></button>
 <div class="sbox"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="O que você quer ouvir?" autocomplete="off" aria-label="Buscar"><button class="qx hide" id="qClear" aria-label="Limpar busca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
-<div class="prof"><div class="ntw" id="ntWrap"><button class="ntb" id="ntBtn" aria-label="Notificações" title="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="hide" id="ntDot"></i></button><div class="menu ntm hide" id="ntMenu"></div></div><button class="avatar" id="avBtn" aria-label="Perfil">♪</button><div class="menu hide" id="avMenu"></div></div>
+<div class="prof"><div class="ntw" id="ntWrap"><button class="ntb" id="ntBtn" aria-label="Notificações" title="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="hide" id="ntDot"></i></button><div class="menu ntm hide" id="ntMenu"></div></div><button class="ntb jtb" id="jamTop" aria-label="Ouvir junto (Jam)" title="Ouvir junto (Jam)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg></button><button class="avatar" id="avBtn" aria-label="Perfil">♪</button><div class="menu hide" id="avMenu"></div></div>
 <div class="mtitle" id="mTitle"></div><div class="mact" id="mAct"></div>
 </header>
 <aside class="side" id="side"><div class="rsz" id="rszL" title="Arraste para ajustar · clique duplo volta ao padrão"></div>
@@ -4395,12 +4395,12 @@ const jOnline = m => { const t = m?.t?.toMillis ? m.t.toMillis() : 0; return !t 
 const jAv = m => m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((m.n || '?').trim().charAt(0).toUpperCase())}</span>`;
 function jamPill(){
 let p = $('jamPill');
-if(!jamOn()){ if(p) p.remove(); $('jamBtn')?.classList.remove('on'); return; }
+if(!jamOn()){ if(p) p.remove(); $('jamBtn')?.classList.remove('on'); $('jamTop')?.classList.remove('on'); return; }
 if(!p){ p = document.createElement('button'); p.id = 'jamPill'; p.className = 'jampill'; document.body.appendChild(p); pillDrag(p); p.onclick = () => { if(p._moved){ p._moved = false; return; } if(J.blocked){ J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); } else go('jam'); }; }
 const n = Object.values(J.d.members || {}).filter(jOnline).length;
 p.classList.toggle('tap', J.blocked);
 p.innerHTML = J.blocked ? '<i></i>Toque para ouvir a jam' : `<i></i>Jam · ${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
-$('jamBtn')?.classList.add('on');
+$('jamBtn')?.classList.add('on'); $('jamTop')?.classList.add('on');
 }
 /* o botão da jam pode ser arrastado pela tela; a posição fica salva neste aparelho */
 function pillDrag(p){
@@ -4579,6 +4579,7 @@ $('vol').addEventListener('input', e => setVol(Number(e.target.value)));
 $('volBtn').addEventListener('click', () => { const v = Number($('vol').value); if(v > 0){ S.lastVol = v; setVol(0); } else setVol(S.lastVol || 70); });
 $('lyBtn').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); toggleLyrics(); });
 $('jamBtn').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); go('jam'); });
+$('jamTop').addEventListener('click', () => $('jamBtn').click());
 /* gestos no celular: arrastar o mini player para os lados troca de música; para cima abre o player; para baixo fecha */
 (() => {
 const sw = (el, fn) => { let x0 = null, y0 = 0, t0 = 0; el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive:true }); el.addEventListener('touchend', e => { if(x0 == null || !isPhone()) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if(Date.now() - t0 < 700) fn(dx, dy); }, { passive:true }); };
