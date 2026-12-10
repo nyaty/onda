@@ -4267,7 +4267,10 @@ return J.FS;
 const jRef = c => J.FS.doc(J.db, 'jams', c || J.code);
 /* acerta o relógio deste aparelho com o do servidor, pra todo mundo tocar no mesmo ponto */
 async function jamClock(ref){
-const F = J.FS, uid = FB.user.uid, t0 = Date.now();
+const F = J.FS, uid = FB.user.uid;
+/* ao voltar (ex.: atualizar a página), recupera as próprias mensagens do chat antes de regravar o seu item */
+if(!J.myC){ try{ const c = (await F.getDoc(ref)).data()?.members?.[uid]?.c; if(c?.length) J.myC = c; }catch{} }
+const t0 = Date.now();
 await F.updateDoc(ref, { ['members.' + uid]: { ...jamMe(), t:F.serverTimestamp() } });
 const t1 = Date.now(), s = await F.getDoc(ref);
 const t = s.data()?.members?.[uid]?.t; if(t?.toMillis) J.off = t.toMillis() - (t0 + t1) / 2;
