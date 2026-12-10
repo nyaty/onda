@@ -1158,6 +1158,7 @@ function setHTML(el, h){ if(el && el._h !== h){ el._h = h; el.innerHTML = h; } }
 function repIcon(one){ const b = $('rep'); if(!b || b.dataset.one === String(one)) return; b.dataset.one = String(one);
 b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4"/>${one ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">1</text>' : ''}</svg>`; }
 function renderBar(){
+fsBtnPaint();
 try{ nowJamPaint(); }catch{}
 if(S.src === 'youtube'){
 const v = S.ytQueue[S.ytI]; if(!v) return;
@@ -1704,7 +1705,10 @@ const pos = curPos() + 300 + (lyOff(BLY.key) || 0); let i = -1; for(let k = 0; k
 if(i === BLY.cur) return; BLY.cur = i; box.querySelectorAll('p.on').forEach(p => p.classList.remove('on')); const p = box.querySelector(`[data-bl="${i}"]`); if(p){ p.classList.add('on'); const pane = box.closest('.ytpane'); pane.scrollTo({ top:p.offsetTop - pane.clientHeight / 2 + p.offsetHeight / 2, behavior:'smooth' }); } }
 /* película sobre o vídeo: impede o hover/cliques do próprio YouTube */
 { const sh = $('ytShield'); sh.addEventListener('mousedown', e => { if(e.detail > 1) e.preventDefault(); }); sh.addEventListener('click', () => $('pp').click()); sh.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); ytView(!$('yt').classList.contains('big')); }); }
-function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); }
+const FSI_BIG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>', FSI_FULL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const fsBigNext = () => S.src === 'youtube' && !!S.ytQueue?.[S.ytI] && !$('yt').classList.contains('big') && !$('yt').classList.contains('off');
+function fsBtnPaint(){ const b = $('fsBtn'); if(!b) return; const big = fsBigNext(), k = big ? 'big' : 'full'; if(b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = big ? FSI_BIG : FSI_FULL; b.title = big ? 'Clipe em tela grande' : 'Tela cheia (F)'; b.setAttribute('aria-label', big ? 'Clipe em tela grande' : 'Tela cheia'); }
+function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); fsBtnPaint(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 /* ========== 13. Painel "Tocando agora" (direita) ========== */
 function renderNow(){
@@ -3363,7 +3367,7 @@ const hLoad = () => { if(!HS.d){ try{ HS.d = JSON.parse(store.get('hist') || 'nu
 const hSave = now => { if(!HS.d) return; HS.dirty = true; if(!now && Date.now() - (HS.sv || 0) < 30000) return; HS.sv = Date.now(); store.set('hist', JSON.stringify(HS.d)); };
 const hHour = () => Number(new Date().toLocaleString('en-US', { timeZone:'America/Sao_Paulo', hour:'2-digit', hour12:false })) % 24;
 function hTick(){
-nowSoon();
+nowSoon(); fsBtnPaint();
 const now = Date.now(), dt = HS.last ? Math.min(70, (now - HS.last) / 1000) : 0; HS.last = now;
 const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
 const tr = curTrack(); if(!playing || !tr || dt <= 0) return;
@@ -4760,7 +4764,8 @@ else if(!big && dy < -40 && Math.abs(dy) > Math.abs(dx) && S.src === 'youtube') 
 sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) > Math.abs(dx)) ytView(false); });
 })();
 $('optBtn').addEventListener('click', () => jamOn() ? toast('Timer e velocidade ficam desligados durante a jam') : playerOpts());
-$('fsBtn').addEventListener('click', fsOpen);
+/* botão de expandir: 1º clique abre o clipe em tela grande; no clipe em tela grande, vira o botão de tela cheia */
+$('fsBtn').addEventListener('click', () => { if(fsBigNext()) ytView(true); else fsOpen(); });
 setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); frPaintLive(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
