@@ -1653,7 +1653,7 @@ bigBar(); if(tab === 'ly') bigLyLoad();
 }
 /* barra embaixo do vídeo grande: avaliação, curtir, adicionar e quem está na jam */
 function bigBar(){ const bar = $('ytBar'), v = S.ytQueue[S.ytI]; if(!bar) return; if(!v || !$('yt').classList.contains('big')){ bar.innerHTML = ''; return; }
-const on = isYtSaved(v.id), mem = jamOn() ? Object.values(J.d?.members || {}).filter(jOnline) : [];
+const on = isYtSaved(v.id), mem = jamOn() ? jMembers(J.d).map(([, m]) => m) : [];
 const rh = store.get('ytrate') === '0';
 bar.classList.toggle('slim', rh);
 bar.innerHTML = `${rh ? '<button class="ytrt" id="ytRt" title="Mostrar a nota e as resenhas">★ Nota</button><span style="flex:1"></span>' : '<div id="qRate"></div><button class="ic ytrx" id="ytRx" title="Esconder a nota (o vídeo fica maior)" aria-label="Esconder a nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'}<button class="heart ${on ? 'on' : ''}" data-ytsave="${esc(v.id)}" aria-label="Salvar" title="Curtir">${heart(on)}</button>${addBtn(v.id)}
@@ -1767,7 +1767,7 @@ $('nowJamGo').onclick = () => { $('nowJamGo').disabled = true; jamName(() => jam
 function nowJamPanel(){
 const n = $('now'); if(!n) return; let p = $('nowJamP');
 if(!jamOn() || !n.querySelector('h3')){ if(p) p.remove(); return; }
-const d = J.d, host = jamHost(), mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m));
+const d = J.d, host = jamHost(), mem = jMembers(d);
 const hostName = (d.members?.[d.host]?.n || 'alguém').split(' ')[0];
 const cardOff = store.get('njcard') === J.code, link = jamLink(J.code);
 const html = `<h2 class="njt">Jam de ${esc(hostName)}</h2><div class="njrow1"><span class="njavs">${mem.slice(0, 5).map(([, m]) => `<span class="jav">${jAv(m)}</span>`).join('')}${mem.length > 5 ? `<span class="jav more">+${mem.length - 5}</span>` : ''}</span><button class="njbt" id="njInv">Convidar</button><button class="njbt" id="njEnd">${host ? 'Encerrar' : 'Sair'}</button></div>`
@@ -4529,6 +4529,8 @@ if(navigator.share && isPhone()) navigator.share({ title:'Jam no Onda', text:txt
 else navigator.clipboard.writeText(url).then(() => toast('Link da jam copiado. Manda pros amigos!'), () => toast(url));
 }
 const jOnline = m => { const t = m?.t?.toMillis ? m.t.toMillis() : 0; return !t || jNow() - t < 95000; };
+/* quem está na jam, sempre na mesma ordem: líder primeiro, depois por nome (o Firebase devolve os membros em ordem que muda a cada sinal de "estou aqui") */
+const jMembers = d => Object.entries(d?.members || {}).filter(([, m]) => jOnline(m)).sort(([a, ma], [b, mb]) => (b === d.host) - (a === d.host) || String(ma.n || '').localeCompare(String(mb.n || ''), 'pt', { sensitivity:'base' }) || (a < b ? -1 : a > b ? 1 : 0));
 const jAv = m => m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((m.n || '?').trim().charAt(0).toUpperCase())}</span>`;
 /* tela principal da jam = clipe em tela grande (abre no chat); a página antiga da jam virou as configurações */
 function jamMain(){ if(!jamOn()) return go('jam'); S.ytTab = 'c'; ytHide(false); ytView(true); }
@@ -4613,7 +4615,7 @@ return;
 }
 const d = J.d, me = FB.user.uid, host = jamHost();
 /* ordem fixa: líder primeiro, depois por nome (antes a ordem mudava a cada sinal de "estou aqui") */
-const mem = Object.entries(d.members || {}).filter(([, m]) => jOnline(m)).sort(([a, ma], [b, mb]) => (b === d.host) - (a === d.host) || String(ma.n || '').localeCompare(String(mb.n || ''), 'pt', { sensitivity:'base' }) || (a < b ? -1 : a > b ? 1 : 0));
+const mem = jMembers(d);
 const up = d.queue.slice(d.i).map((v, k) => ({ ...v, _k:d.i + k }));
 if(!$('jAddBox')){ main.innerHTML = '<div id="jDyn1"></div><div id="jAddBox" class="jadd"></div><div id="jDyn2"></div><div id="jSug" class="jadd"></div>'; jamAddBox(); }
 $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === false ? '· só o líder controla' : '· todos controlam'}${d.onlyFriends ? ' · só amigos' : ''}${d.queue[d.i] ? (String(J.loaded || '').startsWith('sp:') ? ' · você ouve pelo Spotify' : ' · você ouve pelo YouTube') : ''}</p><h1>Configurações da jam</h1></div>
