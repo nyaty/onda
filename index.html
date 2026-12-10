@@ -4329,13 +4329,15 @@ try{ J.unsub?.(); }catch{} J.unsub = null; clearInterval(J.hb); clearInterval(J.
 J.code = null; J.d = null; J.blocked = false; J.spSig = '';
 if(!keep){ J.loaded = null; store.set('jam', null); jamPaint(); }
 }
-function jamEnded(msg){ if(!J.code) return; const wasSp = String(J.loaded || '').startsWith('sp:'); jamStop(); toast(msg); try{ ytp?.pauseVideo(); }catch{} if(wasSp) api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.view === 'jam') viewJam(); }
+/* ao sair/encerrar a jam, a música da jam para e sai do player (não continua tocando só para você) */
+function jamDrop(wasSp){ S.ytQueue = []; S.ytI = 0; try{ ytp?.stopVideo(); }catch{} leaveYT(); if(wasSp){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; } if(!S.ytOnly) poll(); else renderBar(); }
+function jamEnded(msg){ if(!J.code) return; const wasSp = String(J.loaded || '').startsWith('sp:'); jamStop(); toast(msg); jamDrop(wasSp); if(S.view === 'jam') viewJam(); }
 async function jamLeave(){
 if(!J.code) return;
 const host = jamHost(), ref = jRef(), uid = FB.user?.uid, F = J.FS;
 if(host && !await ask('Quer mesmo encerrar a Jam pra todo mundo?', 'Vocês não vão mais ouvir juntos.', 'Encerrar Jam', true)) return;
-if(String(J.loaded || '').startsWith('sp:')) api('/me/player/pause', { method:'PUT' }).catch(()=>{});
-jamStop();
+const wasSp = String(J.loaded || '').startsWith('sp:');
+jamStop(); jamDrop(wasSp);
 try{ host ? await F.deleteDoc(ref) : await F.updateDoc(ref, { ['members.' + uid]: F.deleteField() }); }catch{}
 toast(host ? 'Jam encerrada' : 'Você saiu da jam');
 if(S.view === 'jam') viewJam();
