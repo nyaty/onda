@@ -1119,6 +1119,9 @@ renderBar();
 const heart = on => on ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
 /* só reescreve se mudou: evita recriar a capa e os botões a cada 5 s */
 function setHTML(el, h){ if(el && el._h !== h){ el._h = h; el.innerHTML = h; } }
+/* ícone do repetir: com "1" no meio quando repete só a música atual */
+function repIcon(one){ const b = $('rep'); if(!b || b.dataset.one === String(one)) return; b.dataset.one = String(one);
+b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4"/>${one ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">1</text>' : ''}</svg>`; }
 function renderBar(){
 try{ nowJamPaint(); }catch{}
 if(S.src === 'youtube'){
@@ -1127,7 +1130,7 @@ const on = isYtSaved(v.id);
 setHTML($('np'), `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(v.title)}</b><span><span class="badge">YT</span>${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`);
 setHTML($('ppi'), S.ytPlaying ? PAUSEI.replace(/<\/?svg[^>]*>/g,'') : PLAYI.replace(/<\/?svg[^>]*>/g,''));
 $('shuf').classList.toggle('on', S.ytShuffle); $('rep').classList.toggle('on', S.ytRepeat !== 'off');
-$('rep').title = { off:'Repetir: desligado', all:'Repetir: fila toda', one:'Repetir: esta música' }[S.ytRepeat];
+$('rep').title = { off:'Repetir: desligado', all:'Repetir: fila toda', one:'Repetir: esta música' }[S.ytRepeat]; repIcon(S.ytRepeat === 'one');
 document.querySelectorAll('.row[data-uri]').forEach(r => r.classList.toggle('playing', r.dataset.uri === 'yt:' + v.id));
 updateProg(); renderNow(); return;
 }
@@ -1137,7 +1140,7 @@ setHTML($('np'), it
 : `<span class="ph"></span><div class="t"><b>Nada tocando</b><span>Escolha uma música</span></div>`);
 setHTML($('ppi'), (pb?.is_playing ? PAUSEI : PLAYI).replace(/<\/?svg[^>]*>/g,''));
 $('shuf').classList.toggle('on', !!pb?.shuffle_state);
-$('rep').classList.toggle('on', !!(pb?.repeat_state && pb.repeat_state !== 'off'));
+$('rep').classList.toggle('on', !!(pb?.repeat_state && pb.repeat_state !== 'off')); repIcon(pb?.repeat_state === 'track'); $('rep').title = { off:'Repetir: desligado', context:'Repetir: playlist toda', track:'Repetir: esta música' }[pb?.repeat_state || 'off'];
 if(pb?.device?.volume_percent != null && document.activeElement !== $('vol')){ $('vol').value = pb.device.volume_percent; paintVol(); }
 base = pb?.progress_ms || 0; baseAt = Date.now();
 updateProg();
