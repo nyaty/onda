@@ -1671,10 +1671,13 @@ try{ show(await ytSearch(t, true) || []); }catch(er){ out.innerHTML = `<div clas
 }
 /* chat da jam: mensagens guardadas no próprio documento da jam (as 50 últimas) */
 async function jamChatSend(x){ x = String(x || '').trim().slice(0, 300); if(!x || !jamOn()) return; const me = jamMe(), F = J.FS;
-const msg = { u:FB.user?.uid || '', n:me.n, p:me.p || '', x, at:Date.now() };
-try{ await F.updateDoc(jRef(), { chat:F.arrayUnion(msg) }); const c = J.d?.chat || []; if(c.length > 70) F.updateDoc(jRef(), { chat:c.slice(-50) }).catch(() => {}); }
+const uid = FB.user?.uid; if(!uid) return;
+/* cada pessoa guarda as próprias mensagens (as 15 últimas) no seu item de "members", que as regras já deixam qualquer participante atualizar */
+J.myC = [...(J.myC || J.d?.members?.[uid]?.c || []), { x, at:Date.now() }].slice(-15);
+try{ await F.updateDoc(jRef(), { ['members.' + uid]:{ ...jamMe(), t:F.serverTimestamp() } }); }
 catch(e){ console.warn('chat', e); toast(/permission/i.test(e.code || '') ? 'O chat da jam ainda não tem permissão no Firebase' : 'Não deu pra enviar a mensagem'); } }
-function bigChatPaint(force){ const box = $('ytCm'); if(!box) return; const c = (J.d?.chat || []).slice(-60), me = FB.user?.uid || '';
+function jamChatList(){ const out = [...(J.d?.chat || [])]; for(const [u, m] of Object.entries(J.d?.members || {})) for(const c of (m?.c || [])) out.push({ u, n:m.n, p:m.p, x:c.x, at:c.at }); return out.sort((a, b) => a.at - b.at).slice(-60); }
+function bigChatPaint(force){ const box = $('ytCm'); if(!box) return; const c = jamChatList(), me = FB.user?.uid || '';
 const n = c.length, last = c[n - 1]?.at || 0, open = S.ytTab === 'c';
 if(open) J.chatSeen = last; $('ytCdot')?.classList.toggle('on', !open && last > (J.chatSeen || 0) && c[n - 1]?.u !== me);
 if(!force && box.dataset.last === String(last)) return; box.dataset.last = String(last);
@@ -4253,7 +4256,7 @@ const jNow = () => Date.now() + J.off;
 const jPos = d => (d.pos || 0) + (d.playing ? Math.max(0, jNow() - (d.at || 0)) / 1000 : 0);
 const jItem = it => ({ id:it.id, sp:it.sp || '', title:String(it.title || '').slice(0, 120), channel:String(it.channel || '').slice(0, 60), thumb:it.thumb || '', ms:it.ms || 0, by:jamMe().n });
 const jamLink = c => REDIRECT + '?jam=' + c;
-function jamMe(){ return { n:String((signedIn() && myName()) || store.get('jamname') || 'Convidado').slice(0, 40), p:myPhotoS() }; }
+function jamMe(){ const c = J.myC || J.d?.members?.[FB.user?.uid]?.c; return { n:String((signedIn() && myName()) || store.get('jamname') || 'Convidado').slice(0, 40), p:myPhotoS(), ...(c?.length ? { c } : {}) }; }
 function jamName(cb){ if(signedIn() || store.get('jamname')) return cb(); askName('Seu nome na jam', '', n => { store.set('jamname', n.slice(0, 30)); cb(); }); }
 async function jamFS(){
 await fbInit();
@@ -4317,7 +4320,7 @@ jamApply(); jamPaint(); try{ if($('yt').classList.contains('big')){ if(!$('ytCm'
 J.hb = setInterval(() => { if(jamOn()) J.FS.updateDoc(jRef(), { ['members.' + FB.user.uid]: { ...jamMe(), t:J.FS.serverTimestamp() } }).catch(()=>{}); }, 30000);
 J.dt = setInterval(() => jamApply(true), 4000);
 }
-function jamStop(keep){
+function jamStop(keep){ J.myC = null;
 try{ J.unsub?.(); }catch{} J.unsub = null; clearInterval(J.hb); clearInterval(J.dt);
 J.code = null; J.d = null; J.blocked = false; J.spSig = '';
 if(!keep){ J.loaded = null; store.set('jam', null); jamPaint(); }
