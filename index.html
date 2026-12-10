@@ -2690,7 +2690,7 @@ bindOpen(main); bindKeyForm(viewHome); bindNowCard();
 main.querySelectorAll('[data-un]').forEach(b => b.onclick = () => ytPlay(un, Number(b.dataset.un)));
 { const rc = recentList().slice(0, 15); main.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => ytPlay(rc, Number(b.dataset.rc))); }
 if($('stTe')) $('stTe').onclick = () => go('stats');
-if(isPhone() && PF.friends.length){ $('friendsH').innerHTML = '<h2>Amigos</h2><div class="fscroll">' + PF.friends.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') + '</div>'; $('friendsH').querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); }
+if(isPhone() && PF.friends.length){ $('friendsH').innerHTML = '<h2>Amigos</h2><div class="fscroll">' + PF.friends.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < FR_ON ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') + '</div>'; $('friendsH').querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); }
 const sv = $('svL');
 sv.innerHTML = saved.length ? ytRows(saved) : '<div class="empty" style="padding:0">Busque músicas lá em cima e toque no coração para salvar aqui.</div>';
 if(saved.length) bindYtRows(sv, saved);
@@ -3354,6 +3354,7 @@ const hLoad = () => { if(!HS.d){ try{ HS.d = JSON.parse(store.get('hist') || 'nu
 const hSave = now => { if(!HS.d) return; HS.dirty = true; if(!now && Date.now() - (HS.sv || 0) < 30000) return; HS.sv = Date.now(); store.set('hist', JSON.stringify(HS.d)); };
 const hHour = () => Number(new Date().toLocaleString('en-US', { timeZone:'America/Sao_Paulo', hour:'2-digit', hour12:false })) % 24;
 function hTick(){
+nowSoon();
 const now = Date.now(), dt = HS.last ? Math.min(70, (now - HS.last) / 1000) : 0; HS.last = now;
 const playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
 const tr = curTrack(); if(!playing || !tr || dt <= 0) return;
@@ -3881,12 +3882,14 @@ catch(e){ console.warn('perfil', e); toast('Não consegui salvar o perfil agora'
 return true;
 }
 /* conta pros amigos o que está tocando (só com perfil e com a opção ligada) */
+/* manda o "ouvindo agora" logo que dá play, pausa ou troca de música (antes esperava até 1 min) */
+function nowSoon(){ if(!signedIn() || !PF.me) return; const it = curItem(), playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing; const key = it ? it.id + (playing ? '1' : '0') : ''; if(key !== PF.lastNow || (playing && Date.now() - PF.nt > 120000)) pushNow(); }
 async function pushNow(){
 if(!signedIn()) return;
 const p = await myProf(); if(!p || p.showNow === false) return;
 const it = curItem(), playing = S.src === 'youtube' ? S.ytPlaying : !!S.pb?.is_playing;
 const key = it ? it.id + (playing ? '1' : '0') : '';
-const stale = Date.now() - PF.nt > 180000;
+const stale = Date.now() - PF.nt > 120000;
 if(key === PF.lastNow && !(playing && stale)) return;
 PF.lastNow = key; PF.nt = Date.now();
 const A = hAgg(hLoad(), dAgo(29), today());
@@ -3895,26 +3898,42 @@ await saveProf({ now:it ? { ...it, title:String(it.title).slice(0, 90), artist:S
 }
 async function loadFriends(){
 const p = await myProf(); const ids = (p?.following || []).slice(0, 30);
-if(!ids.length){ PF.friends = []; return []; }
+if(!ids.length){ PF.friends = []; frLive([]); return []; }
 const F = FB.F, out = [];
 for(let i = 0; i < ids.length; i += 10){
 try{ const r = await F.getDocs(F.query(F.collection(FB.db, 'profiles'), F.where(F.documentId(), 'in', ids.slice(i, i + 10)))); r.docs.forEach(d => out.push({ uid:d.id, ...d.data() })); }catch(e){ console.warn('amigos', e); }
 }
-PF.friends = frSort(out); PF.ft = Date.now();
+PF.friends = frSort(out); PF.ft = Date.now(); frLive(ids);
 return PF.friends;
 }
+/* online = ouvindo e com sinal há menos de 5 min (quem está tocando manda sinal a cada 2 min e na hora em que dá play/pausa/troca) */
+const FR_ON = 300000;
+/* amigos ao vivo: escuta o perfil de cada amigo e atualiza a bolinha e o "ouvindo agora" assim que muda */
+const FRL = { k:'', un:[] };
+function frLive(ids){
+const k = signedIn() ? ids.join(',') : ''; if(k === FRL.k) return;
+FRL.un.forEach(u => { try{ u(); }catch{} }); FRL.un = []; FRL.k = k; if(!k) return;
+/* o "ao vivo" precisa do Firestore completo (o mesmo da jam); carrega só para quem tem amigos */
+jamFS().then(F => { if(FRL.k !== k) return;
+ids.forEach(uid => { try{ FRL.un.push(F.onSnapshot(F.doc(J.db, 'profiles', uid), d => { if(!d.exists()) return; const f = { uid, ...d.data() }, j = PF.friends.findIndex(x => x.uid === uid); if(j < 0) return; const was = frOn(PF.friends[j]) + '|' + nowLine(PF.friends[j]); PF.friends[j] = f; if(was !== frOn(f) + '|' + nowLine(f)) frPaintLive(); }, e => console.warn('amigos ao vivo', e))); }catch{} });
+}).catch(() => {});
+}
+function frPaintLive(){
+const box = $('friends'); if(box && signedIn()){ box.innerHTML = friendsHTML(frSort(PF.friends)); box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); if($('fAdd')) $('fAdd').onclick = shareProfile; }
+PF.friends.forEach(f => { const on = !!(f.now?.playing && Date.now() - (f.now.at || 0) < FR_ON); document.querySelectorAll(`#main .fr[data-uid="${CSS.escape(f.uid)}"]`).forEach(b => { const i = b.querySelector('.fav i'); if(i){ i.classList.toggle('off', !on); i.title = on ? 'Ouvindo agora' : 'Offline'; } const s = b.querySelector('.ft>span'); if(s) s.innerHTML = nowLine(f); }); });
+}
 /* quem está ouvindo agora (online) vem primeiro; depois quem ouviu por último mais recentemente */
-const frOn = f => !!(f.now?.playing && f.showNow !== false && Date.now() - (f.now.at || 0) < 480000);
+const frOn = f => !!(f.now?.playing && f.showNow !== false && Date.now() - (f.now.at || 0) < FR_ON);
 const frSort = l => l.sort((a, b) => (frOn(b) - frOn(a)) || ((b.now?.at || 0) - (a.now?.at || 0)));
-const nowLine = f => { const n = f.now; if(!n || f.showNow === false) return 'Nada tocando'; const m = Math.round((Date.now() - (n.at || 0)) / 60000); return (n.playing && m < 8 ? '▶ ' : '') + esc(n.title) + (n.playing && m < 8 ? '' : ` · ${m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`}`); };
+const nowLine = f => { const n = f.now; if(!n || f.showNow === false) return 'Nada tocando'; const m = Math.round((Date.now() - (n.at || 0)) / 60000); return (n.playing && m < 5 ? '▶ ' : '') + esc(n.title) + (n.playing && m < 5 ? '' : ` · ${m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`}`); };
 function friendsHTML(list){
 if(!signedIn()) return '';
-return `<div class="fsec"><div class="fhead"><b>Amigos${list.length ? ' · ' + list.length : ''}</b><button class="ic sm" id="fAdd" title="Convidar amigos" aria-label="Convidar amigos">${PLUS}</button></div>${list.length ? list.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') : '<p class="fempty">Mande o link do seu perfil pros amigos e siga eles de volta.</p>'}</div>`;
+return `<div class="fsec"><div class="fhead"><b>Amigos${list.length ? ' · ' + list.length : ''}</b><button class="ic sm" id="fAdd" title="Convidar amigos" aria-label="Convidar amigos">${PLUS}</button></div>${list.length ? list.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < FR_ON ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') : '<p class="fempty">Mande o link do seu perfil pros amigos e siga eles de volta.</p>'}</div>`;
 }
 async function paintFriends(force){
 const box = $('friends'); if(!box) return;
 if(!signedIn()){ box.innerHTML = ''; return; }
-if(force || Date.now() - PF.ft > 60000) await loadFriends();
+if(force || Date.now() - PF.ft > (FRL.un.length ? 600000 : 60000)) await loadFriends();
 box.innerHTML = friendsHTML(frSort(PF.friends)); reqBadge();
 box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
 if($('fAdd')) $('fAdd').onclick = shareProfile;
@@ -3934,7 +3953,7 @@ fans = r.docs.map(d => ({ uid:d.id, ...d.data() })).filter(x => x.uid !== FB.use
 }catch(e){ console.warn('amigos', e); }
 if(S.view !== 'friends') return;
 const me = await myProf(), mine = new Set(me?.following || []);
-const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="frjb" data-fj="${esc(f.uid)}" data-fn="${esc(f.name || 'Amigo')}" title="Chamar pra Jam" aria-label="Chamar ${esc(f.name || 'amigo')} pra Jam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg><span>Chamar pra Jam</span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? (fanIds.has(f.uid) ? 'Amigos ✓' : 'Seguindo ✓') : '+ Seguir de volta'}</button></div>`;
+const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < FR_ON ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="frjb" data-fj="${esc(f.uid)}" data-fn="${esc(f.name || 'Amigo')}" title="Chamar pra Jam" aria-label="Chamar ${esc(f.name || 'amigo')} pra Jam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg><span>Chamar pra Jam</span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? (fanIds.has(f.uid) ? 'Amigos ✓' : 'Seguindo ✓') : '+ Seguir de volta'}</button></div>`;
 /* quem se segue dos dois lados vira "Amigos"; o resto fica separado */
 const fanIds = new Set(fans.map(f => f.uid)), friends = fol.filter(f => fanIds.has(f.uid)), onlyMe = fol.filter(f => !fanIds.has(f.uid)), onlyThem = fans.filter(f => !mine.has(f.uid));
 const sec = (t, l, empty) => l.length ? `<h2>${t} · ${l.length}</h2><div class="frl">${l.map(card).join('')}</div>` : (empty ? `<h2>${t}</h2><p class="muted">${empty}</p>` : '');
@@ -4005,7 +4024,7 @@ if(!p){ main.innerHTML = '<div class="empty">' + (isAdmin() ? 'Essa pessoa ainda
 const me = signedIn() && FB.user.uid === uid, mine = await myProf(), following = !!mine?.following?.includes(uid);
 const top = (p.top || []).map(x => x.id.startsWith('s:') ? { sp:x.id.slice(2), id:spMap()[x.id.slice(2)] || '', title:x.title, channel:x.artist, thumb:x.thumb } : { id:x.id, title:x.title, channel:x.artist, thumb:x.thumb });
 main.innerHTML = `<div class="ubanner" style="${banStyle(p)}"></div><div class="uhead"><span class="uav">${(p.cphoto || p.photo) ? `<img src="${esc(p.cphoto || p.photo)}" alt="" referrerpolicy="no-referrer">` : esc((p.name || '?').charAt(0))}</span><div class="uinfo"><h1>${esc(p.name || 'Alguém')}</h1>${p.handle ? `<p class="uhandle">@${esc(p.handle)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}<div class="ucount"><span><b>${(p.following || []).length}</b> seguindo</span><span><b>${fol}</b> ${fol === 1 ? 'seguidor' : 'seguidores'}</span><span><b>${revs.filter(x => x.r).length}</b> ${revs.filter(x => x.r).length === 1 ? 'nota' : 'notas'}</span></div></div><div class="uacts">${me ? '<button class="btn ghost" id="uEdit">Editar perfil</button><button class="btn" id="uShare">Compartilhar</button>' : signedIn() ? `<button class="btn ${following ? 'ghost' : ''}" id="uFol">${following ? 'Seguindo ✓' : 'Seguir'}</button>` : '<button class="btn" id="uIn">Entrar para seguir</button>'}</div></div>
-${p.now && p.showNow !== false ? `<div class="unow">${p.now.thumb ? `<img src="${esc(p.now.thumb)}" alt="">` : ''}<span><small>${p.now.playing && Date.now() - p.now.at < 480000 ? 'Ouvindo agora' : 'Ouviu por último'}</small><b>${esc(p.now.title)}</b><span>${esc(p.now.artist)}</span></span><button class="vpp" id="uPlay" aria-label="Ouvir também">${PLAYI}</button></div>` : ''}
+${p.now && p.showNow !== false ? `<div class="unow">${p.now.thumb ? `<img src="${esc(p.now.thumb)}" alt="">` : ''}<span><small>${p.now.playing && Date.now() - p.now.at < FR_ON ? 'Ouvindo agora' : 'Ouviu por último'}</small><b>${esc(p.now.title)}</b><span>${esc(p.now.artist)}</span></span><button class="vpp" id="uPlay" aria-label="Ouvir também">${PLAYI}</button></div>` : ''}
 <h2>Medalhas</h2>${modBadges(p.badges, mod).length ? medalsHTML(modBadges(p.badges, mod), false) : '<p class="muted">Nenhuma medalha ainda.</p>'}
 ${top.length ? '<h2>Mais ouvidas no mês</h2>' + ytRows(top) : ''}
 ${isAdmin() && !me ? admUserHTML(uid, p, mod, uinf, allRevs) : ''}
@@ -4710,7 +4729,7 @@ sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) 
 })();
 $('optBtn').addEventListener('click', playerOpts);
 $('fsBtn').addEventListener('click', fsOpen);
-setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
+setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); frPaintLive(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
