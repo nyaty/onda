@@ -504,6 +504,11 @@ body.fson{overflow:hidden}
 .cvgrid button{padding:0;border-radius:6px;overflow:hidden;aspect-ratio:1}.cvgrid img{width:100%;height:100%;object-fit:cover;display:block}.cvgrid button:hover{outline:2px solid var(--acc)}
 .friends{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;max-height:42%;overflow-y:auto}.fhead{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px}.fhead b{font-size:15px}
 .fr{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;text-align:left}.fr:hover{background:var(--panel)}.fav{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700}.fav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.fav i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#1db954;border:2px solid var(--bg)}.fav i.off{background:#5c5c63}
+.frjam{max-width:720px;margin:0 0 22px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--panel)),var(--panel));display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.frjam:empty{display:none}
+.frjt{display:flex;align-items:center;gap:14px;flex:1;min-width:240px}.frjt img,.frji{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}.frji{display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink)}.frji svg{width:28px;height:28px}
+.frjt b{display:block;font-size:16px}.frjt p{margin:3px 0 0;font-size:13px;color:color-mix(in srgb,var(--ink) 72%,transparent)}.frja{display:flex;gap:8px;flex-wrap:wrap}.frja .btn{margin:0}
+.frjb{display:flex;align-items:center;gap:6px;flex:none;padding:6px 12px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:12px;font-weight:600}.frjb svg{width:16px;height:16px}.frjb:hover{background:color-mix(in srgb,var(--acc) 25%,var(--panel2))}.frjb.on{color:var(--acc)}
+@media(max-width:560px){.frjb span{display:none}.frjb{padding:7px}}
 .frl{display:flex;flex-direction:column;gap:6px;max-width:720px;margin-bottom:18px}.frc{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:6px 12px 6px 6px}.frc .fr{flex:1;min-width:0}.frc .jfol{margin:0;flex:none}
 .ft{display:flex;flex-direction:column;min-width:0}.ft b{font-size:14px;font-weight:600}.ft span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fempty{font-size:13px;color:var(--mute);padding:0 8px;margin:0}
 .friendsH{display:none}@media(max-width:760px){.friendsH{display:block}.fscroll{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}}
@@ -2800,8 +2805,8 @@ $('avBtn').innerHTML = im ? `<img src="${esc(im)}" alt="" referrerpolicy="no-ref
 function avMenu(){
 const m = $('avMenu');
 if(!m.classList.contains('hide')){ m.classList.add('hide'); return; }
-const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
-m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="set">Configurações</button><button data-m="friends">Amigos${CP.inv.length ? ` <span class="rqn">${CP.inv.length}</span>` : ''}</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="set">Configurações</button>';
+const jbs = `<button data-m="stats">Estatísticas</button><button data-m="reviews">Avaliações</button>`, jb = signedIn() ? (jamOn() ? '<button data-m="jam">Jam (ouvindo junto)</button>' : '') : `<button data-m="jam">${jamOn() ? 'Jam (ouvindo junto)' : 'Ouvir junto (Jam)'}</button>`;
+m.innerHTML = signedIn() ? `<b>${esc(myName() || 'Você')}</b>${verified() ? '' : '<button data-m="ver">Confirmar e-mail</button>'}<button data-m="prof">Meu perfil</button><button data-m="set">Configurações</button><button data-m="friends">Amigos e Jam${CP.inv.length ? ` <span class="rqn">${CP.inv.length}</span>` : ''}</button>` + jbs + jb + (isAdmin() ? '<button data-m="adm">Painel do administrador</button>' : '') + '<button data-m="fout">Sair da conta</button>' : '<button data-m="fin">Entrar / criar perfil</button>' + jb + '<button data-m="set">Configurações</button>';
 m.classList.remove('hide');
 m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m.classList.add('hide'); ({ prof: () => go('profile'), set: () => go('settings'), stats: () => go('stats'), reviews: () => go('reviews'), friends: () => go('friends'), jam: () => go('jam'), adm: () => go('admin'), ver: () => verifyNote(), fin: () => fbSignIn().catch(()=>{}), fout: fbSignOut })[b.dataset.m](); });
 }
@@ -3829,8 +3834,8 @@ if($('fAdd')) $('fAdd').onclick = shareProfile;
 async function viewFriends(){
 if(!signedIn()){ S.view = 'friends'; return loginWall('Amigos', 'Entre na sua conta para seguir seus amigos e ver o que eles estão ouvindo.'); }
 setTop('page'); S.view = 'friends';
-main.innerHTML = '<h1 class="vtitle" style="margin-bottom:4px">Amigos</h1><p class="hsub" style="margin:0 0 14px">Quem você segue e quem segue você</p><div class="acts" style="margin:0 0 18px"><button class="btn" id="frInv">Convidar amigos</button></div><div id="frBody"><div class="empty">Carregando…</div></div>';
-$('frInv').onclick = shareProfile;
+main.innerHTML = '<h1 class="vtitle" style="margin-bottom:4px">Amigos e Jam</h1><p class="hsub" style="margin:0 0 14px">Ouça junto com quem você segue</p><div id="frJam" class="frjam"></div><div class="acts" style="margin:0 0 18px"><button class="btn" id="frInv">Convidar amigos</button></div><div id="frBody"><div class="empty">Carregando…</div></div>';
+$('frInv').onclick = shareProfile; frJamCard();
 let fol = [], fans = [];
 try{
 await fbInit(); const F = FB.F;
@@ -3840,7 +3845,7 @@ fans = r.docs.map(d => ({ uid:d.id, ...d.data() })).filter(x => x.uid !== FB.use
 }catch(e){ console.warn('amigos', e); }
 if(S.view !== 'friends') return;
 const me = await myProf(), mine = new Set(me?.following || []);
-const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? (fanIds.has(f.uid) ? 'Amigos ✓' : 'Seguindo ✓') : '+ Seguir de volta'}</button></div>`;
+const card = f => `<div class="frc"><button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${(f.cphotoS || f.photo) ? `<img src="${esc(f.cphotoS || f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < 480000 ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Alguém')}</b><span>${nowLine(f)}</span></span></button><button class="frjb" data-fj="${esc(f.uid)}" data-fn="${esc(f.name || 'Amigo')}" title="Chamar pra Jam" aria-label="Chamar ${esc(f.name || 'amigo')} pra Jam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg><span>Chamar pra Jam</span></button><button class="jfol ${mine.has(f.uid) ? 'on' : ''}" data-ff="${esc(f.uid)}">${mine.has(f.uid) ? (fanIds.has(f.uid) ? 'Amigos ✓' : 'Seguindo ✓') : '+ Seguir de volta'}</button></div>`;
 /* quem se segue dos dois lados vira "Amigos"; o resto fica separado */
 const fanIds = new Set(fans.map(f => f.uid)), friends = fol.filter(f => fanIds.has(f.uid)), onlyMe = fol.filter(f => !fanIds.has(f.uid)), onlyThem = fans.filter(f => !mine.has(f.uid));
 const sec = (t, l, empty) => l.length ? `<h2>${t} · ${l.length}</h2><div class="frl">${l.map(card).join('')}</div>` : (empty ? `<h2>${t}</h2><p class="muted">${empty}</p>` : '');
@@ -3849,12 +3854,27 @@ $('frBody').innerHTML = reqHTML() + sec('Amigos', friends, 'Quando vocês se seg
 + sec('Você segue', onlyMe, '')
 + sec('Seguem você', onlyThem, '');
 main.querySelectorAll('.fr[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); bindReq(main);
+main.querySelectorAll('[data-fj]').forEach(b => b.onclick = () => frJamCall(b.dataset.fj, b.dataset.fn, b));
+if(jamOn() && frJamCall.sent) main.querySelectorAll('[data-fj]').forEach(b => { if(frJamCall.sent.has(J.code + b.dataset.fj)){ b.classList.add('on'); b.disabled = true; b.querySelector('span').textContent = 'Convidado ✓'; } });
 main.querySelectorAll('[data-ff]').forEach(b => b.onclick = async () => {
 const uid = b.dataset.ff, on = !mine.has(uid);
 if(!on && !await ask('Deixar de seguir?', 'Você para de ver o que essa pessoa está ouvindo.', 'Deixar de seguir', true)) return;
 await follow(uid, on); viewFriends();
 });
 }
+/* cartão da jam na página Amigos e Jam */
+function frJamCard(){ const box = $('frJam'); if(!box || S.view !== 'friends') return;
+if(!jamOn()){ box.innerHTML = `<div class="frjt"><span class="frji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg></span><div><b>Ouvir junto</b><p>Crie uma jam e chame os amigos: todo mundo ouve a mesma música, ao mesmo tempo, cada um no seu aparelho.</p></div></div><div class="frja"><button class="btn" id="frJNew">Iniciar uma Jam</button></div>`;
+$('frJNew').onclick = () => jamName(jamCreate); return; }
+const it = J.d?.queue?.[J.d.i], n = Object.values(J.d?.members || {}).filter(jOnline).length;
+box.innerHTML = `<div class="frjt">${it?.thumb ? `<img src="${esc(it.thumb)}" alt="">` : `<span class="frji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2A4.5 4.5 0 0 1 21 19"/></svg></span>`}<div><b>Você está numa jam · ${pl(n, 'pessoa', 'pessoas')}</b><p>${it ? esc(it.title) + (it.channel ? ' · ' + esc(it.channel) : '') : 'A fila ainda está vazia'}</p></div></div><div class="frja"><button class="btn" id="frJOpen">Abrir a jam</button><button class="btn ghost" id="frJLink">Link e QR Code</button></div>`;
+$('frJOpen').onclick = () => go('jam'); $('frJLink').onclick = () => jamShare(); }
+async function frJamCall(uid, name, b){
+if(!jamOn()){ await new Promise(res => jamName(() => jamCreate(true).then(res, res))); for(let k = 0; k < 30 && !jamOn() && J.code; k++) await new Promise(r => setTimeout(r, 100)); if(!J.code) return; }
+const mark = () => document.querySelectorAll(`[data-fj="${uid}"]`).forEach(x => { x.classList.add('on'); x.disabled = true; x.querySelector('span').textContent = 'Convidado ✓'; });
+b.disabled = true; try{ await inboxSend(uid, { type:'jam', code:J.code, title:'' }); toast('Convite da jam enviado para ' + name); (frJamCall.sent = frJamCall.sent || new Set()).add(J.code + uid); mark(); setTimeout(mark, 900); }
+catch(e){ console.warn('convite', e); toast('Não consegui enviar o convite agora'); b.disabled = false; }
+frJamCard(); }
 function shareProfile(){
 if(!signedIn()) return toast('Entre na sua conta para ter um perfil');
 const url = REDIRECT + '?u=' + (PF.me?.handle ? '@' + PF.me.handle : FB.user.uid);
@@ -4395,12 +4415,12 @@ const jOnline = m => { const t = m?.t?.toMillis ? m.t.toMillis() : 0; return !t 
 const jAv = m => m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((m.n || '?').trim().charAt(0).toUpperCase())}</span>`;
 function jamPill(){
 let p = $('jamPill');
-if(!jamOn()){ if(p) p.remove(); $('jamBtn')?.classList.remove('on'); $('jamTop')?.classList.remove('on'); return; }
+if(!jamOn()){ if(p) p.remove(); $('jamBtn')?.classList.remove('on'); $('jamTop')?.classList.remove('on'); if(S.view === 'friends') frJamCard(); return; }
 if(!p){ p = document.createElement('button'); p.id = 'jamPill'; p.className = 'jampill'; document.body.appendChild(p); pillDrag(p); p.onclick = () => { if(p._moved){ p._moved = false; return; } if(J.blocked){ J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); } else go('jam'); }; }
 const n = Object.values(J.d.members || {}).filter(jOnline).length;
 p.classList.toggle('tap', J.blocked);
 p.innerHTML = J.blocked ? '<i></i>Toque para ouvir a jam' : `<i></i>Jam · ${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
-$('jamBtn')?.classList.add('on'); $('jamTop')?.classList.add('on');
+$('jamBtn')?.classList.add('on'); $('jamTop')?.classList.add('on'); if(S.view === 'friends' && !jamPill.t) jamPill.t = setTimeout(() => { jamPill.t = 0; frJamCard(); }, 800);
 }
 /* o botão da jam pode ser arrastado pela tela; a posição fica salva neste aparelho */
 function pillDrag(p){
@@ -4450,6 +4470,7 @@ main.innerHTML = `<div class="pcard jcard"><p class="jk">Convite para jam</p><h1
 $('jIn').onclick = () => jamJoinTap(code);
 return;
 }
+if(signedIn()) return viewFriends();
 main.innerHTML = `<div class="pcard jcard"><h1 style="margin:0 0 8px">Ouvir junto</h1><p>Crie uma jam e mande o link para os amigos. Todo mundo ouve a mesma música, ao mesmo tempo, cada um no seu aparelho, e qualquer um pode colocar músicas na fila.</p><button class="btn" id="jNew">Criar jam</button></div>`;
 $('jNew').onclick = () => jamName(jamCreate);
 return;
@@ -4579,7 +4600,7 @@ $('vol').addEventListener('input', e => setVol(Number(e.target.value)));
 $('volBtn').addEventListener('click', () => { const v = Number($('vol').value); if(v > 0){ S.lastVol = v; setVol(0); } else setVol(S.lastVol || 70); });
 $('lyBtn').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); toggleLyrics(); });
 $('jamBtn').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); go('jam'); });
-$('jamTop').addEventListener('click', () => $('jamBtn').click());
+$('jamTop').addEventListener('click', () => { if($('app').classList.contains('ytbig')) ytView(false); go(signedIn() ? 'friends' : 'jam'); });
 /* gestos no celular: arrastar o mini player para os lados troca de música; para cima abre o player; para baixo fecha */
 (() => {
 const sw = (el, fn) => { let x0 = null, y0 = 0, t0 = 0; el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive:true }); el.addEventListener('touchend', e => { if(x0 == null || !isPhone()) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if(Date.now() - t0 < 700) fn(dx, dy); }, { passive:true }); };
