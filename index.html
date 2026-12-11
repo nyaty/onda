@@ -600,6 +600,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.jampill.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:.95}
 #optBtn.jamoff{opacity:.35;cursor:not-allowed}
+.spcov{display:none}.yt.sp .ytv>:not(.spcov),.yt.sp .ytss,.yt.sp .ytqr{display:none!important}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .menu.jgm{position:fixed;right:auto;bottom:auto;min-width:200px;z-index:45}.jgm button{display:flex;align-items:center;gap:10px}.jgm svg{width:18px;height:18px;flex:none}.jgm .jgout{color:#ff5a5f}.jgm .jgout:hover{background:rgba(255,90,95,.12)}
 .jpset{display:grid;place-items:center;width:26px;height:26px;margin:-4px -10px -4px 2px;border-radius:50%;border-left:1px solid var(--line);color:inherit;opacity:.8;cursor:pointer}.jpset:hover{opacity:1;background:rgba(255,255,255,.1)}.jpset svg{width:16px;height:16px}
 .jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -904,7 +905,7 @@ html.noanim *,html.noanim *::before,html.noanim *::after{transition:none!importa
 <button class="ic" id="ytClose" aria-label="Fechar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="ytmb" id="ytMb"><span class="ytgrip" id="ytGrip" aria-label="Arrastar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><small id="ytMbT">Arraste para mover</small></span><button class="ic" id="ytPin" aria-label="Fixar posição"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v6"/></svg></button><button class="ic" id="ytX" aria-label="Fechar e pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="ytv"><div id="ytp"></div><div class="ytshield" id="ytShield" title="Clique: tocar ou pausar · botão direito: tela grande"></div></div>
+<div class="ytv"><div id="ytp"></div><img class="spcov" id="spCov" alt=""><div class="ytshield" id="ytShield" title="Clique: tocar ou pausar · botão direito: tela grande"></div></div>
 <div class="ytbar" id="ytBar"></div>
 <div class="ytq" id="ytq"></div>
 </div>
@@ -1158,7 +1159,7 @@ function setHTML(el, h){ if(el && el._h !== h){ el._h = h; el.innerHTML = h; } }
 function repIcon(one){ const b = $('rep'); if(!b || b.dataset.one === String(one)) return; b.dataset.one = String(one);
 b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4"/>${one ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">1</text>' : ''}</svg>`; }
 function renderBar(){
-fsBtnPaint();
+fsBtnPaint(); spBigPaint();
 try{ nowJamPaint(); }catch{}
 if(S.src === 'youtube'){
 const v = S.ytQueue[S.ytI]; if(!v) return;
@@ -1640,6 +1641,7 @@ function leaveYT(){ store.set('resume', null); if(S.src === 'youtube'){ try{ ytp
 function renderQueue(){
 const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 60), hist = S.ytQueue.slice(Math.max(0, S.ytI - 40), S.ytI).map((v, k) => ({ v, k:Math.max(0, S.ytI - 40) + k })).reverse(), tab = S.ytTab === 'c' && !jamOn() ? (S.ytTab = 'q') : (S.ytTab || 'q');
 if(!$('yt').classList.contains('big')){ q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate')); bindYtRows(q, nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); return; }
+if($('yt').classList.contains('sp')) return spBigQueue();
 const keepQ = $('ytQ')?.value || '', keepC = $('ytCi')?.value || '', jc = jamOn(); if(!jc && S.ytTab === 'c') S.ytTab = 'q';
 q.innerHTML = `<div class="ytss">${SRCH}<input id="ytQ" type="search" placeholder="Pesquisar ou colar link do YouTube" autocomplete="off" enterkeyhint="search"></div><div class="ytqr" id="ytQR"></div>
 <div class="seg yttabs">${[...(jc ? [['c', 'Chat']] : []), ['q', 'A seguir'], ['ly', 'Letra'], ['h', 'Histórico']].map(([k, l]) => `<button data-ytt="${k}" class="${(S.ytTab || 'q') === k ? 'on' : ''}">${l}${k === 'c' ? '<i class="ytcdot" id="ytCdot"></i>' : ''}</button>`).join('')}</div>
@@ -1655,7 +1657,8 @@ if(jc){ $('ytCi').value = keepC; $('ytCf').onsubmit = e => { e.preventDefault();
 bigBar(); if(tab === 'ly') bigLyLoad();
 }
 /* barra embaixo do vídeo grande: avaliação, curtir, adicionar e quem está na jam */
-function bigBar(){ const bar = $('ytBar'), v = S.ytQueue[S.ytI]; if(!bar) return; if(!v || !$('yt').classList.contains('big')){ bar.innerHTML = ''; return; }
+function bigBar(){ const bar = $('ytBar'), v = S.ytQueue[S.ytI]; if(!bar) return;
+if($('yt').classList.contains('sp')){ const rh = store.get('ytrate') === '0'; bar.classList.toggle('slim', rh); bar.innerHTML = rh ? '<button class="ytrt" id="ytRt" title="Mostrar a nota e as resenhas">★ Nota</button><span style="flex:1"></span>' : '<div id="qRate"></div><button class="ic ytrx" id="ytRx" title="Esconder a nota" aria-label="Esconder a nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; if(!rh) rateBox($('qRate')); $('ytRx')?.addEventListener('click', () => { store.set('ytrate', '0'); bigBar(); }); $('ytRt')?.addEventListener('click', () => { store.set('ytrate', null); bigBar(); }); return; } if(!v || !$('yt').classList.contains('big')){ bar.innerHTML = ''; return; }
 const on = isYtSaved(v.id), mem = jamOn() ? jMembers(J.d).map(([, m]) => m) : [];
 const rh = store.get('ytrate') === '0';
 bar.classList.toggle('slim', rh);
@@ -1698,7 +1701,7 @@ async function bigLyLoad(){ const tr = curTrack(), box = $('ytLy'); if(!tr || !b
 if(BLY.key !== tr.key){ BLY.key = tr.key; BLY.lines = []; BLY.plain = ''; box.innerHTML = '<div class="empty">Carregando a letra…</div>'; const r = await findLyrics(tr).catch(() => null); if(BLY.key !== tr.key) return; BLY.lines = r?.lines || []; BLY.plain = r?.plain || ''; }
 const b2 = $('ytLy'); if(!b2) return; BLY.cur = -2;
 b2.innerHTML = BLY.lines.length ? BLY.lines.map((l, i) => `<p data-bl="${i}">${esc(l.x || '♪')}</p>`).join('') : BLY.plain ? `<div class="ytlyp">${esc(BLY.plain)}</div>` : '<div class="empty">Não achei a letra desta música.</div>';
-b2.querySelectorAll('[data-bl]').forEach(p => p.onclick = () => { const t = BLY.lines[Number(p.dataset.bl)].t / 1000; try{ ytp.seekTo(Math.max(0, t), true); }catch{} });
+b2.querySelectorAll('[data-bl]').forEach(p => p.onclick = () => { const t = BLY.lines[Number(p.dataset.bl)].t / 1000; if(S.src !== 'youtube' && S.pb?.item){ ctl('seek?position_ms=' + Math.round(Math.max(0, t) * 1000), 'PUT'); return; } try{ ytp.seekTo(Math.max(0, t), true); }catch{} });
 clearInterval(BLY.t); BLY.t = setInterval(bigLySync, 300); }
 function bigLySync(){ const box = $('ytLy'); if(!box || !$('yt').classList.contains('big') || S.ytTab !== 'ly' || !BLY.lines.length){ if(!$('yt').classList.contains('big')) clearInterval(BLY.t); return; }
 const pos = curPos() + 300 + (lyOff(BLY.key) || 0); let i = -1; for(let k = 0; k < BLY.lines.length; k++){ if(BLY.lines[k].t <= pos) i = k; else break; }
@@ -1706,9 +1709,32 @@ if(i === BLY.cur) return; BLY.cur = i; box.querySelectorAll('p.on').forEach(p =>
 /* película sobre o vídeo: impede o hover/cliques do próprio YouTube */
 { const sh = $('ytShield'); sh.addEventListener('mousedown', e => { if(e.detail > 1) e.preventDefault(); }); sh.addEventListener('click', () => $('pp').click()); sh.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); ytView(!$('yt').classList.contains('big')); }); }
 const FSI_BIG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>', FSI_FULL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-const fsBigNext = () => S.src === 'youtube' && !!S.ytQueue?.[S.ytI] && !$('yt').classList.contains('big') && !$('yt').classList.contains('off');
-function fsBtnPaint(){ const b = $('fsBtn'); if(!b) return; const big = fsBigNext(), k = big ? 'big' : 'full'; if(b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = big ? FSI_BIG : FSI_FULL; b.title = big ? 'Clipe em tela grande' : 'Tela cheia (F)'; b.setAttribute('aria-label', big ? 'Clipe em tela grande' : 'Tela cheia'); }
-function ytView(big){ $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); fsBtnPaint(); }
+const fsBigNext = () => !$('yt').classList.contains('big') && (S.src === 'youtube' ? !!S.ytQueue?.[S.ytI] && !$('yt').classList.contains('off') : !!S.pb?.item);
+/* tela grande para música do Spotify: capa grande no lugar do vídeo + Letra e A seguir na lateral */
+function spBigOpen(){ if(!S.pb?.item) return fsOpen(); const y = $('yt'); y.classList.add('sp'); y.classList.remove('off'); spBigPaint(true); ytView(true); }
+function spBigPaint(force){ const y = $('yt'); if(!y.classList.contains('sp')) return;
+if(S.src === 'youtube'){ y.classList.remove('sp'); renderQueue(); return; }
+const it = S.pb?.item; if(!it){ ytView(false); return; }
+const cov = it.album?.images?.[0]?.url || ''; if($('spCov').getAttribute('src') !== cov) $('spCov').src = cov;
+$('ytt').textContent = it.name + (it.artists?.length ? ' · ' + it.artists.map(a => a.name).join(', ') : '');
+if(force || spBigPaint.k !== it.id){ spBigPaint.k = it.id; if(!force) renderQueue(); } }
+async function spBigQueue(){ const q = $('ytq'); if(!q) return; const tab = S.ytTab === 'ly' ? 'ly' : 'q'; S.ytTab = tab;
+q.innerHTML = `<div class="seg yttabs">${[['q', 'A seguir'], ['ly', 'Letra']].map(([k, l]) => `<button data-ytt="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+<div class="ytpane${tab === 'q' ? ' on' : ''}" data-ytp="q"><div id="spqB"><div class="empty">Carregando a fila…</div></div></div>
+<div class="ytpane${tab === 'ly' ? ' on' : ''}" data-ytp="ly"><div class="ytly" id="ytLy"><div class="empty">Carregando a letra…</div></div></div>`;
+q.querySelectorAll('[data-ytt]').forEach(t => t.onclick = () => { S.ytTab = t.dataset.ytt; q.querySelectorAll('[data-ytt]').forEach(x => x.classList.toggle('on', x === t)); q.querySelectorAll('[data-ytp]').forEach(p => p.classList.toggle('on', p.dataset.ytp === S.ytTab)); if(S.ytTab === 'ly') bigLyLoad(); });
+bigBar(); if(tab === 'ly') bigLyLoad();
+const cur = S.pb?.item?.id; let list = spQueue.k === cur && spQueue.at > Date.now() - 20000 ? spQueue.q : null;
+if(!list){ try{ const r = await api('/me/player/queue'); list = (r?.queue || []).filter(t => t && t.type === 'track').slice(0, 20); Object.assign(spQueue, { k:cur, at:Date.now(), q:list }); }catch{ list = null; } }
+const box = $('spqB'); if(!box) return;
+if(!list){ box.innerHTML = '<div class="empty">Não deu para ver a fila do Spotify agora.</div>'; return; }
+if(!list.length){ box.innerHTML = '<div class="empty">Nada na fila. Quando a música acabar, o Spotify escolhe a próxima.</div>'; return; }
+box.innerHTML = trackRows(list);
+box.querySelectorAll('.row[data-i]').forEach(rw => rw.onclick = async e => { if(e.target.closest('button')) return; const i = Number(rw.dataset.i); toast('Pulando para “' + list[i].name + '”…'); for(let k = 0; k <= i; k++){ try{ await api('/me/player/next', { method:'POST' }); }catch{ break; } } spQueue.at = 0; setTimeout(() => poll?.(), 600); });
+checkLiked(list.map(t => t.id)); }
+function fsBtnPaint(){ const b = $('fsBtn'); if(!b) return; const big = fsBigNext(), k = big ? 'big' + S.src : 'full'; if(b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = big ? FSI_BIG : FSI_FULL; b.title = big ? (S.src === 'youtube' ? 'Clipe em tela grande' : 'Tela grande') : 'Tela cheia (F)'; b.setAttribute('aria-label', big ? 'Clipe em tela grande' : 'Tela cheia'); }
+function ytView(big){ if(!big && $('yt').classList.contains('sp')){ $('yt').classList.remove('sp'); if(S.src !== 'youtube') $('yt').classList.add('off'); }
+$('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); fsBtnPaint(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 /* ========== 13. Painel "Tocando agora" (direita) ========== */
 function renderNow(){
@@ -4765,7 +4791,7 @@ sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) 
 })();
 $('optBtn').addEventListener('click', () => jamOn() ? toast('Timer e velocidade ficam desligados durante a jam') : playerOpts());
 /* botão de expandir: 1º clique abre o clipe em tela grande; no clipe em tela grande, vira o botão de tela cheia */
-$('fsBtn').addEventListener('click', () => { if(fsBigNext()) ytView(true); else fsOpen(); });
+$('fsBtn').addEventListener('click', () => { if(!fsBigNext()) return fsOpen(); if(S.src === 'youtube') ytView(true); else spBigOpen(); });
 setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); frPaintLive(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
@@ -4794,7 +4820,7 @@ $('ytX').addEventListener('click', () => { if(jamOn()){ if(J.d?.playing) jamTogg
 addEventListener('resize', () => { if(el.classList.contains('moved')){ if(innerWidth > 760){ el.classList.remove('moved'); return; } place(parseFloat(el.style.getPropertyValue('--ytx')), parseFloat(el.style.getPropertyValue('--yty'))); } });
 window.ytMini = { place, save };
 })();
-$('ytClose').addEventListener('click', () => { if(jamOn()) return toast('Para parar, saia da jam'); try{ ytp?.stopVideo(); }catch{} leaveYT(); if(!S.ytOnly) poll(); else renderBar(); });
+$('ytClose').addEventListener('click', () => { if($('yt').classList.contains('sp')) return ytView(false); if(jamOn()) return toast('Para parar, saia da jam'); try{ ytp?.stopVideo(); }catch{} leaveYT(); if(!S.ytOnly) poll(); else renderBar(); });
 $('ytBig').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
 $('ytt').addEventListener('click', () => ytView(!$('yt').classList.contains('big')));
 $('np').addEventListener('click', e => { if(S.src === 'youtube' && e.target.closest('img,.ph,.t')) ytView(!$('yt').classList.contains('big')); });
