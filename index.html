@@ -600,7 +600,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.jampill.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:.95}
 #optBtn.jamoff{opacity:.35;cursor:not-allowed}
-.spcov{display:none}.yt.sp .ytv>:not(.spcov),.yt.sp .ytss,.yt.sp .ytqr{display:none!important}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.spcov{display:none}.yt.sp .ytv>:not(.spcov){display:none!important}.yt.sp .ytpane .row{grid-template-columns:44px minmax(0,1fr) auto}.yt.sp .ytpane .row .n,.yt.sp .ytpane .row .d{display:none}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .menu.jgm{position:fixed;right:auto;bottom:auto;min-width:200px;z-index:45}.jgm button{display:flex;align-items:center;gap:10px}.jgm svg{width:18px;height:18px;flex:none}.jgm .jgout{color:#ff5a5f}.jgm .jgout:hover{background:rgba(255,90,95,.12)}
 .jpset{display:grid;place-items:center;width:26px;height:26px;margin:-4px -10px -4px 2px;border-radius:50%;border-left:1px solid var(--line);color:inherit;opacity:.8;cursor:pointer}.jpset:hover{opacity:1;background:rgba(255,255,255,.1)}.jpset svg{width:16px;height:16px}
 .jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -1658,7 +1658,8 @@ bigBar(); if(tab === 'ly') bigLyLoad();
 }
 /* barra embaixo do vídeo grande: avaliação, curtir, adicionar e quem está na jam */
 function bigBar(){ const bar = $('ytBar'), v = S.ytQueue[S.ytI]; if(!bar) return;
-if($('yt').classList.contains('sp')){ const rh = store.get('ytrate') === '0'; bar.classList.toggle('slim', rh); bar.innerHTML = rh ? '<button class="ytrt" id="ytRt" title="Mostrar a nota e as resenhas">★ Nota</button><span style="flex:1"></span>' : '<div id="qRate"></div><button class="ic ytrx" id="ytRx" title="Esconder a nota" aria-label="Esconder a nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; if(!rh) rateBox($('qRate')); $('ytRx')?.addEventListener('click', () => { store.set('ytrate', '0'); bigBar(); }); $('ytRt')?.addEventListener('click', () => { store.set('ytrate', null); bigBar(); }); return; } if(!v || !$('yt').classList.contains('big')){ bar.innerHTML = ''; return; }
+if($('yt').classList.contains('sp')){ const rh = store.get('ytrate') === '0'; bar.classList.toggle('slim', rh); bar.innerHTML = rh ? '<button class="ytrt" id="ytRt" title="Mostrar a nota e as resenhas">★ Nota</button><span style="flex:1"></span>' : '<div id="qRate"></div><button class="ic ytrx" id="ytRx" title="Esconder a nota" aria-label="Esconder a nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; const sid = S.pb?.item?.id; if(sid) bar.insertAdjacentHTML('beforeend', `<button class="heart ${S.liked?.has(sid) ? 'on' : ''}" data-like="${esc(sid)}" aria-label="Curtir" title="Curtir no Spotify">${heart(!!S.liked?.has(sid))}</button><button class="heart" data-spadd="${esc(sid)}" aria-label="Adicionar à playlist" title="Adicionar à playlist">${PLUS}</button>`);
+if(!rh) rateBox($('qRate')); $('ytRx')?.addEventListener('click', () => { store.set('ytrate', '0'); bigBar(); }); $('ytRt')?.addEventListener('click', () => { store.set('ytrate', null); bigBar(); }); if(sid) checkLiked([sid]); return; } if(!v || !$('yt').classList.contains('big')){ bar.innerHTML = ''; return; }
 const on = isYtSaved(v.id), mem = jamOn() ? jMembers(J.d).map(([, m]) => m) : [];
 const rh = store.get('ytrate') === '0';
 bar.classList.toggle('slim', rh);
@@ -1718,12 +1719,20 @@ const it = S.pb?.item; if(!it){ ytView(false); return; }
 const cov = it.album?.images?.[0]?.url || ''; if($('spCov').getAttribute('src') !== cov) $('spCov').src = cov;
 $('ytt').textContent = it.name + (it.artists?.length ? ' · ' + it.artists.map(a => a.name).join(', ') : '');
 if(force || spBigPaint.k !== it.id){ spBigPaint.k = it.id; if(!force) renderQueue(); } }
-async function spBigQueue(){ const q = $('ytq'); if(!q) return; const tab = S.ytTab === 'ly' ? 'ly' : 'q'; S.ytTab = tab;
-q.innerHTML = `<div class="seg yttabs">${[['q', 'A seguir'], ['ly', 'Letra']].map(([k, l]) => `<button data-ytt="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+async function spBigQueue(){ const q = $('ytq'); if(!q) return; const tab = ['ly', 'h'].includes(S.ytTab) ? S.ytTab : 'q'; S.ytTab = tab; const keepQ = $('ytQ')?.value || '';
+q.innerHTML = `<div class="ytss">${SRCH}<input id="ytQ" type="search" placeholder="Buscar no Spotify e pôr na fila" autocomplete="off" enterkeyhint="search"></div><div class="ytqr" id="ytQR"></div>
+<div class="seg yttabs">${[['q', 'A seguir'], ['ly', 'Letra'], ['h', 'Histórico']].map(([k, l]) => `<button data-ytt="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+<div class="ytpane${tab === 'h' ? ' on' : ''}" data-ytp="h"><div id="sphB"><div class="empty">Carregando o histórico…</div></div></div>
 <div class="ytpane${tab === 'q' ? ' on' : ''}" data-ytp="q"><div id="spqB"><div class="empty">Carregando a fila…</div></div></div>
 <div class="ytpane${tab === 'ly' ? ' on' : ''}" data-ytp="ly"><div class="ytly" id="ytLy"><div class="empty">Carregando a letra…</div></div></div>`;
-q.querySelectorAll('[data-ytt]').forEach(t => t.onclick = () => { S.ytTab = t.dataset.ytt; q.querySelectorAll('[data-ytt]').forEach(x => x.classList.toggle('on', x === t)); q.querySelectorAll('[data-ytp]').forEach(p => p.classList.toggle('on', p.dataset.ytp === S.ytTab)); if(S.ytTab === 'ly') bigLyLoad(); });
-bigBar(); if(tab === 'ly') bigLyLoad();
+q.querySelectorAll('[data-ytt]').forEach(t => t.onclick = () => { S.ytTab = t.dataset.ytt; q.querySelectorAll('[data-ytt]').forEach(x => x.classList.toggle('on', x === t)); q.querySelectorAll('[data-ytp]').forEach(p => p.classList.toggle('on', p.dataset.ytp === S.ytTab)); if(S.ytTab === 'ly') bigLyLoad(); if(S.ytTab === 'h') spBigHist(); });
+bigBar(); if(tab === 'ly') bigLyLoad(); if(tab === 'h') spBigHist();
+const inp = $('ytQ'), out = $('ytQR'); inp.value = keepQ;
+inp.addEventListener('keydown', async e => { if(e.key !== 'Enter') return; const t = inp.value.trim(); if(t.length < 2) return; out.innerHTML = '<div class="empty">Buscando…</div>';
+try{ const r = await api('/search?type=track&limit=8&q=' + encodeURIComponent(t)); const items = r?.tracks?.items || [];
+out.innerHTML = items.length ? `<div class="ytqh"><span>Resultados</span><button class="lnk" id="ytQX">Fechar</button></div>` + items.map((it, i) => `<button class="ytqi" data-qi="${i}"><img src="${esc(it.album?.images?.slice(-1)[0]?.url || '')}" alt="" loading="lazy"><span><b>${esc(it.name)}</b><small>${esc(artists(it.artists))}</small></span><i>+</i></button>`).join('') : '<div class="empty">Nada encontrado.</div>';
+out.querySelectorAll('[data-qi]').forEach(b => b.onclick = async () => { const it = items[Number(b.dataset.qi)]; out.innerHTML = ''; inp.value = ''; try{ await api('/me/player/queue?uri=' + encodeURIComponent(it.uri), { method:'POST' }); toast('Na fila do Spotify: ' + it.name); spQueue.at = 0; setTimeout(() => { if($('yt').classList.contains('sp')) spBigQueue(); }, 800); }catch(er){ toast('O Spotify não aceitou: ' + (er?.message || 'erro')); } });
+$('ytQX')?.addEventListener('click', () => { out.innerHTML = ''; inp.value = ''; }); }catch(er){ out.innerHTML = `<div class="empty">${esc(er?.message || 'Não deu para buscar agora')}</div>`; } });
 const cur = S.pb?.item?.id; let list = spQueue.k === cur && spQueue.at > Date.now() - 20000 ? spQueue.q : null;
 if(!list){ try{ const r = await api('/me/player/queue'); list = (r?.queue || []).filter(t => t && t.type === 'track').slice(0, 20); Object.assign(spQueue, { k:cur, at:Date.now(), q:list }); }catch{ list = null; } }
 const box = $('spqB'); if(!box) return;
@@ -1732,6 +1741,13 @@ if(!list.length){ box.innerHTML = '<div class="empty">Nada na fila. Quando a mú
 box.innerHTML = trackRows(list);
 box.querySelectorAll('.row[data-i]').forEach(rw => rw.onclick = async e => { if(e.target.closest('button')) return; const i = Number(rw.dataset.i); toast('Pulando para “' + list[i].name + '”…'); for(let k = 0; k <= i; k++){ try{ await api('/me/player/next', { method:'POST' }); }catch{ break; } } spQueue.at = 0; setTimeout(() => poll?.(), 600); });
 checkLiked(list.map(t => t.id)); }
+/* histórico do Spotify (tocadas recentemente) na tela grande */
+async function spBigHist(){ const box = $('sphB'); if(!box) return;
+let tr; try{ const r = await api('/me/player/recently-played?limit=30'); tr = (r?.items || []).map(x => x.track).filter(t => t && t.id); }catch{ tr = null; }
+const b2 = $('sphB'); if(!b2) return;
+if(!tr){ b2.innerHTML = '<div class="empty">Não deu para ver o histórico do Spotify agora.</div>'; return; }
+if(!tr.length){ b2.innerHTML = '<div class="empty">Nada tocou ainda.</div>'; return; }
+b2.innerHTML = trackRows(tr); bindRows(b2, tr); checkLiked(tr.map(t => t.id)); }
 function fsBtnPaint(){ const b = $('fsBtn'); if(!b) return; const big = fsBigNext(), k = big ? 'big' + S.src : 'full'; if(b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = big ? FSI_BIG : FSI_FULL; b.title = big ? (S.src === 'youtube' ? 'Clipe em tela grande' : 'Tela grande') : 'Tela cheia (F)'; b.setAttribute('aria-label', big ? 'Clipe em tela grande' : 'Tela cheia'); }
 function ytView(big){ if(!big && $('yt').classList.contains('sp')){ $('yt').classList.remove('sp'); if(S.src !== 'youtube') $('yt').classList.add('off'); }
 $('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); fsBtnPaint(); }
