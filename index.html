@@ -536,7 +536,7 @@ body.fson{overflow:hidden}
 .frjb{display:flex;align-items:center;gap:6px;flex:none;padding:6px 12px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:12px;font-weight:600}.frjb svg{width:16px;height:16px}.frjb:hover{background:color-mix(in srgb,var(--acc) 25%,var(--panel2))}.frjb.on{color:var(--acc)}
 @media(max-width:560px){.frjb span{display:none}.frjb{padding:7px}}
 .frl{display:flex;flex-direction:column;gap:6px;max-width:720px;margin-bottom:18px}.frc{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:6px 12px 6px 6px}.frc .fr{flex:1;min-width:0}.frc .jfol{margin:0;flex:none}
-.ft{display:flex;flex-direction:column;min-width:0}.ft b{font-size:14px;font-weight:600}.ft span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fempty{font-size:13px;color:var(--mute);padding:0 8px;margin:0}
+.ft{display:flex;flex-direction:column;min-width:0}.fr{cursor:pointer}.frn{display:flex;align-items:center;gap:6px;min-width:0}.frn em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frj{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--mute);opacity:.75}.frj:hover{opacity:1;color:var(--text,#fff);background:var(--panel2)}.frj.on{color:var(--accent,#1ed760);opacity:1}.frj svg{width:15px;height:15px}.ft b{font-size:14px;font-weight:600}.ft span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fempty{font-size:13px;color:var(--mute);padding:0 8px;margin:0}
 .friendsH{display:none}@media(max-width:760px){.friendsH{display:block}.fscroll{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}}
 .side.mini .friends,.app.libmini .friends{display:none}
 .ubanner{height:170px;border-radius:14px;margin:-8px 0 0}.uhead{display:flex;flex-wrap:wrap}.uav{width:116px;height:116px;border-radius:50%;border:5px solid var(--bg);background:var(--panel2);display:grid;place-items:center;font-size:44px;font-weight:700;flex:none;overflow:hidden}.uav img{width:100%;height:100%;object-fit:cover}
@@ -3976,23 +3976,30 @@ ids.forEach(uid => { try{ FRL.un.push(F.onSnapshot(F.doc(J.db, 'profiles', uid),
 }).catch(() => {});
 }
 function frPaintLive(){
-const box = $('friends'); if(box && signedIn()){ box.innerHTML = friendsHTML(frSort(PF.friends)); box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid)); if($('fAdd')) $('fAdd').onclick = shareProfile; }
+const box = $('friends'); if(box && signedIn()){ box.innerHTML = friendsHTML(frSort(PF.friends)); frBind(box); if($('fAdd')) $('fAdd').onclick = shareProfile; }
 PF.friends.forEach(f => { const on = !!(f.now?.playing && Date.now() - (f.now.at || 0) < FR_ON); document.querySelectorAll(`#main .fr[data-uid="${CSS.escape(f.uid)}"]`).forEach(b => { const i = b.querySelector('.fav i'); if(i){ i.classList.toggle('off', !on); i.title = on ? 'Ouvindo agora' : 'Offline'; } const s = b.querySelector('.ft>span'); if(s) s.innerHTML = nowLine(f); }); });
 }
 /* quem está ouvindo agora (online) vem primeiro; depois quem ouviu por último mais recentemente */
 const frOn = f => !!(f.now?.playing && f.showNow !== false && Date.now() - (f.now.at || 0) < FR_ON);
 const frSort = l => l.sort((a, b) => (frOn(b) - frOn(a)) || ((b.now?.at || 0) - (a.now?.at || 0)));
-const nowLine = f => { const n = f.now; if(!n || f.showNow === false) return 'Nada tocando'; const m = Math.round((Date.now() - (n.at || 0)) / 60000); return (n.playing && m < 5 ? '▶ ' : '') + esc(n.title) + (n.playing && m < 5 ? '' : ` · ${m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`}`); };
+/* online (ouvindo agora): mostra a música; offline: há quanto tempo a pessoa não aparece */
+const nowLine = f => { const n = f.now; if(!n?.at) return 'Offline'; const m = Math.round((Date.now() - n.at) / 60000);
+if(n.playing && Date.now() - n.at < FR_ON) return f.showNow === false ? 'Online agora' : '▶ ' + esc(n.title);
+return 'Offline · ' + (m < 2 ? 'agora há pouco' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${pl(Math.round(m / 60), 'hora', 'horas')}` : m < 43200 ? `há ${pl(Math.round(m / 1440), 'dia', 'dias')}` : `há ${pl(Math.round(m / 43200), 'mês', 'meses')}`); };
+/* amigos da lateral: abrir o perfil ao clicar; o ícone ao lado do nome chama a pessoa pra jam */
+const I_JAMINV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5a5 5 0 0 1 5 5.5"/></svg>';
+function frBind(box){ box.querySelectorAll('.fr[data-uid]').forEach(b => { b.onclick = e => { if(e.target.closest('.frj')) return; openUser(b.dataset.uid); }; b.onkeydown = e => { if(e.key === 'Enter' && e.target === b) openUser(b.dataset.uid); }; });
+box.querySelectorAll('[data-fjc]').forEach(b => b.onclick = async e => { e.stopPropagation(); if(b.classList.contains('on')) return toast('Convite já enviado'); await frJamCall(b.dataset.fjc, b.dataset.fjn, b); if(frJamCall.sent?.has(J.code + b.dataset.fjc)){ b.classList.add('on'); b.title = 'Convite enviado'; } }); }
 function friendsHTML(list){
 if(!signedIn()) return '';
-return `<div class="fsec"><div class="fhead"><b>Amigos${list.length ? ' · ' + list.length : ''}</b><button class="ic sm" id="fAdd" title="Convidar amigos" aria-label="Convidar amigos">${PLUS}</button></div>${list.length ? list.map(f => `<button class="fr" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < FR_ON ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b>${esc(f.name || 'Amigo')}</b><span>${nowLine(f)}</span></span></button>`).join('') : '<p class="fempty">Mande o link do seu perfil pros amigos e siga eles de volta.</p>'}</div>`;
+return `<div class="fsec"><div class="fhead"><b>Amigos${list.length ? ' · ' + list.length : ''}</b><button class="ic sm" id="fAdd" title="Convidar amigos" aria-label="Convidar amigos">${PLUS}</button></div>${list.length ? list.map(f => `<div class="fr" role="button" tabindex="0" data-uid="${esc(f.uid)}"><span class="fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : esc((f.name || '?').charAt(0))}${f.now?.playing && Date.now() - f.now.at < FR_ON ? '<i title="Ouvindo agora"></i>' : '<i class="off" title="Offline"></i>'}</span><span class="ft"><b class="frn"><em>${esc(f.name || 'Amigo')}</em><button class="frj" data-fjc="${esc(f.uid)}" data-fjn="${esc(f.name || 'Amigo')}" title="Chamar pra jam" aria-label="Chamar ${esc(f.name || 'Amigo')} pra jam">${I_JAMINV}</button></b><span>${nowLine(f)}</span></span></div>`).join('') : '<p class="fempty">Mande o link do seu perfil pros amigos e siga eles de volta.</p>'}</div>`;
 }
 async function paintFriends(force){
 const box = $('friends'); if(!box) return;
 if(!signedIn()){ box.innerHTML = ''; return; }
 if(force || Date.now() - PF.ft > (FRL.un.length ? 600000 : 60000)) await loadFriends();
 box.innerHTML = friendsHTML(frSort(PF.friends)); reqBadge();
-box.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => openUser(b.dataset.uid));
+frBind(box);
 if($('fAdd')) $('fAdd').onclick = shareProfile;
 }
 /* página Amigos: quem você segue (com o que está ouvindo) e quem segue você */
