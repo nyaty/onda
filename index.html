@@ -231,6 +231,19 @@ input[type=range]{flex:1;accent-color:var(--acc);height:20px}
 }
 @media(max-width:899px){.yt.big .ytq .ytpane[data-ytp=ly] .ytly{padding-bottom:20px}}
 .ytq h3{font-size:14px;color:var(--mute);margin:6px 8px;font-weight:500}
+/* Rádios */
+.rdhh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.rdrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,190px);gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}.rdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.rdt{height:132px;border-radius:12px;padding:14px;display:flex;flex-direction:column;text-align:left;color:#fff;min-width:0;border:2px solid transparent;background-origin:border-box!important}.rdt:hover{filter:brightness(1.1)}.rdt.on{border-color:#fff}.rdt b{font-size:20px;line-height:1.15;margin-top:auto}.rdt span{font-size:12.5px;line-height:1.3;color:#ffffffd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px;margin-top:3px;max-width:100%}
+.rdt small,.rdlive{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#fff}.rdt small i,.rdlive i,#rdPill i{width:7px;height:7px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 0 3px #ff4b4b40;flex:none}
+.rdback{display:inline-flex;align-items:center;gap:8px;color:var(--mute);margin:0 0 12px;min-height:40px}.rdback:hover{color:var(--ink)}.rdback svg{width:20px;height:20px}
+.rdhero{display:flex;gap:24px;align-items:center;border-radius:16px;padding:18px;color:#fff}.rdart{width:min(260px,34%);aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0004;flex:none}.rdart img{width:100%;height:100%;object-fit:cover;display:block}.rdinf{flex:1;min-width:0}.rdhero h1{font-size:clamp(26px,3.4vw,42px);margin:6px 0 8px}.rdhero p{margin:0;min-height:44px}.rdhero p b,.rdhero p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdhero p span{font-size:14px;color:#ffffffcc}
+.rdpb{height:4px;border-radius:4px;background:#ffffff38;margin:10px 0 14px;overflow:hidden}.rdpb i{display:block;height:100%;width:0;background:#fff;border-radius:4px}.rdacts{display:flex;gap:10px;flex-wrap:wrap}.rdacts .btn{background:#fff;color:#15131a}.rdacts .btn.ghost{background:#0000004d;color:#fff}
+.rdcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}.rdbox{background:var(--panel);border-radius:16px;padding:16px;min-width:0}.rdbox h2{margin:0 0 10px;font-size:18px}.rdchat{display:flex;flex-direction:column;height:clamp(300px,calc(100dvh - 500px),560px)}.rdchat .ytcmm>div,.rdchat .ytcf input{background:var(--panel2)}.rdchat .ytcmm.me>div{background:color-mix(in srgb,var(--acc) 28%,var(--panel2))}.rdchat .ytcf{padding-bottom:0}.rdchat .ytcf input{font-size:16px}
+.rdpp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-height:28px}.rdur{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}.rdur img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}.rdur b,.rdur small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdur b{font-weight:500;font-size:14px}.rdur small,.rdur time{font-size:12.5px;color:var(--mute)}
+html.rdon #seek{pointer-events:none;opacity:.55}html.rdon :is(#shuf,#rep,#prev,#next){opacity:.35}.np .t span.badge.rdb{background:#ff4b4b;color:#fff}
+@media(max-width:760px){.rdhero{flex-direction:column;align-items:stretch;padding:16px;gap:14px}.rdart{width:100%}.rdcols{grid-template-columns:minmax(0,1fr)}.rdchat{height:min(440px,62vh)}.rdgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rdt{height:120px;padding:12px}.rdt b{font-size:18px}.rdh{display:block}
+html.rdpg #yt:not(.big):not(.reel){left:16px!important;right:16px!important;top:var(--rdt,72px)!important;bottom:auto!important;width:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}html.rdpg #yt:not(.big):not(.reel) :is(.ytmb,.yth){display:none!important}
+html.rdpg.rdkb #yt:not(.big):not(.reel){left:auto!important;width:168px!important}html.rdpg .rdart{display:none}html.rdpg .rdback{margin-top:calc((100vw - 32px) * 9 / 16 + 14px)}html.rdpg .rdhero h1{font-size:22px;margin:2px 0 4px}html.rdpg .rdpb{margin:8px 0 12px}html.rdpg .rdchat{height:max(300px,46vh)}}
 /* Reels */
 .reels{position:fixed;inset:0;z-index:30;background:#000;overflow:hidden;touch-action:none;user-select:none;color:#fff}
 .rbg{position:absolute;inset:-60px;background:#222 center/cover;filter:blur(40px) brightness(.4);transition:background-image .3s}
@@ -1198,7 +1211,7 @@ try{ nowJamPaint(); }catch{}
 if(S.src === 'youtube'){
 const v = S.ytQueue[S.ytI]; if(!v) return;
 const on = isYtSaved(v.id);
-setHTML($('np'), `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(v.title)}</b><span><span class="badge${v.sc ? ' bsc' : ''}">${v.sc ? 'SC' : 'YT'}</span>${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`);
+setHTML($('np'), `${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : '<span class="ph"></span>'}<div class="t"><b>${esc(v.title)}</b><span>${rdOn() ? '<span class="badge rdb">AO VIVO</span>' : `<span class="badge${v.sc ? ' bsc' : ''}">${v.sc ? 'SC' : 'YT'}</span>`}${esc(v.channel)}</span></div><button class="heart ${on?'on':''}" data-ytsave="${esc(v.id)}" aria-label="Salvar">${heart(on)}</button>`);
 setHTML($('ppi'), S.ytPlaying ? PAUSEI.replace(/<\/?svg[^>]*>/g,'') : PLAYI.replace(/<\/?svg[^>]*>/g,''));
 $('shuf').classList.toggle('on', S.ytShuffle); $('rep').classList.toggle('on', S.ytRepeat !== 'off');
 $('rep').title = { off:'Repetir: desligado', all:'Repetir: fila toda', one:'Repetir: esta música' }[S.ytRepeat]; repIcon(S.ytRepeat === 'one');
@@ -1667,7 +1680,7 @@ ytY = new YT.Player('ytp', { width:'100%', height:'100%', playerVars: ctrl ? { p
 events:{
 onReady: () => { ytReady = true; try{ ytp.setVolume(Number($('vol').value)); }catch{} if(ytPending){ const p = ytPending; ytPending = null; resume = null; ytLoad(p); } else if(!resume && !buildPlayer.done){ buildPlayer.done = true; ytRestore(); } else if(resume){ const r = resume; resume = null; r.play ? ytp.loadVideoById({ videoId:r.id, startSeconds:r.t }) : ytp.cueVideoById({ videoId:r.id, startSeconds:r.t }); } },
 onStateChange: e => { if(SCX.on) return; if(e.data === 1 && jamOn() && String(J.loaded || '').startsWith('sp:')){ try{ ytp.pauseVideo(); }catch{} return; } S.ytPlaying = e.data === 1; if(R.open && (e.data === 1 || e.data === 2)) setTimeout(() => renderReel(true), 0); if(e.data === 1) ytHide(false); else if(e.data === 2) ytHide(true); if(e.data === 1) poApplyRate(); if(e.data === 0){ if(PO.eot) poSleep(); else ytNext(true); } renderBar(); },
-onError: () => { if(SCX.on) return; toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => jamOn() ? jamAuto() : ytNext(false), 800); }
+onError: () => { if(SCX.on) return; if(rdOn()) return rdBad(); toast('Esse vídeo não pode tocar fora do YouTube. Pulando…'); setTimeout(() => jamOn() ? jamAuto() : ytNext(false), 800); }
 } });
 }
 function setCtrl(ctrl){
@@ -1686,7 +1699,7 @@ ytLoad(items[i]);
 /* lembra o que estava tocando (fila, música e segundo) para continuar depois de atualizar a página */
 function ytSaveState(){
 try{
-if(jamOn() || S.src !== 'youtube' || !S.ytQueue?.[S.ytI]?.id) return;
+if(jamOn() || rdOn() || S.src !== 'youtube' || !S.ytQueue?.[S.ytI]?.id) return;
 let t = 0; try{ t = ytReady ? Math.floor(ytp.getCurrentTime() || 0) : 0; }catch{}
 const a = Math.max(0, S.ytI - 50), q = S.ytQueue.slice(a, a + 200).map(x => cleanIt({ id:x.id, title:x.title, channel:x.channel, thumb:x.thumb, ms:x.ms, sp:x.sp, sc:x.sc }));
 store.set('resume', JSON.stringify({ q, i:S.ytI - a, t, sh:!!S.ytShuffle, at:Date.now() })); store.set('spresume', null);
@@ -1736,7 +1749,7 @@ $('seek').value = 0; $('mbar').style.width = '0%';
 if($('yt').classList.contains('big')) renderQueue();
 if(it.sc){ scLoad(it, true); renderBar(); return; }
 if(!ytReady){ ytPending = it; renderBar(); return; }
-const st = R.open && !R.vert && R.chorus ? (R.cho.get(it.id) ?? chorusGuess(it)) : 0;
+const st = R.open && !R.vert && R.chorus ? (R.cho.get(it.id) ?? chorusGuess(it)) : rdOn() ? RD.from : 0;
 st ? ytp.loadVideoById({ videoId:it.id, startSeconds:st }) : ytp.loadVideoById(it.id);
 if(R.open && !R.vert && R.chorus && !R.cho.has(it.id)) chorusOf(it).then(sec => { if(sec != null && S.ytQueue[S.ytI] === it && R.open){ try{ if(Math.abs(ytp.getCurrentTime() - sec) > 4 && ytp.getCurrentTime() < sec + 20) ytp.seekTo(sec, true); }catch{} } });
 try{ ytp.setVolume(Number($('vol').value)); }catch{}
@@ -1761,7 +1774,7 @@ st === 1 ? ytp.loadVideoById(need) : ytp.cueVideoById({ videoId:need, startSecon
 }
 setInterval(ytCheck, 2500);
 function ytNext(auto){
-if(jamOn()) return auto ? jamAuto() : jamSkip(1);
+if(jamOn()) return auto ? jamAuto() : jamSkip(1); if(rdOn()) return auto ? rdEnd() : rdLive();
 if(R.open && !(auto && S.ytRepeat === 'one')) return reelStep(1);
 if(auto && S.ytRepeat === 'one'){ if(ytReady){ ytp.seekTo(0, true); ytp.playVideo(); } $('seek').value = 0; $('mbar').style.width = '0%'; return; }
 const n = S.ytQueue.length; if(!n) return;
@@ -1771,14 +1784,14 @@ else if(S.ytRepeat === 'all') S.ytI = 0;
 else return toast('Fim da fila');
 ytLoad(S.ytQueue[S.ytI]);
 }
-function ytPrev(){ if(jamOn()) return jamSkip(-1); if(R.open) return reelStep(-1); if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
+function ytPrev(){ if(jamOn()) return jamSkip(-1); if(rdOn()) return rdLive(); if(R.open) return reelStep(-1); if(ytReady && ytp.getCurrentTime() > 3) ytp.seekTo(0, true); else if(S.ytI > 0){ S.ytI--; ytLoad(S.ytQueue[S.ytI]); } }
 function leaveYT(){ store.set('resume', null); if(S.src === 'youtube'){ try{ ytp?.pauseVideo(); }catch{} ytHide(false); $('yt').classList.add('off'); ytView(false); S.src = 'spotify'; S.ytPlaying = false; renderNow(); } }
 function renderQueue(){
 const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 60), hist = S.ytQueue.slice(Math.max(0, S.ytI - 40), S.ytI).map((v, k) => ({ v, k:Math.max(0, S.ytI - 40) + k })).reverse(), tab = S.ytTab === 'c' && !jamOn() ? (S.ytTab = 'q') : (S.ytTab || 'q');
-if(!$('yt').classList.contains('big')){ q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate')); bindYtRows(q, nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); return; }
+if(!$('yt').classList.contains('big')){ q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate')); bindYtRows(q, nxt, i => { if(rdOn()) return rdLive(); if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); return; }
 if($('yt').classList.contains('sp')) return spBigQueue();
 const keepQ = $('ytQ')?.value || '', keepC = $('ytCi')?.value || '', jc = jamOn(); if(!jc && S.ytTab === 'c') S.ytTab = 'q';
-const bindQH = () => { bindYtRows(q.querySelector('[data-ytp="q"]'), nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); bindYtRows(q.querySelector('[data-ytp="h"]'), hist.map(x => x.v), i => { const k = hist[i].k; if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[S.ytI]); }); };
+const bindQH = () => { bindYtRows(q.querySelector('[data-ytp="q"]'), nxt, i => { if(rdOn()) return rdLive(); if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); bindYtRows(q.querySelector('[data-ytp="h"]'), hist.map(x => x.v), i => { const k = hist[i].k; if(rdOn()) return rdLive(); if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[S.ytI]); }); };
 const htQ = () => nxt.length ? ytRows(nxt) : '<div class="empty">A fila acabou. Busque algo acima para tocar em seguida.</div>', htH = () => hist.length ? ytRows(hist.map(x => x.v)) : '<div class="empty">Nada tocou antes nesta fila.</div>';
 /* a pessoa está digitando: troca só as listas, senão o teclado do celular fecharia no meio da mensagem */
 if(jc && $('ytCm') && ['ytCi', 'ytQ'].includes(document.activeElement?.id)){ q.querySelector('[data-ytp="q"]').innerHTML = htQ(); q.querySelector('[data-ytp="h"]').innerHTML = htH(); bindQH(); bigBar(); bigChatPaint(); if(tab === 'ly') bigLyLoad(); return; }
@@ -1807,11 +1820,11 @@ if(!rh) rateBox($('qRate'));
 $('ytRx')?.addEventListener('click', () => { store.set('ytrate', '0'); bigBar(); }); $('ytRt')?.addEventListener('click', () => { store.set('ytrate', null); bigBar(); }); }
 /* busca/colar link no painel do vídeo grande: entra como a próxima (ou na fila da jam) */
 function bigAdd(it){ if(jamOn()) return jamAdd(it).then(() => toast('Adicionada à fila da jam: ' + it.title));
-S.ytIndex.set(it.id, it); S.ytQueue.splice(S.ytI + 1, 0, it); toast('Vai tocar em seguida: ' + it.title); renderQueue(); renderNow(); }
+if(rdOn()) return toast('Na rádio não dá para mudar a fila'); S.ytIndex.set(it.id, it); S.ytQueue.splice(S.ytI + 1, 0, it); toast('Vai tocar em seguida: ' + it.title); renderQueue(); renderNow(); }
 function bigSearchBind(inp, out){
 const show = items => { out.innerHTML = items.length ? `<div class="ytqh"><span>Resultados</span><button class="lnk" id="ytQX">Fechar</button></div>` + items.slice(0, 8).map((it, i) => `<button class="ytqi" data-qi="${i}"><img src="${esc(it.thumb || '')}" alt="" loading="lazy"><span><b>${esc(it.title)}</b><small>${esc(it.channel || '')}</small></span><i>+</i></button>`).join('') : '<div class="empty">Nada encontrado.</div>';
 out.querySelectorAll('[data-qi]').forEach(b => b.onclick = () => { bigAdd(items[Number(b.dataset.qi)]); out.innerHTML = ''; inp.value = ''; }); $('ytQX')?.addEventListener('click', () => { out.innerHTML = ''; inp.value = ''; }); };
-inp.addEventListener('paste', () => setTimeout(async () => { if(scUrl(inp.value)){ const u = inp.value.trim(); inp.value = ''; out.innerHTML = '<div class="empty">Abrindo o link do SoundCloud…</div>'; try{ const its = await scResolve(u); out.innerHTML = ''; if(!its.length) return toast('Não achei faixas nesse link'); its.slice().reverse().forEach(x => S.ytIndex.set(x.id, x)); if(jamOn()) return jamAddSc(its); S.ytQueue.splice(S.ytI + 1, 0, ...its); toast(its.length > 1 ? `${pl(its.length, 'faixa', 'faixas')} do SoundCloud na fila` : 'Vai tocar em seguida: ' + its[0].title); renderQueue(); renderNow(); }catch(er){ out.innerHTML = `<div class="empty">${esc(er?.message || 'Não deu para abrir o link')}</div>`; } return; } const m = inp.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; inp.value = ''; let title = 'Vídeo do YouTube', ch = '';
+inp.addEventListener('paste', () => setTimeout(async () => { if(scUrl(inp.value)){ const u = inp.value.trim(); inp.value = ''; out.innerHTML = '<div class="empty">Abrindo o link do SoundCloud…</div>'; try{ const its = await scResolve(u); out.innerHTML = ''; if(!its.length) return toast('Não achei faixas nesse link'); its.slice().reverse().forEach(x => S.ytIndex.set(x.id, x)); if(jamOn()) return jamAddSc(its); if(rdOn()) return toast('Na rádio não dá para mudar a fila'); S.ytQueue.splice(S.ytI + 1, 0, ...its); toast(its.length > 1 ? `${pl(its.length, 'faixa', 'faixas')} do SoundCloud na fila` : 'Vai tocar em seguida: ' + its[0].title); renderQueue(); renderNow(); }catch(er){ out.innerHTML = `<div class="empty">${esc(er?.message || 'Não deu para abrir o link')}</div>`; } return; } const m = inp.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; inp.value = ''; let title = 'Vídeo do YouTube', ch = '';
 try{ const o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://youtu.be/' + id)).then(r => r.json()); title = o.title || title; ch = o.author_name || ''; }catch{}
 bigAdd({ id, title, channel:ch, thumb:'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' }); }, 0));
 inp.addEventListener('keydown', async e => { if(e.key !== 'Enter') return; const t = inp.value.trim(); if(t.length < 2 || /youtu/.test(t) || scUrl(t)) return; out.innerHTML = '<div class="empty">Buscando…</div>';
@@ -1861,13 +1874,14 @@ $('yt').addEventListener('input', e => { if(e.target.id !== 'jmSk') return; e.ta
 $('yt').addEventListener('change', e => { if(e.target.id !== 'jmSk') return; e.target._drag = false; const d = curTrack()?.ms || 0; if(d) jamSeek(e.target.value / 1000 * d / 1000); });
 }
 function jamChatList(){ const out = [...(J.d?.chat || [])]; for(const [u, m] of Object.entries(J.d?.members || {})) for(const c of (m?.c || [])) out.push({ u, n:m.n, p:m.p, x:c.x, at:c.at }); return out.sort((a, b) => a.at - b.at).slice(-60); }
+const chatHTML = (c, me) => c.map((m, i) => { const mine = m.u && m.u === me, cont = i > 0 && c[i - 1].u === m.u && m.at - c[i - 1].at < 120000;
+return `<div class="ytcmm${mine ? ' me' : ''}${cont ? ' cont' : ''}">${cont || mine ? '' : `<span class="ytcav">${m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : esc((m.n || '?').charAt(0))}</span>`}<div>${cont || mine ? '' : `<b>${esc(m.n || 'Alguém')}</b>`}<p>${esc(m.x)}</p><small>${new Date(m.at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div></div>`; }).join('');
 function bigChatPaint(force){ const box = $('ytCm'); if(!box) return; const c = jamChatList(), me = FB.user?.uid || '';
 const n = c.length, last = c[n - 1]?.at || 0, open = S.ytTab === 'c';
 if(open) J.chatSeen = last; $('ytCdot')?.classList.toggle('on', !open && last > (J.chatSeen || 0) && c[n - 1]?.u !== me);
 if(!force && box.dataset.last === String(last)) return; box.dataset.last = String(last);
 const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-box.innerHTML = n ? c.map((m, i) => { const mine = m.u && m.u === me, cont = i > 0 && c[i - 1].u === m.u && m.at - c[i - 1].at < 120000;
-return `<div class="ytcmm${mine ? ' me' : ''}${cont ? ' cont' : ''}">${cont || mine ? '' : `<span class="ytcav">${m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : esc((m.n || '?').charAt(0))}</span>`}<div>${cont || mine ? '' : `<b>${esc(m.n || 'Alguém')}</b>`}<p>${esc(m.x)}</p><small>${new Date(m.at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div></div>`; }).join('')
+box.innerHTML = n ? chatHTML(c, me)
 : '<div class="empty">Ninguém falou nada ainda. Diga oi pra galera da jam!</div>';
 if(near || force) box.scrollTop = box.scrollHeight; }
 /* letra sincronizada na aba Letra */
@@ -1876,7 +1890,7 @@ async function bigLyLoad(){ const tr = curTrack(), box = $('ytLy'); if(!tr || !b
 if(BLY.key !== tr.key){ BLY.key = tr.key; BLY.lines = []; BLY.plain = ''; box.innerHTML = '<div class="empty">Carregando a letra…</div>'; const r = await findLyrics(tr).catch(() => null); if(BLY.key !== tr.key) return; BLY.lines = r?.lines || []; BLY.plain = r?.plain || ''; }
 const b2 = $('ytLy'); if(!b2) return; BLY.cur = -2;
 b2.innerHTML = BLY.lines.length ? BLY.lines.map((l, i) => `<p data-bl="${i}">${esc(l.x || '♪')}</p>`).join('') : BLY.plain ? `<div class="ytlyp">${esc(BLY.plain)}</div>` : '<div class="empty">Não achei a letra desta música.</div>';
-b2.querySelectorAll('[data-bl]').forEach(p => p.onclick = () => { const t = BLY.lines[Number(p.dataset.bl)].t / 1000; if(S.src !== 'youtube' && S.pb?.item){ ctl('seek?position_ms=' + Math.round(Math.max(0, t) * 1000), 'PUT'); return; } try{ ytp.seekTo(Math.max(0, t), true); }catch{} });
+b2.querySelectorAll('[data-bl]').forEach(p => p.onclick = () => { const t = BLY.lines[Number(p.dataset.bl)].t / 1000; if(S.src !== 'youtube' && S.pb?.item){ ctl('seek?position_ms=' + Math.round(Math.max(0, t) * 1000), 'PUT'); return; } if(rdOn()) return rdLive(); try{ ytp.seekTo(Math.max(0, t), true); }catch{} });
 clearInterval(BLY.t); BLY.t = setInterval(bigLySync, 300); }
 function bigLySync(){ const box = $('ytLy'); if(!box || !$('yt').classList.contains('big') || S.ytTab !== 'ly' || !BLY.lines.length){ if(!$('yt').classList.contains('big')) clearInterval(BLY.t); return; }
 const pos = curPos() + 300 + (lyOff(BLY.key) || 0); let i = -1; for(let k = 0; k < BLY.lines.length; k++){ if(BLY.lines[k].t <= pos) i = k; else break; }
@@ -2223,7 +2237,7 @@ document.querySelectorAll('#lyBody [data-li]').forEach((p,k) => { p.classList.to
 const el = document.querySelector(`#lyBody [data-li="${Math.max(i, 0)}"]`);
 if(el) main.scrollTo({ top: main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight * 0.35, behavior: force ? 'auto' : 'smooth' });
 }
-function seekTo(ms){ if(jamOn()){ jamSeek(ms / 1000); setTimeout(() => syncLyrics(true), 300); return; } if(S.src === 'youtube'){ if(ytReady){ ytHide(false); ytp.seekTo(ms / 1000, true); ytp.playVideo(); } } else ctl('seek?position_ms=' + Math.round(ms), 'PUT'); setTimeout(() => syncLyrics(true), 300); }
+function seekTo(ms){ if(rdOn()) return rdLive(); if(jamOn()){ jamSeek(ms / 1000); setTimeout(() => syncLyrics(true), 300); return; } if(S.src === 'youtube'){ if(ytReady){ ytHide(false); ytp.seekTo(ms / 1000, true); ytp.playVideo(); } } else ctl('seek?position_ms=' + Math.round(ms), 'PUT'); setTimeout(() => syncLyrics(true), 300); }
 function lyCheck(){ if(S.view === 'lyrics'){ const tr = curTrack(); if(tr && tr.key !== LY.key) viewLyrics(); } }
 function toggleLyrics(){
 if(S.view === 'lyrics'){ const b = S.back || { view:'home', cur:'' }; if(b.view === 'open'){ const [k, id] = b.cur.split(':'); open(k, id); } else go(['home','search','library'].includes(b.view) ? b.view : 'home'); return; }
@@ -2469,7 +2483,7 @@ return null;
 function ctxQueue(it, next){
 if(jamOn()) return jamAdd(it).then(() => toast('Adicionada à fila da jam'));
 if(S.src !== 'youtube' || !S.ytQueue?.length){ ytPlay([it], 0); return; }
-const at = next ? S.ytI + 1 : S.ytQueue.length; S.ytQueue.splice(at, 0, it); renderQueue(); toast(next ? 'Toca em seguida' : 'Adicionada à fila');
+if(rdOn()) return toast('Na rádio não dá para mudar a fila'); const at = next ? S.ytI + 1 : S.ytQueue.length; S.ytQueue.splice(at, 0, it); renderQueue(); toast(next ? 'Toca em seguida' : 'Adicionada à fila');
 }
 function ctxSongItems(row, x){
 const btn = sel => row.querySelector(sel);
@@ -2551,7 +2565,7 @@ b.querySelector('[data-a="add"]').onclick = () => { const all = pls(); if(!all.l
 const m = modal(`<h3>Adicionar ${pl(items.length, 'música', 'músicas')} em…</h3>${all.map(p => `<button class="opt" data-pl="${esc(p.id)}">${cov(p)}<b>${esc(p.name)}</b><span></span></button>`).join('')}<div class="mrow"><button class="btn ghost" id="mcancel">Cancelar</button></div>`);
 $('mcancel').onclick = closeModal;
 m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${pl(add.length, 'música', 'músicas')} ${add.length === 1 ? 'adicionada' : 'adicionadas'} a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
-b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!items.length) return; if(jamOn()){ (async () => { for(const x of items.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(items, 0); S.ytQueue.push(...items); renderQueue(); toast(`${pl(items.length, 'música', 'músicas')} na fila`); };
+b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!items.length) return; if(jamOn()){ (async () => { for(const x of items.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(rdOn()) return toast('Na rádio não dá para mudar a fila'); if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(items, 0); S.ytQueue.push(...items); renderQueue(); toast(`${pl(items.length, 'música', 'músicas')} na fila`); };
 b.querySelector('[data-a="hide"]').onclick = () => { closeModal(); hide(); };
 }
 /* Músicas curtidas: mesma página das playlists (busca, ordem, adicionar, barra fixa), sem o que não faz sentido aqui (capa, nome, convidar) */
@@ -2599,7 +2613,7 @@ const m = modal(`<h3>Adicionar ${pl(l.length, 'música', 'músicas')} em…</h3>
 $('mcancel').onclick = closeModal;
 m.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const all2 = pls(), p = all2.find(y => y.id === x.dataset.pl); if(!p) return; const has = new Set(p.items.map(y => y.id)), add = copy().filter(y => !has.has(y.id)); p.items.push(...add); savePls(all2); closeModal(); renderLib(); toast(add.length ? `${pl(add.length, 'música', 'músicas')} ${add.length === 1 ? 'adicionada' : 'adicionadas'} a ${p.name}` : 'Todas já estavam em ' + p.name); }); };
 b.querySelector('[data-a="grp"]').onclick = () => { if(!signedIn()) return toast('Entre na sua conta para fazer playlist em grupo'); if(!l.length) return toast('Você ainda não curtiu nenhuma música'); closeModal(); cplInvite({ id:'', name:'Curtidas de ' + (myName() || 'você').split(' ')[0], items:copy() }); };
-b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!l.length) return; if(jamOn()){ (async () => { for(const x of l.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(l, 0); S.ytQueue.push(...l); renderQueue(); toast(`${pl(l.length, 'música', 'músicas')} na fila`); };
+b.querySelector('[data-a="q"]').onclick = () => { closeModal(); if(!l.length) return; if(jamOn()){ (async () => { for(const x of l.slice(0, 50)) await jamAdd(x); toast('Adicionadas à fila da jam'); })(); return; } if(rdOn()) return toast('Na rádio não dá para mudar a fila'); if(S.src !== 'youtube' || !S.ytQueue?.length) return ytPlay(l, 0); S.ytQueue.push(...l); renderQueue(); toast(`${pl(l.length, 'música', 'músicas')} na fila`); };
 };
 }
 /* ========== 19d. Modo tela cheia ==========
@@ -2610,7 +2624,7 @@ const FS = { on:false, key:'', t:0, idle:0, lyKey:'', lines:[], cur:-2 };
 const fsThumb = it => it?.thumb ? (it.id && /ytimg|youtube/.test(it.thumb) ? 'https://i.ytimg.com/vi/' + it.id + '/hqdefault.jpg' : it.thumb) : '';
 /* capas: a lista inteira (fila do YouTube, ou atual + fila do Spotify); FS.view anda por ela sem trocar a música */
 function fsList(){
-if(S.src === 'youtube'){ const q = S.ytQueue || []; return { cur:S.ytI, l:q.map((it, k) => ({ title:it.title, img:fsThumb(it), go:() => { if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[k]); } })) }; }
+if(S.src === 'youtube'){ const q = S.ytQueue || []; return { cur:S.ytI, l:q.map((it, k) => ({ title:it.title, img:fsThumb(it), go:() => { if(rdOn()) return rdLive(); if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[k]); } })) }; }
 const it = S.pb?.item; if(!it) return { cur:0, l:[] };
 const im = t => (t.album?.images || [])[0]?.url || '';
 const hist = (S.spHist || []).filter(t => t.id !== it.id);
@@ -2914,8 +2928,8 @@ async function viewHome(){
 const sc = '<div class="short">' + libItems().slice(0, 8).map(x => `<button class="sc" data-open="${x.k}" data-id="${esc(x.id||'')}">${x.cov}<span>${esc(x.name)}</span></button>`).join('') + '</div>';
 const fn = firstName(), name = fn ? ', ' + esc(fn) : '';
 const saved = ytSaved().slice(0, 10), un = unheard();
-main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + '<div id="friendsH" class="friendsH"></div>' + (() => { const rc = recentList().slice(0, 15); return rc.length ? '<h2>Tocadas recentemente</h2><div class="uh" id="rcL">' + rc.map((x, i) => `<button data-rc="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')} · ${ago({ toMillis:() => x.at, toDate:() => new Date(x.at) })}</span></button>`).join('') + '</div>' : ''; })() + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente no Spotify</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
-bindOpen(main); bindKeyForm(viewHome); bindNowCard();
+main.innerHTML = `<h1 class="vtitle">${greet()}${name}!</h1>${nowCard()}${sc}` + (un.length ? '<h2>Ainda não ouvidas</h2><p class="hsub">Músicas que você salvou e ainda não escutou no Onda</p><div class="uh" id="unL">' + un.map((x, i) => `<button data-un="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')}</span></button>`).join('') + '</div>' : '') + '<div id="friendsH" class="friendsH"></div>' + rdHome() + (() => { const rc = recentList().slice(0, 15); return rc.length ? '<h2>Tocadas recentemente</h2><div class="uh" id="rcL">' + rc.map((x, i) => `<button data-rc="${i}">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(x.title)}</b><span>${esc(x.channel || '')} · ${ago({ toMillis:() => x.at, toDate:() => new Date(x.at) })}</span></button>`).join('') + '</div>' : ''; })() + mixHome() + statTeaser() + (S.ytOnly ? '' : '<h2>Mais ouvidas nas últimas semanas</h2><div id="topL"><div class="empty">Carregando…</div></div><h2>Tocadas recentemente no Spotify</h2><div id="recL"><div class="empty">Carregando…</div></div>') + '<h2>Suas músicas curtidas</h2><div id="svL"></div>';
+bindOpen(main); bindKeyForm(viewHome); bindNowCard(); rdBindTiles();
 main.querySelectorAll('[data-un]').forEach(b => b.onclick = () => ytPlay(un, Number(b.dataset.un)));
 { const rc = recentList().slice(0, 15); main.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => ytPlay(rc, Number(b.dataset.rc))); }
 if($('stTe')) $('stTe').onclick = () => go('stats');
@@ -3140,7 +3154,7 @@ document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', 
 $('homeBtn').classList.toggle('on', v === 'home');
 if($('yt').classList.contains('big')) ytView(false);
 main.scrollTop = 0;
-({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, settings: viewSettings, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser, friends: viewFriends })[v]();
+({ home: viewHome, search: viewSearch, library: viewLibrary, profile: viewProfile, settings: viewSettings, admin: viewAdmin, jam: viewJam, stats: () => viewStats(), reviews: () => viewReviews(), user: viewUser, friends: viewFriends, radio: viewRadio })[v](); rdPill();
 }
 /* ========== 21. Dispositivos ========== */
 async function showDevices(){
@@ -3684,12 +3698,13 @@ const everPlayed = () => { const H = hLoad(); return new Set(Object.keys(H.meta)
 /* ========== 29. Timer para dormir e velocidade ========== */
 const PO = { end:0, t:0, eot:false, rate:Number(store.get('rate') || 1) };
 /* na jam a velocidade fica sempre 1x (mudar a velocidade dessincronizava a sala para todos) */
-function poApplyRate(){ const v = jamOn() ? 1 : PO.rate; try{ if(S.src === 'youtube' && ytReady && ytp.getPlaybackRate() !== v) ytp.setPlaybackRate(v); }catch{} }
+function poApplyRate(){ const v = jamOn() || rdOn() ? 1 : PO.rate; try{ if(S.src === 'youtube' && ytReady && ytp.getPlaybackRate() !== v) ytp.setPlaybackRate(v); }catch{} }
 function optJam(){ const b = $('optBtn'); if(!b) return; const on = jamOn(); b.classList.toggle('jamoff', on); b.setAttribute('aria-disabled', on ? 'true' : 'false'); b.title = on ? 'Timer e velocidade ficam desligados durante a jam' : 'Timer e velocidade'; if(on){ poApplyRate(); if(PO.end || PO.eot){ clearInterval(PO.t); PO.t = 0; PO.end = 0; PO.eot = false; paintTimer(); } } }
 function poSleep(){
 clearInterval(PO.t); PO.t = 0; PO.end = 0; PO.eot = false; paintTimer();
 toast('Timer: música pausada. Boa noite! 🌙');
 if(jamOn()){ if(jamHost()) jamSet(() => ({ playing:false, pos:jPos(J.d), at:jNow() })); else { jamLeave(); return; } }
+if(rdOn()) return rdLeave();
 if(S.src === 'youtube'){ try{ ytp.pauseVideo(); }catch{} } else if(S.pb?.is_playing) ctl('pause', 'PUT');
 }
 function setTimer(min){
@@ -4582,6 +4597,121 @@ const t1 = Date.now(), s = await F.getDoc(ref);
 const t = s.data()?.members?.[uid]?.t; if(t?.toMillis) J.off = t.toMillis() - (t0 + t1) / 2;
 return s;
 }
+/* ========== Rádios por estilo ==========
+Ninguém é dono da rádio: a música e o segundo saem do relógio (igual para todo mundo). A ordem muda a cada volta da lista.
+Repertório em radios.json. Ouvintes e chat ficam na coleção "jams", em códigos fixos RAD01… (códigos de jam sorteados nunca têm 0 nem 1). */
+const RST = [['lofi','Lo-fi','Calmo, para estudar ou relaxar','#477d95','#152a35'],['rapbr','Rap nacional','Rap feito no Brasil','#c43a10','#4a1200'],['hiphop','Hip hop','Clássicos e novos lá de fora','#a07a16','#33260a'],['trap','Trap','Trap brasileiro','#8d67ab','#2c1b3c'],['funk','Funk','Do melody ao pop','#d6165a','#4d0620'],['pagode','Pagode e samba','Para cantar junto','#1c8a3c','#07331a'],['sertanejo','Sertanejo','Do raiz ao universitário','#c25a12','#432004'],['pop','Pop','Os maiores hits','#3d5bd0','#111d4d'],['rock','Rock','Clássicos do rock','#b81f2b','#3b0a10'],['mpb','MPB','Música popular brasileira','#27856a','#0d3027'],['eletro','Eletrônica','Para animar','#0d73ec','#052a5c'],['reggae','Reggae','Boas vibrações','#5e8a14','#22330a']];
+const RD = { k:null, v:null, q:null, slot:'', sub:null, bad:new Set(), sk:0, off:0, data:null, perm:{}, d:null, c:null, tok:0, cnt:{}, cntAt:0 };
+const rdSt = k => RST.find(s => s[0] === k);
+const rdCode = k => 'RAD' + String(RST.findIndex(s => s[0] === k) + 1).padStart(2, '0');
+const rdOn = () => !!RD.k && S.src === 'youtube' && S.ytQueue === RD.q && !jamOn();
+const rdLive = () => toast('A rádio é ao vivo: todo mundo ouve a mesma música');
+const rdT = () => Date.now() + RD.off;
+function rdData(){ return RD.data ||= Promise.all([fetch('radios.json?d=' + new Date().toISOString().slice(0, 10)).then(r => { if(!r.ok) throw new Error('radios'); return r.json(); }), fetch(location.pathname, { method:'HEAD', cache:'no-store' }).then(r => { const t = Date.parse(r.headers.get('date')); if(t && Math.abs(t - Date.now()) > 3000) RD.off = t - Date.now(); }).catch(()=>{})]).then(([j]) => (RD.j = j)).catch(e => { RD.data = null; throw e; }); }
+/* ordem da volta c: embaralhada com uma semente fixa, então sai igual em todos os aparelhos */
+function rdPerm(k, c){ const id = k + c; if(RD.perm[id]) return RD.perm[id]; let h = 2166136261; for(const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const a = RD.j[k].map((_, i) => i); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return RD.perm[id] = a; }
+const rdItem = x => ({ id:x[0], title:x[1], channel:x[2], thumb:'https://i.ytimg.com/vi/' + x[0] + '/mqdefault.jpg', ms:x[3] * 1000 });
+/* o que toca agora: volta (c), lugar na volta (i), segundo (pos) e quanto falta (left) */
+function rdNow(k){ const L = RD.j?.[k]; if(!L?.length) return null; const tot = L.reduce((s, x) => s + x[3], 0), t = rdT() / 1000, c = Math.floor(t / tot); let p = t - c * tot, i = 0; const P = rdPerm(k, c); while(i < P.length - 1 && p >= L[P[i]][3]){ p -= L[P[i]][3]; i++; } return { c, i, slot:k + c + '.' + i, it:rdItem(L[P[i]]), pos:p, left:L[P[i]][3] - p }; }
+function rdAt(k, c, i){ const L = RD.j[k], n = L.length; while(i < 0){ i += n; c--; } while(i >= n){ i -= n; c++; } return rdItem(L[rdPerm(k, c)[i]]); }
+const rdNext = (k, n, m) => Array.from({ length:m }, (_, x) => rdAt(k, n.c, n.i + 1 + x));
+/* música que não abriu neste aparelho: toca outra da rádio até a próxima começar */
+function rdSub(n){ if(RD.sub?.slot !== n.slot || RD.bad.has(RD.sub.it.id)){ const l = RD.j[RD.k].filter(x => !RD.bad.has(x[0])); RD.sub = l.length ? { slot:n.slot, it:rdItem(l[Math.floor(Math.random() * l.length)]) } : null; } return RD.sub?.it; }
+function rdLoad(n){
+const sub = RD.bad.has(n.it.id), it = sub ? rdSub(n) : n.it; if(!it) return;
+S.src = 'youtube'; RD.slot = n.slot; RD.sk = Date.now() - 4000;
+S.ytQueue = RD.q = [rdAt(RD.k, n.c, n.i - 2), rdAt(RD.k, n.c, n.i - 1), it, ...rdNext(RD.k, n, 12)]; S.ytI = 2; RD.from = sub ? 0 : Math.floor(n.pos);
+$('yt').classList.remove('off'); ytLoad(it); rdPaint();
+}
+function rdSync(force){
+const n = rdNow(RD.k); if(!n) return; let st = -1; try{ st = ytReady ? ytp.getPlayerState() : -1; }catch{}
+const cur = S.ytQueue[S.ytI], sub = RD.bad.has(n.it.id), want = sub ? rdSub(n)?.id : n.it.id;
+/* pausada pela pessoa: não volta a tocar sozinha */
+if(st === 2 && !force) return;
+if(n.slot !== RD.slot || cur?.id !== want) return rdLoad(n);
+if(force){ try{ if(!sub) ytp.seekTo(n.pos, true); ytp.playVideo(); }catch{} RD.sk = Date.now() - 4000; return; }
+if(st !== 1 || sub || Date.now() - RD.sk < 8000) return;
+try{ if(Math.abs(ytp.getCurrentTime() - n.pos) > 3 && n.left > 4){ RD.sk = Date.now(); ytp.seekTo(n.pos, true); } }catch{}
+}
+function rdBad(){ const it = S.ytQueue[S.ytI]; if(it) RD.bad.add(it.id); setTimeout(() => { if(rdOn()) rdSync(); }, 300); }
+function rdEnd(){ const n = rdNow(RD.k); if(n && RD.bad.has(n.it.id) && n.slot === RD.slot && n.left > 15){ RD.sub = null; rdLoad(n); } }
+setInterval(() => { if(!RD.k) return; if(!rdOn()) return rdOff(); rdSync(); }, 1000);
+async function rdPlay(k){
+if(jamOn()){ if(!jamHost() && !await ask('Sair da jam para ouvir a rádio?', 'Você pode voltar para a jam depois pelo convite.', 'Sair da jam')) return; await jamLeave(); if(jamOn()) return; }
+if(!RD.j){ try{ await rdData(); }catch{ return toast('Não consegui carregar a rádio. Confira a internet e tente de novo.'); } }
+if(rdOn() && RD.k === k) return rdSync(true);
+rdOff(true); if(S.src !== 'youtube' && S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; }
+store.set('resume', null); RD.k = k; const n = rdNow(k); if(!n){ RD.k = null; return toast('Essa rádio está sem músicas agora'); } rdLoad(n); rdJoin(k); rdPaint();
+}
+function rdLeave(){ if(rdOn()){ try{ ytp?.stopVideo(); }catch{} S.ytQueue = []; S.ytI = 0; leaveYT(); if(!S.ytOnly) poll(); else renderBar(); } rdOff(); }
+/* sai da lista de ouvintes; as mensagens ficam no chat por um tempo */
+function rdOff(quiet){ const k = RD.k; if(!k) return; RD.k = null; RD.q = null; RD.slot = ''; RD.sub = null; RD.tok++; clearInterval(RD.hb); try{ RD.un?.(); }catch{} RD.un = null; const uid = FB.user?.uid; if(RD.d && uid) J.FS.updateDoc(jRef(rdCode(k)), { ['members.' + uid]:{ ...rdMe(), t:J.FS.serverTimestamp(), g:1 } }).catch(()=>{}); RD.d = null; RD.c = null; if(!quiet) rdPaint(true); }
+/* ----- ouvintes e chat ----- */
+const rdMe = () => { const { n, p } = jamMe(); return { n, p, ...(RD.c?.length ? { c:RD.c } : {}) }; };
+const rdMs = m => m?.t?.toMillis ? m.t.toMillis() : 0;
+const rdHere = d => Object.entries(d?.members || {}).filter(([, m]) => !m.g && (!rdMs(m) || rdT() - rdMs(m) < 270000));
+const rdBeat = () => J.FS.updateDoc(jRef(rdCode(RD.k)), { ['members.' + FB.user.uid]:{ ...rdMe(), t:J.FS.serverTimestamp() } });
+async function rdJoin(k){
+const tok = ++RD.tok; RD.err = false;
+try{
+const F = await jamFS(), uid = FB.user?.uid; if(!uid) throw new Error('sem conta'); const ref = jRef(rdCode(k));
+let s = await F.getDoc(ref); if(tok !== RD.tok) return;
+if(!s.exists()){ await F.setDoc(ref, { host:uid, open:false, created:F.serverTimestamp(), members:{}, kicked:{}, queue:[], i:0, playing:false, pos:0, at:0, rev:1 }); s = null; }
+const M = s?.data()?.members || {}; RD.c = (M[uid]?.c || []).filter(x => rdT() - x.at < 108e5);
+/* tira do documento quem saiu há mais de 3 horas, para ele não crescer sem fim */
+const up = { ['members.' + uid]:{ ...rdMe(), t:F.serverTimestamp() } }; Object.entries(M).filter(([u, m]) => u !== uid && rdMs(m) && rdT() - rdMs(m) > 108e5).slice(0, 40).forEach(([u]) => { up['members.' + u] = F.deleteField(); });
+if(tok !== RD.tok) return; const t0 = Date.now(); await F.updateDoc(ref, up); const t1 = Date.now();
+if(tok !== RD.tok) return F.updateDoc(ref, { ['members.' + uid + '.g']:1 });
+let first = true; RD.un = F.onSnapshot(ref, x => { if(tok !== RD.tok || !x.exists()) return; RD.d = x.data(); if(first){ first = false; const t = rdMs(RD.d.members?.[uid]); if(t && t1 - t0 < 4000) RD.off = Math.abs(t - (t0 + t1) / 2) > 1000 ? t - (t0 + t1) / 2 : 0; } rdPeople(); }, () => { if(tok === RD.tok){ RD.err = true; rdPeople(); } });
+RD.hb = setInterval(() => { if(tok === RD.tok && RD.d) rdBeat().catch(()=>{}); rdPeople(); }, 120000);
+}catch(e){ console.warn('radio', e); if(tok === RD.tok){ RD.err = true; rdPeople(); } }
+}
+async function rdSend(x){ x = String(x || '').trim().slice(0, 300); if(!x) return; if(!RD.d) return toast('O chat ainda está conectando'); const old = RD.c; RD.c = [...(RD.c || []), { x, at:Math.round(rdT()) }].slice(-15); try{ await rdBeat(); }catch(e){ console.warn('radio chat', e); RD.c = old; toast('Não deu pra enviar a mensagem'); } }
+/* quantas pessoas em cada rádio: só ao abrir a página das rádios, no máximo uma vez por minuto */
+async function rdCount(){ if(Date.now() - RD.cntAt < 60000 || !signedIn()) return; RD.cntAt = Date.now(); try{ const F = await jamFS(); await Promise.all(RST.map(async s => { try{ const x = await F.getDoc(jRef(rdCode(s[0]))); RD.cnt[s[0]] = x.exists() ? rdHere(x.data()).length : 0; }catch{} })); rdTiles(); }catch{} }
+/* ----- telas ----- */
+const rdBg = s => `background:linear-gradient(145deg,${s[3]},${s[4]})`;
+const rdTile = s => `<button class="rdt${RD.k === s[0] ? ' on' : ''}" data-rd="${s[0]}" style="${rdBg(s)}"><small><i></i>AO VIVO</small><b>${s[1]}</b><span data-rdn="${s[0]}"></span></button>`;
+function rdTiles(){ main.querySelectorAll('[data-rdn]').forEach(e => { const k = e.dataset.rdn, n = rdNow(k), c = RD.k === k && RD.d ? rdHere(RD.d).length : RD.cnt[k]; const t = (c ? pl(c, 'pessoa', 'pessoas') + ' · ' : '') + (n ? n.it.title : rdSt(k)[2]); if(e.textContent !== t) e.textContent = t; e.closest('.rdt').classList.toggle('on', RD.k === k); }); }
+const rdHome = () => `<div class="rdhh"><h2>Rádios ao vivo</h2><button class="lnk" id="rdAll">Ver todas</button></div><div class="rdrow">${RST.map(rdTile).join('')}</div>`;
+function rdBindTiles(){ main.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { RD.v = b.dataset.rd; go('radio'); if(!rdOn() || RD.k !== RD.v) rdPlay(RD.v); }); if($('rdAll')) $('rdAll').onclick = () => { RD.v = null; go('radio'); }; rdData().then(rdTiles).catch(()=>{}); rdTiles(); }
+function viewRadio(){
+setTop('page'); S.view = 'radio'; const s = RD.v && rdSt(RD.v);
+if(!s){ main.innerHTML = `<h1 class="vtitle rdh">Rádios ao vivo</h1><p class="hsub">Cada rádio toca um estilo, sem parar. Quem entra ouve a mesma música, no mesmo segundo que os outros.</p><div class="rdgrid">${RST.map(rdTile).join('')}</div>`; rdBindTiles(); rdCount(); return; }
+main.innerHTML = `<button class="rdback" id="rdBack">${BACK}<span>Todas as rádios</span></button><section class="rdhero" style="${rdBg(s)}"><div class="rdart" id="rdArt"></div><div class="rdinf"><small class="rdlive"><i></i>AO VIVO</small><h1>Rádio ${s[1]}</h1><p id="rdNow"></p><div class="rdpb"><i id="rdPb"></i></div><div class="rdacts"><button class="btn" id="rdGo"></button><button class="btn ghost" id="rdShare">Convidar</button></div></div></section><div class="rdcols"><section class="rdbox rdchat"><h2>Chat</h2><div class="rdpp" id="rdPp"></div><div class="ytcm" id="rdCm"></div><form class="ytcf" id="rdF"><input id="rdI" maxlength="300" placeholder="Fale com quem está na rádio" autocomplete="off" enterkeyhint="send"><button class="btn">Enviar</button></form></section><section class="rdbox"><h2>A seguir</h2><div id="rdUp"></div></section></div>`;
+$('rdBack').onclick = () => { RD.v = null; go('radio'); };
+$('rdGo').onclick = () => { RD.k === s[0] && rdOn() ? rdLeave() : rdPlay(s[0]); };
+$('rdShare').onclick = () => { const url = REDIRECT + '?radio=' + s[0]; if(isPhone() && navigator.share) navigator.share({ title:'Rádio ' + s[1] + ' no Onda', url }).catch(()=>{}); else navigator.clipboard.writeText(url).then(() => toast('Link da rádio copiado. Manda pros amigos!'), () => toast(url)); };
+$('rdF').onsubmit = e => { e.preventDefault(); const v = $('rdI').value; if(!v.trim()) return; if(RD.k !== s[0]) return toast('Entre na rádio para conversar'); jamName(() => { $('rdI') && ($('rdI').value = ''); rdSend(v); }); };
+$('rdI').onfocus = () => { if(!isPhone()) return; document.documentElement.classList.add('rdkb'); setTimeout(() => $('rdI')?.scrollIntoView({ block:'end' }), 350); };
+$('rdI').onblur = () => document.documentElement.classList.remove('rdkb');
+rdData().then(() => rdPaint()).catch(() => { if($('rdNow')) $('rdNow').textContent = 'Não consegui carregar a rádio. Confira a internet.'; }); rdPaint();
+}
+function rdPaint(){
+rdPill(); try{ if(S.src === 'youtube') renderBar(); }catch{} document.documentElement.classList.toggle('rdon', rdOn()); rdDock();
+if(S.view === 'home' || (S.view === 'radio' && !RD.v)) return rdTiles();
+if(S.view !== 'radio' || !$('rdGo')) return;
+const k = RD.v, on = RD.k === k, n = rdNow(k); setHTML($('rdGo'), on ? 'Sair da rádio' : 'Ouvir agora'); $('rdGo').classList.toggle('ghost', on);
+if(n){ setHTML($('rdNow'), `<b>${esc(n.it.title)}</b><span>${esc(n.it.channel)}</span>`); setHTML($('rdArt'), `<img src="${esc(n.it.thumb)}" alt="">`);
+const nx = rdNext(k, n, 6); let t = n.left; setHTML($('rdUp'), nx.map(x => { const h = new Date(Date.now() + t * 1000); t += x.ms / 1000; return `<div class="rdur"><img src="${esc(x.thumb)}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${esc(x.channel)}</small></span><time>${h.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</time></div>`; }).join('')); RD.ps = n.slot; }
+rdPeople();
+}
+/* no celular, na página da rádio que está tocando, o clipe fica preso no alto (senão o mini player cobria o chat) */
+function rdDock(){ const H = document.documentElement, on = S.view === 'radio' && !!RD.v && rdOn() && RD.k === RD.v && innerWidth <= 760; if(on) H.style.setProperty('--rdt', Math.round(Math.max(0, main.getBoundingClientRect().top)) + 8 + 'px'); if(H.classList.contains('rdpg') !== on){ H.classList.toggle('rdpg', on); setTimeout(setBelow, 0); } }
+addEventListener('resize', rdDock);
+function rdPeople(){
+rdPill(); if(S.view !== 'radio') return; if(!RD.v) return rdTiles(); const box = $('rdCm'); if(!box) return;
+const on = RD.k === RD.v, l = on ? rdHere(RD.d) : [], me = FB.user?.uid || '';
+setHTML($('rdPp'), !on ? '' : RD.err ? 'A música continua, mas não consegui conectar o chat.' : !RD.d ? 'Conectando…' : `<span class="ytjm">${l.slice(0, 6).map(([, m]) => `<span title="${esc(m.n || '')}">${m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : esc((m.n || '?').charAt(0))}</span>`).join('')}</span>${pl(l.length, 'pessoa ouvindo', 'pessoas ouvindo')}`);
+const c = []; if(on) for(const [u, m] of Object.entries(RD.d?.members || {})) for(const x of (Array.isArray(m?.c) ? m.c : [])) if(rdT() - x.at < 108e5) c.push({ u, n:m.n, p:m.p, x:x.x, at:x.at }); c.sort((a, b) => a.at - b.at); c.splice(0, Math.max(0, c.length - 80));
+const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80, was = box.innerHTML;
+setHTML(box, c.length ? chatHTML(c, me) : `<div class="empty">${on ? 'Ninguém falou nada ainda. Puxe assunto!' : 'Entre na rádio para ver e mandar mensagens.'}</div>`); if(near && was !== box.innerHTML) box.scrollTop = box.scrollHeight;
+}
+/* botão flutuante enquanto a rádio toca e a pessoa está em outra página */
+function rdPill(){ rdDock(); let p = $('rdPill'); const on = rdOn() && S.view !== 'radio'; if(!on){ p?.remove(); return; } if(!p){ p = document.createElement('button'); p.id = 'rdPill'; p.className = 'jampill'; document.body.appendChild(p); pillDrag(p); p.onclick = () => { if(p._moved){ p._moved = false; return; } RD.v = RD.k; if($('app').classList.contains('ytbig')) ytView(false); go('radio'); }; } const n = rdHere(RD.d).length; setHTML(p, `<i></i>Rádio ${rdSt(RD.k)[1]}${n ? ' · ' + pl(n, 'pessoa', 'pessoas') : ''}`); }
+setInterval(() => { if(document.hidden || !RD.j) return; if(S.view === 'radio' && RD.v){ const n = rdNow(RD.v); if(!n || !$('rdPb')) return; $('rdPb').style.width = Math.min(100, n.pos / (n.pos + n.left) * 100) + '%'; if(n.slot !== RD.ps) rdPaint(); } else if(S.view === 'home' || S.view === 'radio') rdTiles(); }, 1000);
 async function jamCreate(stay){
 try{
 const F = await jamFS(); const uid = FB.user?.uid; if(!uid) throw new Error('sem conta');
@@ -5001,6 +5131,7 @@ let ppAt = 0;
 $('pp').addEventListener('click', async () => {
 if(Date.now() - ppAt < 500) return; ppAt = Date.now();
 if(jamOn()) return jamToggle();
+if(rdOn() && ytReady && !S.ytPlaying){ ytHide(false); rdSync(true); return; }
 if(yt()){ if(!ytReady) return; if(S.ytPlaying) ytp.pauseVideo(); else { ytHide(false); ytp.playVideo(); } return; }
 if(S.pb?.restored){ spResume(); return; }
 if(S.player && S.deviceId === S.sdkDevice){ spHold(!S.pb?.is_playing); S.player.togglePlay(); setTimeout(poll, 600); return; }
@@ -5012,11 +5143,13 @@ $('next').addEventListener('click', () => jamOn() ? jamSkip(1) : yt() ? ytNext(f
 $('prev').addEventListener('click', () => jamOn() ? jamSkip(-1) : yt() ? ytPrev() : ctl('previous'));
 $('shuf').addEventListener('click', () => {
 if(jamOn()) return toast('Na jam a fila é a mesma para todos');
+if(rdOn()) return rdLive();
 if(yt()){ S.ytShuffle = !S.ytShuffle; toast(S.ytShuffle ? 'Aleatório ligado' : 'Aleatório desligado'); renderBar(); return; }
 const ns = !S.pb?.shuffle_state; if(S.pb) S.pb.shuffle_state = ns; renderBar(); toast(ns ? 'Aleatório ligado' : 'Aleatório desligado'); ctl('shuffle?state=' + ns, 'PUT');
 });
 $('rep').addEventListener('click', () => {
 if(jamOn()) return toast('Na jam a fila é a mesma para todos');
+if(rdOn()) return rdLive();
 if(yt()){ S.ytRepeat = { off:'all', all:'one', one:'off' }[S.ytRepeat]; toast({ off:'Repetir desligado', all:'Repetindo a fila', one:'Repetindo esta música' }[S.ytRepeat]); renderBar(); return; }
 const nx = { off:'context', context:'track', track:'off' }[S.pb?.repeat_state || 'off']; if(S.pb) S.pb.repeat_state = nx; renderBar(); toast({ off:'Repetir desligado', context:'Repetindo a playlist', track:'Repetindo esta música' }[nx]); ctl('repeat?state=' + nx, 'PUT');
 });
@@ -5025,6 +5158,7 @@ $('seek').addEventListener('pointerup', () => { S.seeking = false; });
 $('seek').addEventListener('change', e => {
 S.seeking = false; e.target.blur();
 if(jamOn()){ if(ytReady) jamSeek(e.target.value / 1000 * ytp.getDuration()); return; }
+if(rdOn()) return rdLive();
 if(yt()){ if(ytReady) ytp.seekTo(e.target.value / 1000 * ytp.getDuration(), true); return; }
 const dur = S.pb?.item?.duration_ms || 0; ctl('seek?position_ms=' + Math.round(e.target.value / 1000 * dur), 'PUT');
 });
@@ -5098,7 +5232,7 @@ initYT();
 setBelow(); addEventListener('resize', setBelow);
 if(!ytOnly) initSDK();
 go('home');
-if(S.openUser) openUser(S.openUser); else if(J.join) go('jam');
+if(S.openUser) openUser(S.openUser); else if(J.join) go('jam'); else if(RD.open){ RD.open = false; go('radio'); }
 if(!J.join && store.get('jam')) jamJoin(store.get('jam'), true);
 fbInit().then(() => paintFriends(true)).catch(()=>{});
 if(!ytOnly){ poll(); setInterval(() => { if(!document.hidden || Date.now() - (S.pbAt || 0) > 30000) poll(); }, 5000); document.addEventListener('visibilitychange', () => { if(!document.hidden) poll(); }); }
@@ -5123,6 +5257,7 @@ const uq = (qs.get('u') || '').replace(/[^A-Za-z0-9_.@-]/g, '').slice(0, 40);
 if(uq){ history.replaceState(null, '', REDIRECT); S.openUser = uq; if(!store.get('refresh') && !store.get('access')) store.set('ytonly', '1'); }
 const jc = (qs.get('jam') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 if(jc){ history.replaceState(null, '', REDIRECT); if(store.get('jam') !== jc) J.join = jc; if(!store.get('refresh') && !store.get('access')){ store.set('ytonly', '1'); } }
+const rq = qs.get('radio'); if(rq && rdSt(rq)){ history.replaceState(null, '', REDIRECT); RD.v = rq; RD.open = true; if(!store.get('refresh') && !store.get('access')) store.set('ytonly', '1'); }
 if(qs.get('error')){ history.replaceState(null,'',REDIRECT); return showGate('Login cancelado: ' + qs.get('error')); }
 if(qs.get('code')){
 try{
