@@ -600,7 +600,36 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.jampill.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:.95}
 #optBtn.jamoff{opacity:.35;cursor:not-allowed}
-.scf{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}.yt.scm .scf{display:block}.yt.scm #ytp{visibility:hidden}.badge.bsc{background:#ff5500}.lytry{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:12px;background:var(--panel);color:var(--mute);font-size:14px;text-align:left}.lytry:hover{background:var(--panel2)}.lytry b{color:var(--ink)}.lytry svg{width:18px;height:18px;flex:none}.lynote{color:var(--mute);font-size:14px;margin:0 0 10px}.lyqo{margin-top:18px}.row .t .lyhit{color:var(--ink);opacity:.85;font-style:italic;font-size:13px}.badge{color:#fff!important}.sch{margin:0 0 10px;font-size:15px}.spcov{display:none}.yt.sp .ytv>:not(.spcov){display:none!important}.yt.sp .ytpane .row{grid-template-columns:44px minmax(0,1fr) auto}.yt.sp .ytpane .row .n,.yt.sp .ytpane .row .d{display:none}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.scf{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}.yt.scm .scf{display:block}.yt.scm #ytp{visibility:hidden}.badge.bsc{background:#ff5500}.jmh,.jmc,.jmtap,.jmre{display:none}
+/* ===== jam no celular: vídeo fixo em cima, conversa no resto da tela ===== */
+@media(max-width:760px){
+html.jmon .bar,html.jmon .tabs,html.jmon .jampill,html.jmon .yt.big>.yth,html.jmon .yt.big>.ytbar{display:none!important}
+html.jmon .yt.big{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh);display:flex;flex-direction:column;background:var(--bg);z-index:30}
+.jmon .jmh{display:flex;align-items:center;gap:4px;flex:none;padding:calc(6px + env(safe-area-inset-top)) 6px 6px}
+.jmon .jmh>button{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink)}.jmon .jmh>button:active{background:var(--panel2)}.jmh svg{width:22px;height:22px}
+.jmon .jmh .jmw{flex:1;width:auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:10px;border-radius:12px;text-align:left}
+.jmw .ytjm{margin-left:8px;flex:none}.jmw .ytjm span{width:28px;height:28px}.jmw .jmn{min-width:0}.jmw .jmn b,.jmw .jmn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jmw .jmn b{font-size:15px;line-height:1.25}.jmw .jmn small{font-size:12px;color:var(--mute)}
+.jmon .jmh .jmi{background:var(--acc);color:var(--base,#111);width:38px;height:38px;margin:0 2px}
+html.jmon .yt.big .ytv{flex:none;padding:0;position:relative;width:100%;aspect-ratio:16/9;max-height:38vh;background:#000 center/contain no-repeat}
+html.jmon .yt.big .ytv iframe{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0}html.jmsp .yt.big .ytv iframe{visibility:hidden}
+html.jmkb .yt.big .ytv{aspect-ratio:auto;height:24vh}html.jmkb .jmc .jmseek{display:none}
+.jmon .jmtap.on{display:block;position:absolute;inset:0;margin:auto;width:max-content;height:48px;padding:0 22px;border-radius:999px;background:var(--acc);color:var(--base,#111);font-weight:700;font-size:15px;z-index:3}
+.jmon .jmc{display:block;flex:none;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.jmseek{display:block;width:100%;height:18px;margin:-9px 0 -3px;position:relative;z-index:2;background:none;-webkit-appearance:none;appearance:none}
+.jmseek::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--acc) var(--p,0%),#ffffff33 var(--p,0%))}.jmseek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;background:var(--acc)}
+.jmseek::-moz-range-track{height:3px;background:#ffffff33}.jmseek::-moz-range-progress{height:3px;background:var(--acc)}.jmseek::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--acc)}
+.jmr{display:flex;align-items:center;padding:0 4px 0 14px}.jmr .jmt{flex:1;min-width:0}.jmr .jmt b,.jmr .jmt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jmr .jmt b{font-size:14.5px;line-height:1.3}.jmr .jmt small{font-size:12px;color:var(--mute)}
+.jmr button{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--ink)}.jmr button svg{width:22px;height:22px}.jmr .jmp svg{width:28px;height:28px}.jmr .heart.on{color:var(--acc)}.jmr button:disabled{opacity:.3}
+html.jmon .yt.big>.ytq{flex:1;min-height:0;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:8px 12px 0}
+html.jmon .ytq .yttabs{order:-1;align-self:stretch;margin:0 0 6px}html.jmon .ytq .yttabs button{flex:1;min-height:38px}
+html.jmon .ytq:not(:has([data-ytp=q].on))>:is(.ytss,.ytqr){display:none}html.jmon .ytq>.ytqr{overflow-y:auto;max-height:60%;flex:none}
+html.jmon .ytq .ytpane.on{flex:1;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+html.jmon .ytq .ytpane.ytcp.on{padding-bottom:calc(6px + env(safe-area-inset-bottom))}html.jmkb .ytq .ytpane.ytcp.on{padding-bottom:4px}
+html.jmon .ytcf{padding:4px 0}html.jmon .ytcf input,html.jmon .ytss input{font-size:16px}html.jmon .ytcf input{padding:11px 16px}
+.jmon .jmre{display:flex;justify-content:space-between;gap:4px;flex:none;padding:4px 0 0}.jmre button{flex:1;height:38px;font-size:21px;line-height:1;border-radius:999px;background:var(--panel)}.jmre button:active{background:var(--panel2);transform:scale(.94)}html.jmkb .jmre{display:none}
+html.jmon .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top));z-index:62}
+}
+.lytry{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:12px;background:var(--panel);color:var(--mute);font-size:14px;text-align:left}.lytry:hover{background:var(--panel2)}.lytry b{color:var(--ink)}.lytry svg{width:18px;height:18px;flex:none}.lynote{color:var(--mute);font-size:14px;margin:0 0 10px}.lyqo{margin-top:18px}.row .t .lyhit{color:var(--ink);opacity:.85;font-style:italic;font-size:13px}.badge{color:#fff!important}.sch{margin:0 0 10px;font-size:15px}.spcov{display:none}.yt.sp .ytv>:not(.spcov){display:none!important}.yt.sp .ytpane .row{grid-template-columns:44px minmax(0,1fr) auto}.yt.sp .ytpane .row .n,.yt.sp .ytpane .row .d{display:none}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .menu.jgm{position:fixed;right:auto;bottom:auto;min-width:200px;z-index:61}.jgm button{display:flex;align-items:center;gap:10px}.jgm svg{width:18px;height:18px;flex:none}.jgm .jgout{color:#ff5a5f}.jgm .jgout:hover{background:rgba(255,90,95,.12)}
 .jpset{display:grid;place-items:center;width:26px;height:26px;margin:-4px -10px -4px 2px;border-radius:50%;border-left:1px solid var(--line);color:inherit;opacity:.8;cursor:pointer}.jpset:hover{opacity:1;background:rgba(255,255,255,.1)}.jpset svg{width:16px;height:16px}
 .jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -900,12 +929,14 @@ html.noanim *,html.noanim *::before,html.noanim *::after{transition:none!importa
 <div class="rprog"><i id="rbar"></i></div>
 </div>
 <div class="yt off" id="yt">
+<div class="jmh" id="jmH"></div>
 <div class="yth"><span id="ytt" role="button" tabindex="0" title="Abrir o clipe">YouTube</span>
 <button class="ic" id="ytBig" aria-label="Expandir clipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
 <button class="ic" id="ytClose" aria-label="Fechar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="ytmb" id="ytMb"><span class="ytgrip" id="ytGrip" aria-label="Arrastar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><small id="ytMbT">Arraste para mover</small></span><button class="ic" id="ytPin" aria-label="Fixar posição"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v6"/></svg></button><button class="ic" id="ytX" aria-label="Fechar e pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="ytv"><div id="ytp"></div><img class="spcov" id="spCov" alt=""><div class="ytshield" id="ytShield" title="Clique: tocar ou pausar · botão direito: tela grande"></div></div>
+<div class="ytv"><div id="ytp"></div><img class="spcov" id="spCov" alt=""><div class="ytshield" id="ytShield" title="Clique: tocar ou pausar · botão direito: tela grande"></div><button class="jmtap" id="jmTap">Toque para ouvir a jam</button></div>
+<div class="jmc" id="jmC"></div>
 <div class="ytbar" id="ytBar"></div>
 <div class="ytq" id="ytq"></div>
 </div>
@@ -1162,7 +1193,7 @@ function setHTML(el, h){ if(el && el._h !== h){ el._h = h; el.innerHTML = h; } }
 function repIcon(one){ const b = $('rep'); if(!b || b.dataset.one === String(one)) return; b.dataset.one = String(one);
 b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4"/>${one ? '<text x="12" y="15.6" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">1</text>' : ''}</svg>`; }
 function renderBar(){
-fsBtnPaint(); spBigPaint();
+fsBtnPaint(); spBigPaint(); jmSync();
 try{ nowJamPaint(); }catch{}
 if(S.src === 'youtube'){
 const v = S.ytQueue[S.ytI]; if(!v) return;
@@ -1747,17 +1778,20 @@ const q = $('ytq'); const b = S.ytI + 1; const nxt = S.ytQueue.slice(b, b + 60),
 if(!$('yt').classList.contains('big')){ q.innerHTML = '<div id="qRate"></div>' + (nxt.length ? '<h3>A seguir</h3>' + ytRows(nxt) : ''); rateBox($('qRate')); bindYtRows(q, nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); return; }
 if($('yt').classList.contains('sp')) return spBigQueue();
 const keepQ = $('ytQ')?.value || '', keepC = $('ytCi')?.value || '', jc = jamOn(); if(!jc && S.ytTab === 'c') S.ytTab = 'q';
+const bindQH = () => { bindYtRows(q.querySelector('[data-ytp="q"]'), nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); }); bindYtRows(q.querySelector('[data-ytp="h"]'), hist.map(x => x.v), i => { const k = hist[i].k; if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[S.ytI]); }); };
+const htQ = () => nxt.length ? ytRows(nxt) : '<div class="empty">A fila acabou. Busque algo acima para tocar em seguida.</div>', htH = () => hist.length ? ytRows(hist.map(x => x.v)) : '<div class="empty">Nada tocou antes nesta fila.</div>';
+/* a pessoa está digitando: troca só as listas, senão o teclado do celular fecharia no meio da mensagem */
+if(jc && $('ytCm') && ['ytCi', 'ytQ'].includes(document.activeElement?.id)){ q.querySelector('[data-ytp="q"]').innerHTML = htQ(); q.querySelector('[data-ytp="h"]').innerHTML = htH(); bindQH(); bigBar(); bigChatPaint(); if(tab === 'ly') bigLyLoad(); return; }
 q.innerHTML = `<div class="ytss">${SRCH}<input id="ytQ" type="search" placeholder="Pesquisar ou colar link do YouTube ou SoundCloud" autocomplete="off" enterkeyhint="search"></div><div class="ytqr" id="ytQR"></div>
 <div class="seg yttabs">${[...(jc ? [['c', 'Chat']] : []), ['q', 'A seguir'], ['ly', 'Letra'], ['h', 'Histórico']].map(([k, l]) => `<button data-ytt="${k}" class="${(S.ytTab || 'q') === k ? 'on' : ''}">${l}${k === 'c' ? '<i class="ytcdot" id="ytCdot"></i>' : ''}</button>`).join('')}</div>
-${jc ? `<div class="ytpane ytcp${S.ytTab === 'c' ? ' on' : ''}" data-ytp="c"><div class="ytcm" id="ytCm"></div><form class="ytcf" id="ytCf"><input id="ytCi" maxlength="300" placeholder="Mensagem para a jam" autocomplete="off"><button class="btn">Enviar</button></form></div>` : ''}
-<div class="ytpane${tab === 'q' ? ' on' : ''}" data-ytp="q">${nxt.length ? ytRows(nxt) : '<div class="empty">A fila acabou. Busque algo acima para tocar em seguida.</div>'}</div>
+${jc ? `<div class="ytpane ytcp${S.ytTab === 'c' ? ' on' : ''}" data-ytp="c"><div class="ytcm" id="ytCm"></div><div class="jmre" id="jmRe">${JM_RE.map(e => `<button type="button" aria-label="Reagir com ${e}">${e}</button>`).join('')}</div><form class="ytcf" id="ytCf"><input id="ytCi" maxlength="300" placeholder="Mensagem para a jam" autocomplete="off"><button class="btn">Enviar</button></form></div>` : ''}
+<div class="ytpane${tab === 'q' ? ' on' : ''}" data-ytp="q">${htQ()}</div>
 <div class="ytpane${tab === 'ly' ? ' on' : ''}" data-ytp="ly"><div class="ytly" id="ytLy"><div class="empty">Carregando a letra…</div></div></div>
-<div class="ytpane${tab === 'h' ? ' on' : ''}" data-ytp="h">${hist.length ? ytRows(hist.map(x => x.v)) : '<div class="empty">Nada tocou antes nesta fila.</div>'}</div>`;
-bindYtRows(q.querySelector('[data-ytp="q"]'), nxt, i => { if(jamOn()) return jamPlayAt(b + i); S.ytI = b + i; ytLoad(S.ytQueue[S.ytI]); });
-bindYtRows(q.querySelector('[data-ytp="h"]'), hist.map(x => x.v), i => { const k = hist[i].k; if(jamOn()) return jamPlayAt(k); S.ytI = k; ytLoad(S.ytQueue[S.ytI]); });
+<div class="ytpane${tab === 'h' ? ' on' : ''}" data-ytp="h">${htH()}</div>`;
+bindQH();
 q.querySelectorAll('[data-ytt]').forEach(t => t.onclick = () => { S.ytTab = t.dataset.ytt; q.querySelectorAll('[data-ytt]').forEach(x => x.classList.toggle('on', x === t)); q.querySelectorAll('[data-ytp]').forEach(p => p.classList.toggle('on', p.dataset.ytp === S.ytTab)); if(S.ytTab === 'ly') bigLyLoad(); if(S.ytTab === 'c') bigChatPaint(true); });
 const inp = $('ytQ'); inp.value = keepQ; bigSearchBind(inp, $('ytQR'));
-if(jc){ $('ytCi').value = keepC; $('ytCf').onsubmit = e => { e.preventDefault(); const i = $('ytCi'), x = i.value; i.value = ''; jamChatSend(x); }; bigChatPaint(true); }
+if(jc){ $('ytCi').value = keepC; $('ytCf').onsubmit = e => { e.preventDefault(); const i = $('ytCi'), x = i.value; i.value = ''; jamChatSend(x); }; $('jmRe').querySelectorAll('button').forEach(x => x.onclick = () => jamReact(x.textContent)); bigChatPaint(true); }
 bigBar(); if(tab === 'ly') bigLyLoad();
 }
 /* barra embaixo do vídeo grande: avaliação, curtir, adicionar e quem está na jam */
@@ -1790,6 +1824,42 @@ const uid = FB.user?.uid; if(!uid) return;
 J.myC = [...(J.myC || J.d?.members?.[uid]?.c || []), { x, at:Date.now() }].slice(-15);
 try{ await F.updateDoc(jRef(), { ['members.' + uid]:{ ...jamMe(), t:F.serverTimestamp() } }); }
 catch(e){ console.warn('chat', e); toast(/permission/i.test(e.code || '') ? 'O chat da jam ainda não tem permissão no Firebase' : 'Não deu pra enviar a mensagem'); } }
+/* reação de um toque: vira mensagem; toques seguidos juntam na mesma (cada pessoa só guarda 15 mensagens) */
+const JM_RE = ['❤️', '😂', '🔥', '👏', '😭', '🎶'];
+let jmReT = 0;
+function jamReact(e){ const uid = FB.user?.uid; if(!uid || !jamOn()) return; const l = [...(J.myC || J.d?.members?.[uid]?.c || [])], z = l[l.length - 1];
+const only = z && Date.now() - z.at < 20000 && JM_RE.some(k => z.x.startsWith(k)) && !/[\p{L}\p{N}]/u.test(z.x) && z.x.length < 24;
+J.myC = only ? [...l.slice(0, -1), { x:z.x + e, at:Date.now() }] : [...l, { x:e, at:Date.now() }].slice(-15);
+if(J.d?.members?.[uid]) J.d.members[uid].c = J.myC; bigChatPaint(true);
+clearTimeout(jmReT); jmReT = setTimeout(() => { if(jamOn()) J.FS.updateDoc(jRef(), { ['members.' + uid]:{ ...jamMe(), t:J.FS.serverTimestamp() } }).catch(er => { console.warn('chat', er); toast('Não deu pra enviar a reação'); }); }, 500); }
+/* ===== tela da jam no celular ===== */
+const JMI = { down:'<path d="M6 9l6 6 6-6"/>', inv:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>' };
+const jmIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${JMI[k]}</svg>`;
+const jmMq = matchMedia('(max-width:760px)');
+const jmOn = () => jamOn() && jmMq.matches && $('yt').classList.contains('big') && !$('yt').classList.contains('sp');
+let jmTk = 0;
+function jmSync(){
+const on = jmOn(), H = document.documentElement; if(H.classList.contains('jmon') !== on){ H.classList.toggle('jmon', on); clearInterval(jmTk); if(on){ jmTk = setInterval(jmTime, 500); jmVv(); } else { H.classList.remove('jmkb', 'jmsp'); $('yt').querySelector('.ytv').style.backgroundImage = ''; } setTimeout(setBelow, 0); }
+if(!on) return;
+const mem = jMembers(J.d), host = J.d.members?.[J.d.host]?.n || '', v = S.ytQueue[S.ytI], ended = !J.d.queue?.[J.d.i], can = jamCan(), sp = String(J.loaded || '').startsWith('sp:');
+setHTML($('jmH'), `<button data-jmb="down" aria-label="Minimizar a jam">${jmIc('down')}</button><button class="jmw" data-jmb="who" aria-label="Quem está na jam"><span class="ytjm">${mem.slice(0, 3).map(([, m]) => `<span>${m.p ? `<img src="${esc(m.p)}" alt="" referrerpolicy="no-referrer">` : esc((m.n || '?').charAt(0))}</span>`).join('')}</span><span class="jmn"><b>${esc(host ? 'Jam de ' + host : 'Jam')}</b><small>${pl(mem.length, 'pessoa', 'pessoas')} · ${esc(J.code)}</small></span></button><button class="jmi" data-jmb="inv" aria-label="Convidar para a jam">${jmIc('inv')}</button><button data-jmb="gear" data-jset="1" aria-label="Opções da jam">${jmIc('gear')}</button>`);
+if(!$('jmC').firstChild) $('jmC').innerHTML = '<input class="jmseek" id="jmSk" type="range" min="0" max="1000" value="0" aria-label="Posição da música"><div class="jmr" id="jmR"></div>';
+const lk = v && isYtSaved(v.id);
+setHTML($('jmR'), (v && !ended ? `<div class="jmt"><b>${esc(v.title)}</b><small>${esc(v.channel || '')}</small></div><button class="heart ${lk ? 'on' : ''}" data-ytsave="${esc(v.id)}" aria-label="Curtir">${heart(lk)}</button>` : '<div class="jmt"><b>Nada tocando</b><small>Toque em “A seguir” para escolher uma música</small></div>') + `<button class="jmp" data-jmb="pp" aria-label="Tocar ou pausar"${can ? '' : ' disabled'}>${J.d.playing && !ended ? PAUSEI : PLAYI}</button><button data-jmb="next" aria-label="Próxima"${can ? '' : ' disabled'}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM17 5h2.5v14H17z"/></svg></button>`);
+$('jmSk').disabled = !can || ended; $('jmTap').classList.toggle('on', !!J.blocked);
+document.documentElement.classList.toggle('jmsp', sp || ended); const bg = (sp || ended) && v?.thumb ? `url("${String(v.thumb).replace(/["\\\n]/g, '')}")` : ''; const bx = $('yt').querySelector('.ytv'); if(bx.style.backgroundImage !== bg) bx.style.backgroundImage = bg;
+jmTime();
+}
+function jmTime(){ const k = $('jmSk'); if(!k || k._drag || !jamOn()) return; const d = curTrack()?.ms || 0, x = d ? Math.min(1000, curPos() / d * 1000) : 0; k.value = x; k.style.setProperty('--p', x / 10 + '%'); }
+/* o teclado do celular cobre a página: a tela da jam passa a ocupar só a parte visível */
+function jmVv(){ const w = window.visualViewport, H = document.documentElement; if(!w || !H.classList.contains('jmon')) return; const kb = innerHeight - w.height > 140 || (jmVv.h && jmVv.h - w.height > 140); if(!kb) jmVv.h = w.height; H.style.setProperty('--vvh', w.height + 'px'); H.style.setProperty('--vvt', w.offsetTop + 'px'); const was = H.classList.contains('jmkb'); H.classList.toggle('jmkb', !!kb && ['ytCi', 'ytQ'].includes(document.activeElement?.id)); if(was !== H.classList.contains('jmkb')){ const c = $('ytCm'); if(c) c.scrollTop = c.scrollHeight; } }
+function jmInit(){
+window.visualViewport?.addEventListener('resize', jmVv); window.visualViewport?.addEventListener('scroll', jmVv); jmMq.addEventListener?.('change', jmSync); addEventListener('orientationchange', () => { jmVv.h = 0; setTimeout(jmVv, 300); });
+$('yt').addEventListener('click', e => { const b = e.target.closest('[data-jmb]'); if(!b) return; const k = b.dataset.jmb; if(k === 'down') ytView(false); else if(k === 'who') jamSettings(); else if(k === 'inv') jamInvite(); else if(k === 'gear') jamGear(b); else if(k === 'pp') $('pp').click(); else if(k === 'next') $('next').click(); });
+$('jmTap').onclick = () => { J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); jmSync(); };
+$('yt').addEventListener('input', e => { if(e.target.id !== 'jmSk') return; e.target._drag = true; e.target.style.setProperty('--p', e.target.value / 10 + '%'); });
+$('yt').addEventListener('change', e => { if(e.target.id !== 'jmSk') return; e.target._drag = false; const d = curTrack()?.ms || 0; if(d) jamSeek(e.target.value / 1000 * d / 1000); });
+}
 function jamChatList(){ const out = [...(J.d?.chat || [])]; for(const [u, m] of Object.entries(J.d?.members || {})) for(const c of (m?.c || [])) out.push({ u, n:m.n, p:m.p, x:c.x, at:c.at }); return out.sort((a, b) => a.at - b.at).slice(-60); }
 function bigChatPaint(force){ const box = $('ytCm'); if(!box) return; const c = jamChatList(), me = FB.user?.uid || '';
 const n = c.length, last = c[n - 1]?.at || 0, open = S.ytTab === 'c';
@@ -1854,7 +1924,7 @@ if(!tr.length){ b2.innerHTML = '<div class="empty">Nada tocou ainda.</div>'; ret
 b2.innerHTML = trackRows(tr); bindRows(b2, tr); checkLiked(tr.map(t => t.id)); }
 function fsBtnPaint(){ const b = $('fsBtn'); if(!b) return; const big = fsBigNext(), k = big ? 'big' + S.src : 'full'; if(b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = big ? FSI_BIG : FSI_FULL; b.title = big ? (S.src === 'youtube' ? 'Clipe em tela grande' : 'Tela grande') : 'Tela cheia (F)'; b.setAttribute('aria-label', big ? 'Clipe em tela grande' : 'Tela cheia'); }
 function ytView(big){ if(!big && $('yt').classList.contains('sp')){ $('yt').classList.remove('sp'); if(S.src !== 'youtube') $('yt').classList.add('off'); }
-$('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); fsBtnPaint(); }
+$('yt').classList.toggle('big', big); $('app').classList.toggle('ytbig', big); $('ytBig').setAttribute('aria-label', big ? 'Minimizar clipe' : 'Expandir clipe'); renderQueue(); if(!big) clearInterval(BLY.t); setBelow(); fsBtnPaint(); jmSync(); }
 function setBelow(){ document.documentElement.style.setProperty('--below', ($('bar').offsetHeight + ($('tabs').offsetHeight || 0)) + 'px'); }
 /* ========== 13. Painel "Tocando agora" (direita) ========== */
 function renderNow(){
@@ -4554,7 +4624,7 @@ J.unsub = J.FS.onSnapshot(jRef(code), s => {
 if(!s.exists()) return jamEnded('A jam terminou');
 J.d = s.data();
 if(J.d.kicked?.[FB.user?.uid]) return jamEnded('Você foi removido da jam');
-jamApply(); jamPaint(); try{ if($('yt').classList.contains('big')){ if(!$('ytCm')) renderQueue(); else bigChatPaint(); } }catch{}
+jamApply(); jamPaint(); try{ if($('yt').classList.contains('big')){ const k = J.d.i + '|' + J.d.queue.map(x => x.id).join(); if(!$('ytCm') || J.qk !== k){ J.qk = k; renderQueue(); } else bigChatPaint(); } }catch{}
 }, e => jamEnded(/permission/i.test(e.code || '') ? 'Você foi removido da jam' : 'Você saiu da jam (conexão perdida)'));
 J.hb = setInterval(() => { if(jamOn()) J.FS.updateDoc(jRef(), { ['members.' + FB.user.uid]: { ...jamMe(), t:J.FS.serverTimestamp() } }).catch(()=>{}); }, 30000);
 J.dt = setInterval(() => jamApply(true), 4000);
@@ -4773,7 +4843,7 @@ m.onclick = e => { const b = e.target.closest('[data-jg]'); if(!b) return; close
 function jamSettings(){ if($('app').classList.contains('ytbig')) ytView(false); go('jam'); }
 function jamPill(){
 let p = $('jamPill');
-optJam();
+optJam(); jmSync();
 if(!jamOn()){ $('jamMenu')?.remove(); if(p) p.remove(); $('jamBtn')?.classList.remove('on'); $('jamTop')?.classList.remove('on'); if(S.view === 'friends') frJamCard(); return; }
 if(!p){ p = document.createElement('button'); p.id = 'jamPill'; p.className = 'jampill'; document.body.appendChild(p); pillDrag(p); p.onclick = e => { if(p._moved){ p._moved = false; return; } if(p._set || e.target.closest('[data-jset]')){ p._set = false; return jamGear(p); } if(J.blocked){ J.blocked = false; try{ ytHide(false); ytp.playVideo(); }catch{} jamApply(); } else jamMain(); }; }
 const n = Object.values(J.d.members || {}).filter(jOnline).length;
@@ -4971,12 +5041,13 @@ const big = $('app').classList.contains('ytbig');
 if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? $('next') : $('prev')).click();
 else if(!big && dy < -40 && Math.abs(dy) > Math.abs(dx) && S.src === 'youtube') ytView(true);
 });
+sw($('jmH'), (dx, dy) => { if(dy > 60 && Math.abs(dy) > Math.abs(dx)) ytView(false); });
 sw(document.querySelector('#yt .yth'), (dx, dy) => { if(dy > 70 && Math.abs(dy) > Math.abs(dx)) ytView(false); });
 })();
 $('optBtn').addEventListener('click', () => jamOn() ? toast('Timer e velocidade ficam desligados durante a jam') : playerOpts());
 /* botão de expandir: 1º clique abre o clipe em tela grande; no clipe em tela grande, vira o botão de tela cheia */
 $('fsBtn').addEventListener('click', () => { if(!fsBigNext()) return fsOpen(); if(S.src === 'youtube') ytView(true); else spBigOpen(); });
-setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); frPaintLive(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
+jmInit(); setInterval(hTick, 5000); setInterval(() => { pushNow(); paintFriends(); frPaintLive(); ntCheck(); }, 60000); setTimeout(ntCheck, 8000); setInterval(() => { if(!document.hidden || window.Notification?.permission === 'granted') inboxPull(); }, 20000); document.addEventListener('visibilitychange', () => { if(!document.hidden) inboxPull(); }); addEventListener('pagehide', () => { hSave(true); hPush(); }); document.addEventListener('visibilitychange', () => { if(document.hidden){ hSave(true); hPush(); } });
 if(ytOnly) $('devBtn').classList.add('hide');
 paintVol();
 $('devBtn').addEventListener('click', () => yt() || S.ytOnly ? toast('Vídeos do YouTube tocam neste aparelho') : showDevices());
