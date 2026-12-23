@@ -600,7 +600,7 @@ textarea.field{width:100%;margin-top:14px;resize:vertical;min-height:110px;font:
 .jrl{display:flex;flex-direction:column}.jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px;border-radius:8px}.jr:hover{background:var(--panel)}.jr img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}.jr .t{display:flex;flex-direction:column;min-width:0}.jr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jaddb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;font-weight:700}.jaddb:hover{background:var(--panel2)}.jaddb svg{width:24px;height:24px}
 .jampill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--below,90px) + 64px);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.jampill.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:.95}
 #optBtn.jamoff{opacity:.35;cursor:not-allowed}
-.scf{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}.yt.scm .scf{display:block}.yt.scm #ytp{visibility:hidden}.badge.bsc{background:#ff5500}.badge{color:#fff!important}.sch{margin:0 0 10px;font-size:15px}.spcov{display:none}.yt.sp .ytv>:not(.spcov){display:none!important}.yt.sp .ytpane .row{grid-template-columns:44px minmax(0,1fr) auto}.yt.sp .ytpane .row .n,.yt.sp .ytpane .row .d{display:none}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.scf{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}.yt.scm .scf{display:block}.yt.scm #ytp{visibility:hidden}.badge.bsc{background:#ff5500}.lytry{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:12px;background:var(--panel);color:var(--mute);font-size:14px;text-align:left}.lytry:hover{background:var(--panel2)}.lytry b{color:var(--ink)}.lytry svg{width:18px;height:18px;flex:none}.lynote{color:var(--mute);font-size:14px;margin:0 0 10px}.lyqo{margin-top:18px}.row .t .lyhit{color:var(--ink);opacity:.85;font-style:italic;font-size:13px}.badge{color:#fff!important}.sch{margin:0 0 10px;font-size:15px}.spcov{display:none}.yt.sp .ytv>:not(.spcov){display:none!important}.yt.sp .ytpane .row{grid-template-columns:44px minmax(0,1fr) auto}.yt.sp .ytpane .row .n,.yt.sp .ytpane .row .d{display:none}.yt.sp .ytv{display:flex;align-items:center;justify-content:center;container-type:size}.yt.sp .spcov{display:block;width:min(92cqw,92cqh);height:min(92cqw,92cqh);object-fit:cover;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .menu.jgm{position:fixed;right:auto;bottom:auto;min-width:200px;z-index:61}.jgm button{display:flex;align-items:center;gap:10px}.jgm svg{width:18px;height:18px;flex:none}.jgm .jgout{color:#ff5a5f}.jgm .jgout:hover{background:rgba(255,90,95,.12)}
 .jpset{display:grid;place-items:center;width:26px;height:26px;margin:-4px -10px -4px 2px;border-radius:50%;border-left:1px solid var(--line);color:inherit;opacity:.8;cursor:pointer}.jpset:hover{opacity:1;background:rgba(255,255,255,.1)}.jpset svg{width:16px;height:16px}
 .jampill i{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 0 4px rgba(29,185,84,.2)}.jampill.tap{background:var(--acc);color:#1a0d08}.jampill.tap i{background:#1a0d08;box-shadow:none}
@@ -1547,7 +1547,7 @@ let ytY = null, ytReady = false, ytPending = null;
 "ytp" é uma fachada: quando a faixa atual é do SoundCloud, play/pausa/posição/volume vão para o widget; senão, para o YouTube */
 const SCX = { on:false, w:null, pos:0, dur:0, it:null, loading:null, vol:null };
 const ytp = {
-playVideo(){ if(SCX.on){ SCX.play = true; return SCX.w?.play(); } return ytY?.playVideo(); },
+playVideo(){ if(SCX.on){ SCX.play = true; return SCX.w?.play(); } const it = S.src === 'youtube' ? S.ytQueue[S.ytI] : null; if(it?.sp && !it.id) return ytLoad(it); /* ainda sem vídeo: procura de novo em vez de tocar a anterior */ return ytY?.playVideo(); },
 pauseVideo(){ if(SCX.on){ SCX.play = false; return SCX.w?.pause(); } return ytY?.pauseVideo(); },
 stopVideo(){ if(SCX.on){ SCX.play = false; SCX.w?.pause(); SCX.w?.seekTo(0); return; } return ytY?.stopVideo(); },
 seekTo(sec, a){ if(SCX.on){ SCX.pos = sec * 1000; if(!S.ytPlaying) SCX.seek = sec * 1000; return SCX.w?.seekTo(Math.max(0, sec * 1000)); } return ytY?.seekTo(sec, a); },
@@ -1695,7 +1695,8 @@ function ytLoad(it){
 if(!it) return; scFix(it);
 /* reinicia o player do YouTube a cada N músicas (evita ele ficar travando depois de muito tempo) */
 if(it.id && !it.sc && ytReady && !jamOn() && UI.refresh() && ++S.ytLoads % UI.refresh() === 0){ ytPending = it; buildPlayer(ytCtrl, null); $('ytt').textContent = it.title; renderBar(); return; }
-if(it.sp && !it.id){ $('ytt').textContent = it.title; $('seek').value = 0; $('mbar').style.width = '0%'; renderBar(); resolveSp(it).then(() => { if(S.ytQueue[S.ytI] === it) ytLoad(it); }).catch(e => { const hard = e.message !== 'nada'; toast(hard ? e.message : 'Não achei “' + it.title + '” no YouTube, pulando…'); if(!hard) setTimeout(() => { if(S.ytQueue[S.ytI] === it) ytNext(false); }, 800); }); return; }
+/* a música nova ainda vai ser procurada: para a anterior já, senão ela segue tocando com o nome da nova na tela */
+if(it.sp && !it.id){ ytPending = null; try{ ytp.pauseVideo(); }catch{} $('ytt').textContent = it.title; $('seek').value = 0; $('mbar').style.width = '0%'; renderBar(); resolveSp(it).then(() => { if(S.ytQueue[S.ytI] === it) ytLoad(it); }).catch(e => { const hard = e.message !== 'nada'; toast(hard ? e.message : 'Não achei “' + it.title + '” no YouTube, pulando…'); if(!hard) setTimeout(() => { if(S.ytQueue[S.ytI] === it) ytNext(false); }, 800); }); return; }
 ytHide(false);
 if(R.open) renderReel();
 statPlay(it);
@@ -1710,6 +1711,24 @@ if(R.open && !R.vert && R.chorus && !R.cho.has(it.id)) chorusOf(it).then(sec => 
 try{ ytp.setVolume(Number($('vol').value)); }catch{}
 renderBar();
 }
+/* confere se o vídeo que o player tem é mesmo o que a tela mostra; se não for (duas conferências seguidas), carrega o certo. No máximo 2 tentativas por música, para nunca ficar em laço */
+const YCK = { bad:'', n:0, id:'', tries:0 };
+function ytCheck(){
+if(!ytReady || !ytY) return;
+let st = -1, real = ''; try{ st = ytY.getPlayerState(); real = ytY.getVideoData?.()?.video_id || ''; }catch{ return; }
+/* a vez é do Spotify ou do SoundCloud: o vídeo não pode seguir tocando por baixo */
+if(S.src !== 'youtube' || SCX.on){ if(st === 1) try{ ytY.pauseVideo(); }catch{} YCK.bad = ''; return; }
+if(jamOn() && (String(J.loaded || '').startsWith('sp:') || !J.d.queue[J.d.i] || Date.now() - (J.lt || 0) < 4000)) return;
+const it = S.ytQueue[S.ytI], need = it?.id;
+if(!need || it.sc || !real || ytPending || ![1, 2, 5].includes(st) || real === need){ YCK.bad = ''; YCK.n = 0; return; }
+const k = need + '|' + real; if(YCK.bad !== k){ YCK.bad = k; YCK.n = 1; return; }
+if(++YCK.n < 2) return;
+if(YCK.id !== need){ YCK.id = need; YCK.tries = 0; } if(++YCK.tries > 2) return;
+YCK.bad = ''; YCK.n = 0; console.warn('Onda: vídeo diferente do que está na tela, corrigindo', { tela:need, player:real });
+if(jamOn()){ J.loaded = null; jamApply(); return; }
+st === 1 ? ytp.loadVideoById(need) : ytp.cueVideoById({ videoId:need, startSeconds:0 });
+}
+setInterval(ytCheck, 2500);
 function ytNext(auto){
 if(jamOn()) return auto ? jamAuto() : jamSkip(1);
 if(R.open && !(auto && S.ytRepeat === 'one')) return reelStep(1);
@@ -2847,20 +2866,61 @@ $('recL').innerHTML = trackRows(rec); bindRows($('recL'), rec);
 const GEN = [['Funk','#e8115b','#7a0a32'],['Trap','#8d67ab','#3e2a52'],['Rap nacional','#e13300','#6b1800'],['Pagode','#148a08','#0a4504'],['Sertanejo','#d84000','#6a2000'],['Rock','#e91429','#6d0a14'],['Lo-fi','#477d95','#1f3a46'],['Anime','#dc148c','#640a40'],['Pop','#1e3264','#0f1932'],['MPB','#27856a','#123e31'],['Eletrônica','#0d73ec','#063771'],['Jogos','#503750','#251a25']];
 const browse = () => `<h2 style="margin-top:8px">Navegar por todas as seções</h2><div class="gen">${GEN.map(([n,a,b]) => `<button class="gtile" data-g="${esc(n)}" style="background:linear-gradient(135deg,${a},${b})"><span>${esc(n)}</span><i>♪</i></button>`).join('')}</div>`;
 function bindBrowse(root){ root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { $('q').value = b.dataset.g; $('qClear').classList.remove('hide'); S.lastQ = b.dataset.g; doSearch(b.dataset.g); }); }
+/* ===== busca por pedaço da letra: o YouTube acha as candidatas e o Onda confere o trecho na letra de cada uma ===== */
+const LYQ_HELP = '<div class="empty">Lembra só do refrão? Digite um pedaço da letra na busca lá em cima (umas 4 palavras ou mais) e aperte Enter.</div>';
+/* frase comprida na busca normal: oferece procurar na letra (só busca se a pessoa clicar) */
+function lyTry(v){ const b = $('lyTry'); if(!b) return; const t = v.trim(); if(S.searchType === 'lyric' || scUrl(t) || t.split(/\s+/).length < 4){ b.innerHTML = ''; return; }
+b.innerHTML = `<button class="lytry">${NOTE}<span>É um pedaço da letra? <b>Procurar pela letra</b></span></button>`; b.firstChild.onclick = () => { S.searchType = 'lyric'; S.lastQ = v; viewSearch(); }; }
+/* melhor trecho da letra para as palavras digitadas: nota de 0 a 1 e a linha onde ele começa */
+function lyMatch(text, q){
+const qw = norm(q).split(' ').filter(Boolean), qs = new Set(qw); if(!qs.size) return { s:0, x:'' };
+const L = String(text || '').split('\n').map(x => x.trim()).filter(Boolean); let best = { s:0, x:'' };
+for(let i = 0; i < L.length; i++) for(let k = 1; k <= 4 && i + k <= L.length; k++){
+const ws = norm(L.slice(i, i + k).join(' ')).split(' '), g = new Set(ws); let hit = 0; qs.forEach(w => { if(g.has(w)) hit++; });
+/* trechos na ordem certa valem mais que palavras soltas; janela curta desempata */
+let run = 0; for(let j = 1; j < qw.length; j++) if((' ' + ws.join(' ') + ' ').includes(' ' + qw[j - 1] + ' ' + qw[j] + ' ')) run++;
+const sc = hit / qs.size * .6 + (qw.length > 1 ? run / (qw.length - 1) : 1) * .4 - k * .01;
+if(sc > best.s){ let b = L[i], bh = -1; for(const l of L.slice(i, i + k)){ const lw = new Set(norm(l).split(' ')); let c = 0; qs.forEach(w => { if(lw.has(w)) c++; }); if(c > bh){ bh = c; b = l; } } best = { s:sc, x:b }; }
+}
+return best;
+}
+async function lyricSearch(v, res){
+const t = v.trim(); if(t.split(/\s+/).length < 3){ res.innerHTML = LYQ_HELP; return; }
+const live = () => S.lastQ === v && S.searchType === 'lyric' && $('res') === res;
+res.innerHTML = '<div class="empty">Procurando pela letra…</div>';
+let items; try{ items = await ytSearch(t + ' letra', true); }catch(e){ if(live()) res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+if(!live()) return;
+if(!items.length){ res.innerHTML = '<div class="empty">Não achei nenhuma música com esse trecho. Tente outra parte da letra.</div>'; return; }
+/* karaokê, reação e afins vão para o fim; várias versões da mesma música contam como uma só na conferência */
+const odd = x => /karaok|instrumental|playback|\bcover\b|reac(t|ao|ção)|história de|#shorts|aula|cifra|como tocar/i.test(x.title) ? 1 : 0;
+const list = items.map((x, i) => ({ x, i, o:odd(x), m:null })).sort((a, b) => a.o - b.o || a.i - b.i);
+const paint = done => { if(!live()) return; const ok = list.filter(e => e.m).sort((a, b) => b.m.s - a.m.s || a.o - b.o || a.i - b.i), rest = list.filter(e => !e.m), all = [...ok, ...rest].map(e => e.x);
+res.innerHTML = (ok.length ? '<h3 class="sch">Tem esse trecho na letra</h3><div id="lyOk"></div>' : `<p class="lynote">${done ? 'Não consegui confirmar o trecho na letra, mas estas são as mais prováveis:' : 'Conferindo nas letras…'}</p>`) + (rest.length ? (ok.length ? `<h3 class="sch lyqo">Outras possíveis</h3>` : '') + '<div id="lyRest"></div>' : '');
+if(ok.length){ const b = $('lyOk'), l = ok.map(e => e.x); b.innerHTML = ytRows(l); b.querySelectorAll('.row').forEach((rw, i) => rw.querySelector('.t')?.insertAdjacentHTML('beforeend', `<span class="lyhit">“${esc(ok[i].m.x.slice(0, 90))}”</span>`)); bindYtRows(b, l, i => ytPlay(all, i)); }
+if(rest.length){ const b = $('lyRest'), l = rest.map(e => e.x); b.innerHTML = ytRows(l); bindYtRows(b, l, i => ytPlay(all, ok.length + i)); } };
+paint(false);
+/* confere até 6 músicas diferentes, 3 de cada vez */
+const seen = new Map(); for(const e of list){ const k = words(cleanTitle(e.x.title)).sort().join(' ') || e.x.id; if(!seen.has(k)) seen.set(k, []); seen.get(k).push(e); }
+const gs = [...seen.values()].slice(0, 6);
+const one = async g => { const x = g[0].x; let ly = null; try{ ly = await findLyrics({ key:'y:' + x.id, title:x.title, artist:x.channel, ms:x.ms || 0, yt:true }); }catch{} if(!ly) return; const m = lyMatch(ly.lines.length ? ly.lines.map(l => l.x).join('\n') : ly.plain, t); if(m.s >= .62) g.forEach(e => { e.m = m; }); };
+for(let i = 0; i < gs.length; i += 3){ await Promise.all(gs.slice(i, i + 3).map(one)); if(!live()) return; paint(i + 3 >= gs.length); }
+}
 function viewSearch(){
-const types = S.ytOnly ? [['ytmusic','Músicas'],['youtube','Vídeos']] : [['track','Músicas'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists'],['ytmusic','YouTube: músicas'],['youtube','YouTube: vídeos']];
+const types = S.ytOnly ? [['ytmusic','Músicas'],['youtube','Vídeos'],['lyric','Por letra']] : [['track','Músicas'],['artist','Artistas'],['album','Álbuns'],['playlist','Playlists'],['ytmusic','YouTube: músicas'],['youtube','YouTube: vídeos'],['lyric','Por letra']];
 if(S.ytOnly && !isYtType()) S.searchType = 'ytmusic';
-main.innerHTML = `<div class="chips">${types.map(([k,l]) => `<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="res">${browse()}</div>`;
+main.innerHTML = `<div class="chips">${types.map(([k,l]) => `<button class="chip ${S.searchType===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="lyTry"></div><div id="res">${S.searchType === 'lyric' ? LYQ_HELP : browse()}</div>`;
 main.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { S.searchType = c.dataset.t; viewSearch(); }));
 bindBrowse(main);
 if(S.lastQ) doSearch(S.lastQ);
 }
-const isYtType = () => S.searchType === 'ytmusic' || S.searchType === 'youtube';
+const isYtType = () => ['ytmusic', 'youtube', 'lyric'].includes(S.searchType);
 async function doSearch(v){
 S.lastQ = v; const res = $('res'); if(!res) return;
 if(v.trim()){ clearTimeout(S.sqT); S.sqT = setTimeout(() => { stat('searches'); ustat('searches'); }, 2500); }
-if(!v.trim()){ res.innerHTML = '<div class="empty">Digite na busca lá em cima o que você quer ouvir.</div>'; return; }
+lyTry(v);
+if(!v.trim()){ res.innerHTML = S.searchType === 'lyric' ? LYQ_HELP : '<div class="empty">Digite na busca lá em cima o que você quer ouvir.</div>'; return; }
 if(scUrl(v)) return scSearch(v, res);
+if(S.searchType === 'lyric') return lyricSearch(v, res);
 if(isYtType()){
 const t = S.searchType;
 res.innerHTML = '<div class="empty">Buscando no YouTube…</div>';
