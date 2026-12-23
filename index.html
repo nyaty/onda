@@ -2894,7 +2894,7 @@ if(!items.length){ res.innerHTML = '<div class="empty">Não achei nenhuma músic
 /* karaokê, reação e afins vão para o fim; várias versões da mesma música contam como uma só na conferência */
 const odd = x => /karaok|instrumental|playback|\bcover\b|reac(t|ao|ção)|história de|#shorts|aula|cifra|como tocar/i.test(x.title) ? 1 : 0;
 const list = items.map((x, i) => ({ x, i, o:odd(x), m:null })).sort((a, b) => a.o - b.o || a.i - b.i);
-const paint = done => { if(!live()) return; const ok = list.filter(e => e.m).sort((a, b) => b.m.s - a.m.s || a.o - b.o || a.i - b.i), rest = list.filter(e => !e.m), all = [...ok, ...rest].map(e => e.x);
+const paint = done => { if(!live()) return; const ok = list.filter(e => e.m).sort((a, b) => Math.round(b.m.s * 5) - Math.round(a.m.s * 5) || a.o - b.o || a.i - b.i), rest = list.filter(e => !e.m), all = [...ok, ...rest].map(e => e.x);
 res.innerHTML = (ok.length ? '<h3 class="sch">Tem esse trecho na letra</h3><div id="lyOk"></div>' : `<p class="lynote">${done ? 'Não consegui confirmar o trecho na letra, mas estas são as mais prováveis:' : 'Conferindo nas letras…'}</p>`) + (rest.length ? (ok.length ? `<h3 class="sch lyqo">Outras possíveis</h3>` : '') + '<div id="lyRest"></div>' : '');
 if(ok.length){ const b = $('lyOk'), l = ok.map(e => e.x); b.innerHTML = ytRows(l); b.querySelectorAll('.row').forEach((rw, i) => rw.querySelector('.t')?.insertAdjacentHTML('beforeend', `<span class="lyhit">“${esc(ok[i].m.x.slice(0, 90))}”</span>`)); bindYtRows(b, l, i => ytPlay(all, i)); }
 if(rest.length){ const b = $('lyRest'), l = rest.map(e => e.x); b.innerHTML = ytRows(l); bindYtRows(b, l, i => ytPlay(all, ok.length + i)); } };
@@ -2902,7 +2902,7 @@ paint(false);
 /* confere até 6 músicas diferentes, 3 de cada vez */
 const seen = new Map(); for(const e of list){ const k = words(cleanTitle(e.x.title)).sort().join(' ') || e.x.id; if(!seen.has(k)) seen.set(k, []); seen.get(k).push(e); }
 const gs = [...seen.values()].slice(0, 6);
-const one = async g => { const x = g[0].x; let ly = null; try{ ly = await findLyrics({ key:'y:' + x.id, title:x.title, artist:x.channel, ms:x.ms || 0, yt:true }); }catch{} if(!ly) return; const m = lyMatch(ly.lines.length ? ly.lines.map(l => l.x).join('\n') : ly.plain, t); if(m.s >= .62) g.forEach(e => { e.m = m; }); };
+const one = async g => { const x = g[0].x; let ly = null; try{ ly = await findLyrics({ key:'y:' + x.id, title:x.title, artist:x.channel, ms:x.ms || 0, yt:true }); }catch{} if(!ly) return; const m = lyMatch(ly.lines.length ? ly.lines.map(l => l.x).join('\n') : ly.plain, t); if(m.s < .62) return; /* outras versões da mesma música têm a mesma letra */ const nw = words(cleanTitle(ly.name)); list.forEach(e => { if(g.includes(e) || (nw.length > 1 && sim(nw.join(' '), e.x.title) === 1)){ if(!e.m || e.m.s < m.s) e.m = m; } }); };
 for(let i = 0; i < gs.length; i += 3){ await Promise.all(gs.slice(i, i + 3).map(one)); if(!live()) return; paint(i + 3 >= gs.length); }
 }
 function viewSearch(){
