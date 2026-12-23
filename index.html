@@ -244,6 +244,7 @@ html.rdon #seek{pointer-events:none;opacity:.55}html.rdon :is(#shuf,#rep,#prev,#
 @media(max-width:760px){.rdhero{flex-direction:column;align-items:stretch;padding:16px;gap:14px}.rdart{width:100%}.rdcols{grid-template-columns:minmax(0,1fr)}.rdchat{height:min(440px,62vh)}.rdgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rdt{height:120px;padding:12px}.rdt b{font-size:18px}.rdh{display:block}
 html.rdpg #yt:not(.big):not(.reel){left:16px!important;right:16px!important;top:var(--rdt,72px)!important;bottom:auto!important;width:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}html.rdpg #yt:not(.big):not(.reel) :is(.ytmb,.yth){display:none!important}
 html.rdpg.rdkb #yt:not(.big):not(.reel){left:auto!important;width:168px!important}html.rdpg .rdart{display:none}html.rdpg .rdback{margin-top:calc((100vw - 32px) * 9 / 16 + 14px)}html.rdpg .rdhero h1{font-size:22px;margin:2px 0 4px}html.rdpg .rdpb{margin:8px 0 12px}html.rdpg .rdchat{height:max(300px,46vh)}}
+@media(min-width:761px) and (max-width:1099px){html.rdpg .rdcols{grid-template-columns:minmax(0,1fr) 250px}html.rdpg #yt:not(.big):not(.reel){width:266px}}
 /* Reels */
 .reels{position:fixed;inset:0;z-index:30;background:#000;overflow:hidden;touch-action:none;user-select:none;color:#fff}
 .rbg{position:absolute;inset:-60px;background:#222 center/cover;filter:blur(40px) brightness(.4);transition:background-image .3s}
@@ -4699,7 +4700,7 @@ const nx = rdNext(k, n, 6); let t = n.left; setHTML($('rdUp'), nx.map(x => { con
 rdPeople();
 }
 /* no celular, na página da rádio que está tocando, o clipe fica preso no alto (senão o mini player cobria o chat) */
-function rdDock(){ const H = document.documentElement, on = S.view === 'radio' && !!RD.v && rdOn() && RD.k === RD.v && innerWidth <= 760; if(on) H.style.setProperty('--rdt', Math.round(Math.max(0, main.getBoundingClientRect().top)) + 8 + 'px'); if(H.classList.contains('rdpg') !== on){ H.classList.toggle('rdpg', on); setTimeout(setBelow, 0); } }
+function rdDock(){ const H = document.documentElement, on = S.view === 'radio' && !!RD.v && rdOn() && RD.k === RD.v && innerWidth < 1100; if(on) H.style.setProperty('--rdt', Math.round(Math.max(0, main.getBoundingClientRect().top)) + 8 + 'px'); if(H.classList.contains('rdpg') !== on){ H.classList.toggle('rdpg', on); setTimeout(setBelow, 0); } }
 addEventListener('resize', rdDock);
 function rdPeople(){
 rdPill(); if(S.view !== 'radio') return; if(!RD.v) return rdTiles(); const box = $('rdCm'); if(!box) return;
