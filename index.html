@@ -1128,7 +1128,7 @@ if(!res.length) throw new Error('nada');
 const bad = /\b(live|ao vivo|cover|karaok\w*|8d|slowed|sped up|nightcore|reverb|instrumental|remix)\b/i;
 const score = c => sim(it.title, c.title) * 2 + sim(it.channel.split(',')[0], c.channel + ' ' + c.title) + (c.ms && it.ms ? Math.max(0, 1 - Math.abs(c.ms - it.ms) / 45000) : 0) - (bad.test(c.title) && !bad.test(it.title) ? 1.5 : 0) + (ym ? (c.tp ? 1.2 : 0) - (/\b(official (music )?video|videoclipe|clipe oficial|music video)\b/i.test(c.title) ? 0.6 : 0) : 0);
 const best = res.slice(0, 10).map(c => [score(c), c]).sort((a, b) => b[0] - a[0])[0][1];
-it.id = best.id; m[it.sp] = best.id; const keys = Object.keys(m); if(keys.length > 3000) delete m[keys[0]]; store.set(mk, JSON.stringify(m)); qcPut(sk, [{ id:best.id }]);
+it.id = best.id; if(ym && !res.some(c => 'tp' in c)) return it; m[it.sp] = best.id; const keys = Object.keys(m); if(keys.length > 3000) delete m[keys[0]]; store.set(mk, JSON.stringify(m)); qcPut(sk, [{ id:best.id }]);
 return it;
 }
 const ctl = async (path, method='POST') => {
@@ -1546,10 +1546,10 @@ let ytY = null, ytReady = false, ytPending = null;
 "ytp" é uma fachada: quando a faixa atual é do SoundCloud, play/pausa/posição/volume vão para o widget; senão, para o YouTube */
 const SCX = { on:false, w:null, pos:0, dur:0, it:null, loading:null, vol:null };
 const ytp = {
-playVideo(){ if(SCX.on) return SCX.w?.play(); return ytY?.playVideo(); },
-pauseVideo(){ if(SCX.on) return SCX.w?.pause(); return ytY?.pauseVideo(); },
-stopVideo(){ if(SCX.on){ SCX.w?.pause(); SCX.w?.seekTo(0); return; } return ytY?.stopVideo(); },
-seekTo(sec, a){ if(SCX.on){ SCX.pos = sec * 1000; return SCX.w?.seekTo(Math.max(0, sec * 1000)); } return ytY?.seekTo(sec, a); },
+playVideo(){ if(SCX.on){ SCX.play = true; return SCX.w?.play(); } return ytY?.playVideo(); },
+pauseVideo(){ if(SCX.on){ SCX.play = false; return SCX.w?.pause(); } return ytY?.pauseVideo(); },
+stopVideo(){ if(SCX.on){ SCX.play = false; SCX.w?.pause(); SCX.w?.seekTo(0); return; } return ytY?.stopVideo(); },
+seekTo(sec, a){ if(SCX.on){ SCX.pos = sec * 1000; if(!S.ytPlaying) SCX.seek = sec * 1000; return SCX.w?.seekTo(Math.max(0, sec * 1000)); } return ytY?.seekTo(sec, a); },
 getCurrentTime(){ return SCX.on ? SCX.pos / 1000 : (ytY?.getCurrentTime() || 0); },
 getDuration(){ return SCX.on ? SCX.dur / 1000 : (ytY?.getDuration() || 0); },
 getPlayerState(){ return SCX.on ? (S.ytPlaying ? 1 : 2) : ytY?.getPlayerState(); },
@@ -1563,28 +1563,40 @@ destroy(){ return ytY?.destroy(); }
 };
 const scOn = () => store.get('sc') === '1';
 const scUrl = t => /^\s*https?:\/\/(www\.|m\.)?(soundcloud\.com|on\.soundcloud\.com)\/\S+/i.test(String(t || ''));
-const scId = u => 'sc_' + String(u).replace(/^https?:\/\/(www\.|m\.)?/, '').replace(/[?#].*$/, '').replace(/[^\w]+/g, '_').slice(0, 90);
+/* o id guarda o próprio link ("sc_artista~faixa"): assim a faixa continua tocável nas recentes, nas playlists em grupo, no perfil e na jam, que só guardam o id */
+const scId = u => { const m = String(u).trim().match(/^https?:\/\/(?:www\.|m\.)?((?:on\.|api\.)?soundcloud\.com)\/([^?#\s]+)/i); if(!m) return ''; const h = m[1].toLowerCase(); return 'sc_' + (h.startsWith('on.') ? 'on~~' : h.startsWith('api.') ? 'api~~' : '') + m[2].replace(/\/+$/, '').replace(/\//g, '~').slice(0, 200); };
+const scFromId = id => { const m = /^sc_(?:(on|api)~~)?([\w%.:-]+(?:~[\w%.:-]+)*)$/.exec(String(id || '')); return m && (m[1] || m[2].includes('~')) ? 'https://' + (m[1] ? m[1] + '.' : '') + 'soundcloud.com/' + m[2].replace(/~/g, '/') : ''; };
+const scFix = it => { if(it && !it.sc){ const u = scFromId(it.id); if(u) it.sc = u; } return it; };
 function scOff(){ if(!SCX.on) return; SCX.on = false; try{ SCX.w?.pause(); }catch{} $('yt').classList.remove('scm'); }
 /* carrega a API do widget do SoundCloud uma vez */
 function scApi(){ return scApi.p || (scApi.p = new Promise((res, rej) => { if(window.SC?.Widget) return res(); const sc = document.createElement('script'); sc.src = 'https://w.soundcloud.com/player/api.js'; sc.onload = () => res(); sc.onerror = () => { scApi.p = null; rej(new Error('Não consegui abrir o player do SoundCloud')); }; document.head.appendChild(sc); })); }
 const scSrc = (u, auto) => 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u) + '&auto_play=' + (auto ? 'true' : 'false') + '&visual=true&show_comments=false&hide_related=true&show_teaser=false&show_reposts=false&buying=false&sharing=false&download=false';
 /* toca (ou só prepara) uma faixa do SoundCloud no lugar do vídeo */
 async function scLoad(it, play, startMs){
-SCX.it = it; SCX.pos = startMs || 0; SCX.dur = it.ms || 0; try{ ytY?.pauseVideo(); }catch{}
+const same = SCX.w && SCX.ready && SCX.url === it.sc;
+SCX.it = it; SCX.play = !!play; SCX.seek = startMs || 0; SCX.pos = startMs || 0; SCX.dur = it.ms || 0; try{ ytY?.pauseVideo(); }catch{}
 SCX.on = true; $('yt').classList.add('scm'); S.ytPlaying = false;
-try{ await scApi(); }catch(e){ toast(e.message); return; }
-if(SCX.it !== it) return;
-const E = SC.Widget.Events, after = () => { if(SCX.it !== it) return; try{ SCX.w.setVolume(SCX.vol != null ? SCX.vol : Number($('vol').value)); }catch{} SCX.w.getDuration(d => { if(d) SCX.dur = d; }); SCX.w.getCurrentSound(snd => { if(!snd || SCX.it !== it) return; const art = (snd.artwork_url || snd.user?.avatar_url || '').replace('-large.', '-t300x300.'); let ch = false; if(snd.title && it.title !== snd.title){ it.title = snd.title; ch = true; } if(snd.user?.username && it.channel !== snd.user.username){ it.channel = snd.user.username; ch = true; } if(art && !it.thumb){ it.thumb = art; ch = true; } if(snd.duration) it.ms = snd.duration; if(ch){ $('ytt').textContent = it.title; renderBar(); renderNow?.(); } }); if(startMs) SCX.w.seekTo(startMs); if(play) SCX.w.play(); };
-if(!SCX.w){
-const f = document.createElement('iframe'); f.id = 'scf'; f.className = 'scf'; f.allow = 'autoplay; encrypted-media'; f.title = 'Player do SoundCloud'; f.src = scSrc(it.sc, false);
+try{ await scApi(); }catch(e){ if(SCX.it === it) toast(e.message); return; }
+if(SCX.it !== it || !SCX.on) return;
+if(same) return scReady();
+if(SCX.w){ if(SCX.ready) scSwap(); return; }
+const E = SC.Widget.Events, f = document.createElement('iframe'); f.id = 'scf'; f.className = 'scf'; f.allow = 'autoplay; encrypted-media'; f.title = 'Player do SoundCloud'; f.src = scSrc(it.sc, false); SCX.url = it.sc;
 $('yt').querySelector('.ytv').appendChild(f); SCX.w = SC.Widget(f);
-SCX.w.bind(E.PLAY, () => { if(!SCX.on) return; S.ytPlaying = true; ytHide(false); renderBar(); });
+SCX.w.bind(E.PLAY, () => { if(!SCX.on){ SCX.w.pause(); return; } S.ytPlaying = true; if(SCX.seek){ const k = SCX.seek; SCX.seek = 0; SCX.w.seekTo(k); } ytHide(false); renderBar(); });
 SCX.w.bind(E.PAUSE, () => { if(!SCX.on) return; S.ytPlaying = false; ytHide(true); renderBar(); });
-SCX.w.bind(E.PLAY_PROGRESS, e => { if(SCX.on && e) SCX.pos = e.currentPosition || 0; });
+SCX.w.bind(E.PLAY_PROGRESS, e => { if(SCX.on && e && !SCX.seek) SCX.pos = e.currentPosition || 0; });
 SCX.w.bind(E.FINISH, () => { if(!SCX.on) return; S.ytPlaying = false; if(PO.eot) poSleep(); else ytNext(true); });
-SCX.w.bind(E.ERROR, () => { if(!SCX.on) return; toast('Essa faixa do SoundCloud não pode tocar fora do app deles. Pulando…'); setTimeout(() => ytNext(false), 800); });
-SCX.w.bind(E.READY, () => { after(); });
-} else SCX.w.load(it.sc, { auto_play:!!play, visual:true, show_comments:false, hide_related:true, show_teaser:false, show_reposts:false, buying:false, sharing:false, download:false, callback:after });
+SCX.w.bind(E.ERROR, () => { if(!SCX.on) return; const bad = SCX.it; toast('Essa faixa do SoundCloud não pode tocar fora do app deles. Pulando…'); setTimeout(() => { if(SCX.on && SCX.it === bad) jamOn() ? jamAuto() : ytNext(false); }, 800); });
+/* se a pessoa trocou de faixa enquanto o player abria, carrega a última escolhida */
+SCX.w.bind(E.READY, () => { if(SCX.ready) return; SCX.ready = true; if(!SCX.on) return; SCX.it.sc === SCX.url ? scReady() : scSwap(); });
+}
+function scSwap(){ const it = SCX.it; SCX.url = it.sc; SCX.w.load(it.sc, { auto_play:SCX.play, visual:true, show_comments:false, hide_related:true, show_teaser:false, show_reposts:false, buying:false, sharing:false, download:false, callback:() => { if(SCX.on && SCX.it === it) scReady(); } }); }
+function scReady(){
+const it = SCX.it, w = SCX.w;
+try{ w.setVolume(SCX.vol != null ? SCX.vol : Number($('vol').value)); }catch{}
+w.getDuration(d => { if(d && SCX.it === it) SCX.dur = d; });
+w.getCurrentSound(snd => { if(!snd || SCX.it !== it) return; const art = (snd.artwork_url || snd.user?.avatar_url || '').replace('-large.', '-t300x300.'); let ch = false; if(snd.title && it.title !== snd.title){ it.title = snd.title; ch = true; } if(snd.user?.username && it.channel !== snd.user.username){ it.channel = snd.user.username; ch = true; } if(art && !it.thumb){ it.thumb = art; ch = true; } if(snd.duration) it.ms = snd.duration; if(ch){ $('ytt').textContent = it.title; renderBar(); renderNow?.(); } });
+if(SCX.play) w.play(); else if(SCX.seek) w.seekTo(SCX.seek);
 }
 /* transforma um link do SoundCloud (faixa ou playlist) em itens da fila */
 async function scResolve(u){
@@ -1610,7 +1622,7 @@ its.forEach(x => S.ytIndex.set(x.id, x));
 res.querySelectorAll('.scr').forEach(rw => rw.onclick = () => ytPlay(its, Number(rw.dataset.i)));
 }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
-function scConnect(then){ ask('Conectar o SoundCloud?', 'Cole o link de uma faixa ou playlist pública do SoundCloud na busca do Onda (ou na busca da tela grande) e ela toca aqui, pelo player oficial do SoundCloud, na mesma fila das outras músicas. A busca por nome ainda não funciona: o SoundCloud não libera mais a chave de busca para apps novos.', 'Conectar').then(ok => { if(!ok) return; store.set('sc', '1'); toast('SoundCloud conectado: cole um link na busca'); then?.(); }); }
+function scConnect(then){ ask('Conectar o SoundCloud?', 'Cole o link de uma faixa ou playlist pública do SoundCloud na busca do Onda (ou na busca da tela grande) e ela toca aqui, pelo player oficial do SoundCloud, na mesma fila das outras músicas. A busca por nome ainda não funciona no Onda: por enquanto, só por link.', 'Conectar').then(ok => { if(!ok) return; store.set('sc', '1'); toast('SoundCloud conectado: cole um link na busca'); then?.(); }); }
 function initYT(){
 if(document.getElementById('ytapi')) return;
 window.onYouTubeIframeAPIReady = () => buildPlayer(false);
@@ -1635,7 +1647,6 @@ buildPlayer(ctrl, v?.id ? { id:v.id, t, play:S.ytPlaying } : null);
 }
 function ytPlay(items, i){
 if(!items.length) return;
-if(jamOn() && items[i]?.sc) return toast('A jam ainda não toca faixas do SoundCloud');
 if(jamOn()) return jamAdd(items[i]);
 if(S.src !== 'youtube' && S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; }
 S.src = 'youtube'; S.ytQueue = items.slice(); S.ytI = i;
@@ -1671,7 +1682,7 @@ function ytRestore(){
 try{
 if(jamOn() || S.ytQueue?.length || S.pb?.is_playing) return;
 const r = JSON.parse(store.get('resume') || 'null'); if(!r?.q?.length || Date.now() - r.at > 7 * 864e5) return;
-const it = r.q[r.i]; if(!it?.id) return;
+const it = scFix(r.q[r.i]); if(!it?.id) return;
 r.q.forEach(x => S.ytIndex.set(x.id, x));
 S.src = 'youtube'; S.ytQueue = r.q; S.ytI = r.i; S.ytShuffle = !!r.sh; S.ytPlaying = false;
 $('yt').classList.remove('off'); $('ytt').textContent = it.title; ytHide(true);
@@ -1682,7 +1693,7 @@ renderBar(); renderNow?.();
 }
 function ytHide(h){ $('app').classList.toggle('ytpaused', h); setTimeout(setBelow, 0); }
 function ytLoad(it){
-if(!it) return;
+if(!it) return; scFix(it);
 /* reinicia o player do YouTube a cada N músicas (evita ele ficar travando depois de muito tempo) */
 if(it.id && !it.sc && ytReady && !jamOn() && UI.refresh() && ++S.ytLoads % UI.refresh() === 0){ ytPending = it; buildPlayer(ytCtrl, null); $('ytt').textContent = it.title; renderBar(); return; }
 if(it.sp && !it.id){ $('ytt').textContent = it.title; $('seek').value = 0; $('mbar').style.width = '0%'; renderBar(); resolveSp(it).then(() => { if(S.ytQueue[S.ytI] === it) ytLoad(it); }).catch(e => { const hard = e.message !== 'nada'; toast(hard ? e.message : 'Não achei “' + it.title + '” no YouTube, pulando…'); if(!hard) setTimeout(() => { if(S.ytQueue[S.ytI] === it) ytNext(false); }, 800); }); return; }
@@ -1743,12 +1754,12 @@ ${mem.length ? `<div class="ytjm" title="Na jam: ${esc(mem.map(m => m.n).join(',
 if(!rh) rateBox($('qRate'));
 $('ytRx')?.addEventListener('click', () => { store.set('ytrate', '0'); bigBar(); }); $('ytRt')?.addEventListener('click', () => { store.set('ytrate', null); bigBar(); }); }
 /* busca/colar link no painel do vídeo grande: entra como a próxima (ou na fila da jam) */
-function bigAdd(it){ if(jamOn() && it.sc) return toast('A jam ainda não toca faixas do SoundCloud'); if(jamOn()) return jamAdd(it).then(() => toast('Adicionada à fila da jam: ' + it.title));
+function bigAdd(it){ if(jamOn()) return jamAdd(it).then(() => toast('Adicionada à fila da jam: ' + it.title));
 S.ytIndex.set(it.id, it); S.ytQueue.splice(S.ytI + 1, 0, it); toast('Vai tocar em seguida: ' + it.title); renderQueue(); renderNow(); }
 function bigSearchBind(inp, out){
 const show = items => { out.innerHTML = items.length ? `<div class="ytqh"><span>Resultados</span><button class="lnk" id="ytQX">Fechar</button></div>` + items.slice(0, 8).map((it, i) => `<button class="ytqi" data-qi="${i}"><img src="${esc(it.thumb || '')}" alt="" loading="lazy"><span><b>${esc(it.title)}</b><small>${esc(it.channel || '')}</small></span><i>+</i></button>`).join('') : '<div class="empty">Nada encontrado.</div>';
 out.querySelectorAll('[data-qi]').forEach(b => b.onclick = () => { bigAdd(items[Number(b.dataset.qi)]); out.innerHTML = ''; inp.value = ''; }); $('ytQX')?.addEventListener('click', () => { out.innerHTML = ''; inp.value = ''; }); };
-inp.addEventListener('paste', () => setTimeout(async () => { if(scUrl(inp.value)){ const u = inp.value.trim(); inp.value = ''; out.innerHTML = '<div class="empty">Abrindo o link do SoundCloud…</div>'; try{ const its = await scResolve(u); out.innerHTML = ''; if(!its.length) return toast('Não achei faixas nesse link'); its.slice().reverse().forEach(x => S.ytIndex.set(x.id, x)); if(jamOn()) return toast('A jam ainda não toca faixas do SoundCloud'); S.ytQueue.splice(S.ytI + 1, 0, ...its); toast(its.length > 1 ? `${pl(its.length, 'faixa', 'faixas')} do SoundCloud na fila` : 'Vai tocar em seguida: ' + its[0].title); renderQueue(); renderNow(); }catch(er){ out.innerHTML = `<div class="empty">${esc(er?.message || 'Não deu para abrir o link')}</div>`; } return; } const m = inp.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; inp.value = ''; let title = 'Vídeo do YouTube', ch = '';
+inp.addEventListener('paste', () => setTimeout(async () => { if(scUrl(inp.value)){ const u = inp.value.trim(); inp.value = ''; out.innerHTML = '<div class="empty">Abrindo o link do SoundCloud…</div>'; try{ const its = await scResolve(u); out.innerHTML = ''; if(!its.length) return toast('Não achei faixas nesse link'); its.slice().reverse().forEach(x => S.ytIndex.set(x.id, x)); if(jamOn()) return jamAddSc(its); S.ytQueue.splice(S.ytI + 1, 0, ...its); toast(its.length > 1 ? `${pl(its.length, 'faixa', 'faixas')} do SoundCloud na fila` : 'Vai tocar em seguida: ' + its[0].title); renderQueue(); renderNow(); }catch(er){ out.innerHTML = `<div class="empty">${esc(er?.message || 'Não deu para abrir o link')}</div>`; } return; } const m = inp.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; inp.value = ''; let title = 'Vídeo do YouTube', ch = '';
 try{ const o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://youtu.be/' + id)).then(r => r.json()); title = o.title || title; ch = o.author_name || ''; }catch{}
 bigAdd({ id, title, channel:ch, thumb:'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' }); }, 0));
 inp.addEventListener('keydown', async e => { if(e.key !== 'Enter') return; const t = inp.value.trim(); if(t.length < 2 || /youtu/.test(t) || scUrl(t)) return; out.innerHTML = '<div class="empty">Buscando…</div>';
@@ -2386,7 +2397,7 @@ items.push({ t:'Salvar em playlist…', ico:CI.add, run:() => addMenu(it.id) });
 const on = isYtSaved(it.id); items.push({ t:on ? 'Tirar das curtidas' : 'Curtir', ico:on ? CI.unlike : CI.like, run:() => toggleYtSave(it.id) });
 if(btn('[data-ytrm]')) items.push({ t:'Remover desta playlist', ico:CI.rm, danger:true, run:() => btn('[data-ytrm]').click() });
 items.push('-', { t:'Abrir o clipe', ico:CI.clip, run:() => { row.click(); setTimeout(() => ytView(true), 300); } });
-items.push({ t:'Copiar link do YouTube', ico:CI.link, run:() => navigator.clipboard.writeText('https://youtu.be/' + it.id).then(() => toast('Link copiado'), () => {}) });
+const scl = it.sc || scFromId(it.id); items.push({ t:scl ? 'Copiar link do SoundCloud' : 'Copiar link do YouTube', ico:CI.link, run:() => navigator.clipboard.writeText(scl || 'https://youtu.be/' + it.id).then(() => toast('Link copiado'), () => {}) });
 }else{
 items.push({ t:'Salvar em playlist…', ico:CI.add, run:() => spAddMenu(x.t.id) });
 if(btn('[data-like]')) items.push({ t:'Curtir no Spotify', ico:CI.like, run:() => btn('[data-like]').click() });
@@ -4551,6 +4562,14 @@ jamSet(d => d.i !== from ? null : jamNext(d), ' ');
 function jamSeek(sec){ if(!jamCan()) return jamNo(); if(!jamUseSp(J.d?.queue?.[J.d.i])) try{ ytp.seekTo(sec, true); }catch{} jamSet(() => ({ pos:sec, at:jNow() })); }
 function jamPlayAt(k){ if(!jamCan()) return jamNo(); jamSet(d => d.queue[k] ? { i:k, playing:true, pos:0, at:jNow() } : null); }
 function jamRemove(k){ if(!jamCan()) return jamNo(); jamSet(d => { const q = d.queue.slice(); if(!q[k] || k === d.i) return null; q.splice(k, 1); return { queue:q, i:k < d.i ? d.i - 1 : d.i }; }); }
+/* link do SoundCloud na jam: faixa ou playlist (até 50) de uma vez só */
+async function jamAddSc(its){
+its = its.filter(x => scFromId(x.id)).slice(0, 50); if(!its.length) return toast('Não achei faixas nesse link');
+if(its.length === 1) return jamAdd(its[0]);
+const can = jamCan();
+const ok = await jamSet(d => { const add = its.slice(0, 200 - d.queue.length); if(!add.length) return null; const p = { queue:[...d.queue, ...add.map(jItem)] }; if(can && d.i >= d.queue.length){ p.i = d.queue.length; p.playing = true; p.pos = 0; p.at = jNow(); } return p; });
+if(ok) toast(pl(its.length, 'faixa', 'faixas') + ' do SoundCloud na fila da jam');
+}
 async function jamAdd(it){
 if(!it) return;
 if(it.sp && !it.id){ try{ await resolveSp(it); }catch{ return toast('Não achei “' + it.title + '” no YouTube'); } }
@@ -4571,12 +4590,13 @@ jamSet(d => { const m = { ...d.members }; delete m[uid]; return { members:m, kic
 }
 function jamLock(){ if(jamHost()) jamSet(d => ({ open:d.open === false })); }
 /* toca o vídeo da jam neste aparelho */
-function jamLoad(it, t, play){
+function jamLoad(it, t, play){ scFix(it);
 if(!S.ytOnly && (S.src !== 'youtube' || S.pb?.is_playing || String(J.loaded || '').startsWith('sp:'))){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); if(S.pb) S.pb.is_playing = false; }
 J.spSig = '';
 if(R.open) closeReels();
 S.src = 'youtube'; $('yt').classList.remove('off');
 $('ytt').textContent = it.title; J.loaded = it.id; J.lt = Date.now();
+if(it.sc){ statPlay(it); ytHide(false); scLoad(it, play, t * 1000); renderBar(); return; }
 if(!ytReady){ ytPending = it; renderBar(); return; }
 statPlay(it); ytHide(false);
 play ? ytp.loadVideoById({ videoId:it.id, startSeconds:t }) : ytp.cueVideoById({ videoId:it.id, startSeconds:t });
@@ -4585,13 +4605,13 @@ renderBar(); if($('yt').classList.contains('big')) renderQueue();
 }
 function jamApply(soft){
 const d = J.d; if(!d) return;
-S.ytQueue = d.queue.slice(); S.ytI = Math.min(d.i, Math.max(0, d.queue.length - 1));
+S.ytQueue = d.queue.map(x => scFromId(x.id) ? scFix({ ...x }) : x); S.ytI = Math.min(d.i, Math.max(0, d.queue.length - 1));
 const it = d.queue[d.i];
 if(!it){ if(S.src === 'youtube' && S.ytPlaying) try{ ytp.pauseVideo(); }catch{} J.blocked = false; jamPill(); return; }
 const want = jPos(d);
 if(jamUseSp(it)) return jamSpApply(d, it, want, soft);
-if(J.loaded !== it.id || S.src !== 'youtube'){ if(soft && J.loaded !== it.id && !ytReady) return; jamLoad(it, want, d.playing); return; }
-if(!ytReady || Date.now() - J.lt < 3000) return;
+if(J.loaded !== it.id || S.src !== 'youtube'){ if(soft && J.loaded !== it.id && !ytReady && !scFromId(it.id)) return; jamLoad(it, want, d.playing); return; }
+if((!ytReady && !SCX.on) || Date.now() - J.lt < 3000) return;
 if(soft && !S.ytOnly && S.pb?.is_playing){ api('/me/player/pause', { method:'PUT' }).catch(()=>{}); S.pb.is_playing = false; }
 let st = -1, cur = 0, dur = 0; try{ st = ytp.getPlayerState(); cur = ytp.getCurrentTime(); dur = ytp.getDuration(); }catch{}
 if(st === 0 || (dur && want >= dur - 1)) return;
@@ -4720,10 +4740,10 @@ function jamPaint(){ jamPill(); nowJamPanel(); if(S.view === 'jam') viewJam(); }
 /* adicionar músicas pela própria sala */
 function jamAddBox(){
 const box = $('jAddBox'); if(!box) return;
-box.innerHTML = `<h2>Adicionar à fila</h2><div class="jsearch">${SRCH}<input id="jQ" type="search" placeholder="Buscar música ou colar link do YouTube" autocomplete="off" enterkeyhint="search"></div><div id="jRes"></div>`;
+box.innerHTML = `<h2>Adicionar à fila</h2><div class="jsearch">${SRCH}<input id="jQ" type="search" placeholder="Buscar música ou colar link do YouTube ou SoundCloud" autocomplete="off" enterkeyhint="search"></div><div id="jRes"></div>`;
 const res = $('jRes'), q = $('jQ'); let tm = 0, last = '';
 /* colar link do YouTube: entra direto na fila */
-q.addEventListener('paste', () => setTimeout(async () => { const m = q.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; q.value = ''; let title = 'Vídeo do YouTube', ch = '';
+q.addEventListener('paste', () => setTimeout(async () => { if(scUrl(q.value)){ const u = q.value.trim(); q.value = ''; last = ''; res.innerHTML = '<div class="empty">Abrindo o link do SoundCloud…</div>'; try{ await jamAddSc(await scResolve(u)); res.innerHTML = ''; }catch(e){ res.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } return; } const m = q.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); if(!m) return; const id = m[1]; q.value = ''; let title = 'Vídeo do YouTube', ch = '';
 try{ const o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://youtu.be/' + id)).then(r => r.json()); title = o.title || title; ch = o.author_name || ''; }catch{}
 jamAdd({ id, title, channel:ch, thumb:'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' }); toast('Adicionada à fila: ' + title); }, 0));
 const row = (it, i) => `<div class="jr"><img src="${esc(it.thumb || '')}" alt="" loading="lazy"><span class="t"><b>${esc(it.title)}</b><span>${esc(it.channel || '')}${it.ms ? ' · ' + fmt(it.ms) : ''}</span></span><button class="jaddb" data-ja="${i}" aria-label="Adicionar à fila">${jInQ(it.id) ? '✓' : PLUS}</button></div>`;
@@ -4768,7 +4788,7 @@ $('jDyn1').innerHTML = `<div class="jhead"><div><p class="jk">Jam ${d.open === f
 `;
 $('jDyn2').innerHTML = `<div class="jqh"><h2>Fila da jam</h2>${d.queue.length > 1 && (host || d.open !== false) ? '<button class="chip" id="jClr" title="Tira todas as músicas da fila, menos a que está tocando">Limpar fila</button>' : ''}</div>${up.length ? '<div class="list jq">' + up.map((v, k) => `<div class="row${k === 0 ? ' on' : ''}" data-jk="${v._k}" role="button" tabindex="0"><span class="n">${k === 0 ? (d.playing ? '▶' : '❚❚') : k}</span>${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="t"><b>${esc(v.title)}</b><span>${esc(v.channel)}${v.by ? ' · adicionada por ' + esc(v.by) : ''}</span></span><span class="ra">${k && jamCan() ? `<button class="heart" data-jrm="${v._k}" aria-label="Tirar da fila" title="Tirar da fila">${XI}</button>` : ''}</span><span class="d">${v.ms ? fmt(v.ms) : ''}</span></div>`).join('') + '</div>' : '<div class="empty">A fila está vazia.</div>'}
 <p class="muted" style="margin-top:16px">Você também pode tocar em qualquer música do Onda (busca, playlists, curtidas) que ela entra na fila.</p>`;
-$('jMain').onclick = jamMain; $('jShare').onclick = jamInvite; $('jOut').onclick = jamLeave; main.querySelectorAll('[data-jm]').forEach(b => b.onclick = () => { const v = b.dataset.jm; if(v === 'sc') return toast('A jam ainda não toca o SoundCloud'); const wasSp = String(J.loaded || '').startsWith('sp:'); store.set('jammode', v); store.set('jamsp', v === 'yt' ? '0' : null); J.spFail = 0; J.spSig = ''; if(v === 'yt' && wasSp) api('/me/player/pause', { method:'PUT' }).catch(()=>{}); J.loaded = null; toast({ auto:'Modo automático: Spotify quando der, senão YouTube', yt:'Você vai ouvir a jam pelo YouTube', sp:'Músicas do Spotify vão tocar pelo seu Spotify' }[v]); jamApply(); viewJam(); }); if(host){ $('jLock').onclick = jamLock; $('jEnd').onclick = () => { const nx = { loop:'shuffle', shuffle:'stop', stop:'loop' }[d.endMode || 'stop']; jamSet(() => ({ endMode:nx })); toast({ loop:'Quando a fila acabar, ela recomeça do início', shuffle:'Quando a fila acabar, toca músicas da fila em ordem aleatória', stop:'Quando a fila acabar, a jam para' }[nx]); }; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
+$('jMain').onclick = jamMain; $('jShare').onclick = jamInvite; $('jOut').onclick = jamLeave; main.querySelectorAll('[data-jm]').forEach(b => b.onclick = () => { const v = b.dataset.jm; if(v === 'sc') return toast('Cole o link do SoundCloud em “Adicionar à fila”: ele toca na jam junto com as outras'); const wasSp = String(J.loaded || '').startsWith('sp:'); store.set('jammode', v); store.set('jamsp', v === 'yt' ? '0' : null); J.spFail = 0; J.spSig = ''; if(v === 'yt' && wasSp) api('/me/player/pause', { method:'PUT' }).catch(()=>{}); J.loaded = null; toast({ auto:'Modo automático: Spotify quando der, senão YouTube', yt:'Você vai ouvir a jam pelo YouTube', sp:'Músicas do Spotify vão tocar pelo seu Spotify' }[v]); jamApply(); viewJam(); }); if(host){ $('jLock').onclick = jamLock; $('jEnd').onclick = () => { const nx = { loop:'shuffle', shuffle:'stop', stop:'loop' }[d.endMode || 'stop']; jamSet(() => ({ endMode:nx })); toast({ loop:'Quando a fila acabar, ela recomeça do início', shuffle:'Quando a fila acabar, toca músicas da fila em ordem aleatória', stop:'Quando a fila acabar, a jam para' }[nx]); }; $('jFr').onclick = async () => { if(!d.onlyFriends && !signedIn()) return toast('Entre na sua conta para usar sua lista de amigos'); const fr = (await myProf())?.following || []; if(!d.onlyFriends && !fr.length) return toast('Você ainda não segue ninguém. Siga seus amigos primeiro.'); jamSet(x => ({ onlyFriends:!x.onlyFriends, friends:fr.slice(0, 200) })); toast(d.onlyFriends ? 'Qualquer pessoa com o link pode entrar' : 'Agora só quem você segue pode entrar'); }; }
 main.querySelectorAll('[data-jfol]').forEach(b => b.onclick = async () => { if(!signedIn()){ toast('Entre na sua conta para seguir pessoas'); return fbSignIn().then(() => viewJam()).catch(()=>{}); } await myProf(); const on = !PF.me?.following?.includes(b.dataset.jfol); await follow(b.dataset.jfol, on); viewJam(); });
 jamCheckProfiles(mem.map(([uid]) => uid).filter(u => u !== me));
 main.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const m = d.members[b.dataset.kick]; ask('Remover ' + (m?.n || 'esta pessoa') + '?', 'A pessoa sai da jam e não consegue voltar com o mesmo link.', 'Remover', true).then(ok => ok && jamKick(b.dataset.kick)); });
